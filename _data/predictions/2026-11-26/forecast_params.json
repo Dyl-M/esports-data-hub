@@ -1,0 +1,4871 @@
+{
+  "tuning_season": 2026,
+  "evaluation_season": 2027,
+  "first_team_share": 0.6322436849925706,
+  "results": [
+    {
+      "model": "uniform",
+      "identity": "name",
+      "params": {},
+      "at_bound": [],
+      "tuning": {
+        "matches": 10518,
+        "log_loss": 0.6931471805600578,
+        "brier": 0.25,
+        "accuracy": 0.5,
+        "game_log_loss": 0.6931471805599401
+      },
+      "evaluation": {
+        "all": {
+          "matches": 1346,
+          "log_loss": 0.6931471805599214,
+          "brier": 0.25,
+          "accuracy": 0.5,
+          "game_log_loss": 0.6931471805599403
+        },
+        "tier 2": {
+          "matches": 83,
+          "log_loss": 0.6931471805599456,
+          "brier": 0.25,
+          "accuracy": 0.5,
+          "game_log_loss": 0.6931471805599461
+        },
+        "experienced": {
+          "matches": 242,
+          "log_loss": 0.6931471805599466,
+          "brier": 0.25,
+          "accuracy": 0.5,
+          "game_log_loss": 0.6931471805599454
+        },
+        "tier 3": {
+          "matches": 615,
+          "log_loss": 0.693147180559947,
+          "brier": 0.25,
+          "accuracy": 0.5,
+          "game_log_loss": 0.6931471805599421
+        },
+        "inexperienced": {
+          "matches": 1104,
+          "log_loss": 0.6931471805599282,
+          "brier": 0.25,
+          "accuracy": 0.5,
+          "game_log_loss": 0.6931471805599427
+        },
+        "tier 1": {
+          "matches": 648,
+          "log_loss": 0.693147180559947,
+          "brier": 0.25,
+          "accuracy": 0.5,
+          "game_log_loss": 0.6931471805599444
+        }
+      },
+      "trials": [
+        {
+          "params": {},
+          "log_loss": 0.6931471805600578
+        }
+      ]
+    },
+    {
+      "model": "uniform",
+      "identity": "lineup",
+      "params": {},
+      "at_bound": [],
+      "tuning": {
+        "matches": 10518,
+        "log_loss": 0.6931471805600578,
+        "brier": 0.25,
+        "accuracy": 0.5,
+        "game_log_loss": 0.6931471805599401
+      },
+      "evaluation": {
+        "all": {
+          "matches": 1346,
+          "log_loss": 0.6931471805599214,
+          "brier": 0.25,
+          "accuracy": 0.5,
+          "game_log_loss": 0.6931471805599403
+        },
+        "tier 2": {
+          "matches": 83,
+          "log_loss": 0.6931471805599456,
+          "brier": 0.25,
+          "accuracy": 0.5,
+          "game_log_loss": 0.6931471805599461
+        },
+        "experienced": {
+          "matches": 242,
+          "log_loss": 0.6931471805599466,
+          "brier": 0.25,
+          "accuracy": 0.5,
+          "game_log_loss": 0.6931471805599454
+        },
+        "tier 3": {
+          "matches": 615,
+          "log_loss": 0.693147180559947,
+          "brier": 0.25,
+          "accuracy": 0.5,
+          "game_log_loss": 0.6931471805599421
+        },
+        "inexperienced": {
+          "matches": 1104,
+          "log_loss": 0.6931471805599282,
+          "brier": 0.25,
+          "accuracy": 0.5,
+          "game_log_loss": 0.6931471805599427
+        },
+        "tier 1": {
+          "matches": 648,
+          "log_loss": 0.693147180559947,
+          "brier": 0.25,
+          "accuracy": 0.5,
+          "game_log_loss": 0.6931471805599444
+        }
+      },
+      "trials": [
+        {
+          "params": {},
+          "log_loss": 0.6931471805600578
+        }
+      ]
+    },
+    {
+      "model": "uniform",
+      "identity": "players",
+      "params": {},
+      "at_bound": [],
+      "tuning": {
+        "matches": 10518,
+        "log_loss": 0.6931471805600578,
+        "brier": 0.25,
+        "accuracy": 0.5,
+        "game_log_loss": 0.6931471805599401
+      },
+      "evaluation": {
+        "all": {
+          "matches": 1346,
+          "log_loss": 0.6931471805599214,
+          "brier": 0.25,
+          "accuracy": 0.5,
+          "game_log_loss": 0.6931471805599403
+        },
+        "tier 2": {
+          "matches": 83,
+          "log_loss": 0.6931471805599456,
+          "brier": 0.25,
+          "accuracy": 0.5,
+          "game_log_loss": 0.6931471805599461
+        },
+        "experienced": {
+          "matches": 242,
+          "log_loss": 0.6931471805599466,
+          "brier": 0.25,
+          "accuracy": 0.5,
+          "game_log_loss": 0.6931471805599454
+        },
+        "tier 3": {
+          "matches": 615,
+          "log_loss": 0.693147180559947,
+          "brier": 0.25,
+          "accuracy": 0.5,
+          "game_log_loss": 0.6931471805599421
+        },
+        "inexperienced": {
+          "matches": 1104,
+          "log_loss": 0.6931471805599282,
+          "brier": 0.25,
+          "accuracy": 0.5,
+          "game_log_loss": 0.6931471805599427
+        },
+        "tier 1": {
+          "matches": 648,
+          "log_loss": 0.693147180559947,
+          "brier": 0.25,
+          "accuracy": 0.5,
+          "game_log_loss": 0.6931471805599444
+        }
+      },
+      "trials": [
+        {
+          "params": {},
+          "log_loss": 0.6931471805600578
+        }
+      ]
+    },
+    {
+      "model": "elo",
+      "identity": "name",
+      "params": {
+        "k": 24.32,
+        "shrink": 0.3567,
+        "offset": -110.7
+      },
+      "at_bound": [],
+      "tuning": {
+        "matches": 10518,
+        "log_loss": 0.5606651467668489,
+        "brier": 0.19211454020836924,
+        "accuracy": 0.6892470051340559,
+        "game_log_loss": 0.6288175804485725
+      },
+      "evaluation": {
+        "all": {
+          "matches": 1346,
+          "log_loss": 0.6239151112341368,
+          "brier": 0.21786379305536283,
+          "accuracy": 0.6322436849925706,
+          "game_log_loss": 0.6592812810760124
+        },
+        "tier 2": {
+          "matches": 83,
+          "log_loss": 0.5255883577946023,
+          "brier": 0.17576663676970228,
+          "accuracy": 0.7349397590361446,
+          "game_log_loss": 0.6517230809449958
+        },
+        "experienced": {
+          "matches": 242,
+          "log_loss": 0.5378476532082311,
+          "brier": 0.18097472766625006,
+          "accuracy": 0.7024793388429752,
+          "game_log_loss": 0.632660014014268
+        },
+        "tier 3": {
+          "matches": 615,
+          "log_loss": 0.6366013838631068,
+          "brier": 0.22165226782085787,
+          "accuracy": 0.634959349593496,
+          "game_log_loss": 0.6580764522597816
+        },
+        "inexperienced": {
+          "matches": 1104,
+          "log_loss": 0.6427813475043082,
+          "brier": 0.22594998311348338,
+          "accuracy": 0.6168478260869565,
+          "game_log_loss": 0.6653709378792917
+        },
+        "tier 1": {
+          "matches": 648,
+          "log_loss": 0.6244692205993618,
+          "brier": 0.21966032390556378,
+          "accuracy": 0.6165123456790124,
+          "game_log_loss": 0.6613786170712259
+        }
+      },
+      "trials": [
+        {
+          "params": {
+            "k": 16,
+            "shrink": 0,
+            "offset": 0
+          },
+          "log_loss": 0.5685352032586485
+        },
+        {
+          "params": {
+            "k": 16,
+            "shrink": 0,
+            "offset": -50
+          },
+          "log_loss": 0.5685352032586485
+        },
+        {
+          "params": {
+            "k": 16,
+            "shrink": 0,
+            "offset": -100
+          },
+          "log_loss": 0.5685352032586485
+        },
+        {
+          "params": {
+            "k": 16,
+            "shrink": 0.25,
+            "offset": 0
+          },
+          "log_loss": 0.5677759046402514
+        },
+        {
+          "params": {
+            "k": 16,
+            "shrink": 0.25,
+            "offset": -50
+          },
+          "log_loss": 0.5659399491929286
+        },
+        {
+          "params": {
+            "k": 16,
+            "shrink": 0.25,
+            "offset": -100
+          },
+          "log_loss": 0.564915962244064
+        },
+        {
+          "params": {
+            "k": 16,
+            "shrink": 0.5,
+            "offset": 0
+          },
+          "log_loss": 0.5709089240108153
+        },
+        {
+          "params": {
+            "k": 16,
+            "shrink": 0.5,
+            "offset": -50
+          },
+          "log_loss": 0.5671678433527778
+        },
+        {
+          "params": {
+            "k": 16,
+            "shrink": 0.5,
+            "offset": -100
+          },
+          "log_loss": 0.5663249338822735
+        },
+        {
+          "params": {
+            "k": 24,
+            "shrink": 0,
+            "offset": 0
+          },
+          "log_loss": 0.565958092450444
+        },
+        {
+          "params": {
+            "k": 24,
+            "shrink": 0,
+            "offset": -50
+          },
+          "log_loss": 0.565958092450444
+        },
+        {
+          "params": {
+            "k": 24,
+            "shrink": 0,
+            "offset": -100
+          },
+          "log_loss": 0.565958092450444
+        },
+        {
+          "params": {
+            "k": 24,
+            "shrink": 0.25,
+            "offset": 0
+          },
+          "log_loss": 0.5633676696511923
+        },
+        {
+          "params": {
+            "k": 24,
+            "shrink": 0.25,
+            "offset": -50
+          },
+          "log_loss": 0.5619741266851428
+        },
+        {
+          "params": {
+            "k": 24,
+            "shrink": 0.25,
+            "offset": -100
+          },
+          "log_loss": 0.5612025394023068
+        },
+        {
+          "params": {
+            "k": 24,
+            "shrink": 0.5,
+            "offset": 0
+          },
+          "log_loss": 0.5649459776255317
+        },
+        {
+          "params": {
+            "k": 24,
+            "shrink": 0.5,
+            "offset": -50
+          },
+          "log_loss": 0.5620069730310279
+        },
+        {
+          "params": {
+            "k": 24,
+            "shrink": 0.5,
+            "offset": -100
+          },
+          "log_loss": 0.5613168055859772
+        },
+        {
+          "params": {
+            "k": 32,
+            "shrink": 0,
+            "offset": 0
+          },
+          "log_loss": 0.5700643098314223
+        },
+        {
+          "params": {
+            "k": 32,
+            "shrink": 0,
+            "offset": -50
+          },
+          "log_loss": 0.5700643098314223
+        },
+        {
+          "params": {
+            "k": 32,
+            "shrink": 0,
+            "offset": -100
+          },
+          "log_loss": 0.5700643098314223
+        },
+        {
+          "params": {
+            "k": 32,
+            "shrink": 0.25,
+            "offset": 0
+          },
+          "log_loss": 0.5659641253488369
+        },
+        {
+          "params": {
+            "k": 32,
+            "shrink": 0.25,
+            "offset": -50
+          },
+          "log_loss": 0.5648147200772179
+        },
+        {
+          "params": {
+            "k": 32,
+            "shrink": 0.25,
+            "offset": -100
+          },
+          "log_loss": 0.5641787531848843
+        },
+        {
+          "params": {
+            "k": 32,
+            "shrink": 0.5,
+            "offset": 0
+          },
+          "log_loss": 0.5663327687089248
+        },
+        {
+          "params": {
+            "k": 32,
+            "shrink": 0.5,
+            "offset": -50
+          },
+          "log_loss": 0.5638436585248265
+        },
+        {
+          "params": {
+            "k": 32,
+            "shrink": 0.5,
+            "offset": -100
+          },
+          "log_loss": 0.5632276528260126
+        },
+        {
+          "params": {
+            "k": 48,
+            "shrink": 0,
+            "offset": 0
+          },
+          "log_loss": 0.590097907564338
+        },
+        {
+          "params": {
+            "k": 48,
+            "shrink": 0,
+            "offset": -50
+          },
+          "log_loss": 0.590097907564338
+        },
+        {
+          "params": {
+            "k": 48,
+            "shrink": 0,
+            "offset": -100
+          },
+          "log_loss": 0.5900979075643379
+        },
+        {
+          "params": {
+            "k": 48,
+            "shrink": 0.25,
+            "offset": 0
+          },
+          "log_loss": 0.5832585961036674
+        },
+        {
+          "params": {
+            "k": 48,
+            "shrink": 0.25,
+            "offset": -50
+          },
+          "log_loss": 0.5823718241595435
+        },
+        {
+          "params": {
+            "k": 48,
+            "shrink": 0.25,
+            "offset": -100
+          },
+          "log_loss": 0.5818791034309827
+        },
+        {
+          "params": {
+            "k": 48,
+            "shrink": 0.5,
+            "offset": 0
+          },
+          "log_loss": 0.5815873061546359
+        },
+        {
+          "params": {
+            "k": 48,
+            "shrink": 0.5,
+            "offset": -50
+          },
+          "log_loss": 0.5795839865607685
+        },
+        {
+          "params": {
+            "k": 48,
+            "shrink": 0.5,
+            "offset": -100
+          },
+          "log_loss": 0.5790364323335419
+        },
+        {
+          "params": {
+            "k": 33.94,
+            "shrink": 0.25,
+            "offset": -100.0
+          },
+          "log_loss": 0.5655960155033565
+        },
+        {
+          "params": {
+            "k": 24.0,
+            "shrink": 0.35,
+            "offset": -100.0
+          },
+          "log_loss": 0.5606976068632457
+        },
+        {
+          "params": {
+            "k": 16.97,
+            "shrink": 0.3167,
+            "offset": -66.67
+          },
+          "log_loss": 0.564384843910124
+        },
+        {
+          "params": {
+            "k": 20.18,
+            "shrink": 0.3,
+            "offset": -75.0
+          },
+          "log_loss": 0.5619933290547344
+        },
+        {
+          "params": {
+            "k": 28.54,
+            "shrink": 0.2667,
+            "offset": -91.67
+          },
+          "log_loss": 0.5621676194826625
+        },
+        {
+          "params": {
+            "k": 22.01,
+            "shrink": 0.2917,
+            "offset": -79.17
+          },
+          "log_loss": 0.5613490258983652
+        },
+        {
+          "params": {
+            "k": 22.65,
+            "shrink": 0.3444,
+            "offset": -136.1
+          },
+          "log_loss": 0.5609448830837649
+        },
+        {
+          "params": {
+            "k": 25.18,
+            "shrink": 0.338,
+            "offset": -144.9
+          },
+          "log_loss": 0.5609398097766011
+        },
+        {
+          "params": {
+            "k": 23.85,
+            "shrink": 0.4383,
+            "offset": -154.0
+          },
+          "log_loss": 0.5620152486199245
+        },
+        {
+          "params": {
+            "k": 23.96,
+            "shrink": 0.2971,
+            "offset": -113.5
+          },
+          "log_loss": 0.5607977647439649
+        },
+        {
+          "params": {
+            "k": 26.23,
+            "shrink": 0.3122,
+            "offset": -102.8
+          },
+          "log_loss": 0.5610050044844296
+        },
+        {
+          "params": {
+            "k": 23.5,
+            "shrink": 0.3364,
+            "offset": -127.8
+          },
+          "log_loss": 0.5607536335320864
+        },
+        {
+          "params": {
+            "k": 22.53,
+            "shrink": 0.3177,
+            "offset": -82.62
+          },
+          "log_loss": 0.5610886282621429
+        },
+        {
+          "params": {
+            "k": 24.49,
+            "shrink": 0.3329,
+            "offset": -129.3
+          },
+          "log_loss": 0.5607411782952986
+        },
+        {
+          "params": {
+            "k": 24.02,
+            "shrink": 0.3825,
+            "offset": -124.6
+          },
+          "log_loss": 0.5607936627963265
+        },
+        {
+          "params": {
+            "k": 24.01,
+            "shrink": 0.3611,
+            "offset": -121.8
+          },
+          "log_loss": 0.5607135048660294
+        },
+        {
+          "params": {
+            "k": 24.85,
+            "shrink": 0.3596,
+            "offset": -106.3
+          },
+          "log_loss": 0.5606780226779385
+        },
+        {
+          "params": {
+            "k": 25.56,
+            "shrink": 0.3712,
+            "offset": -95.57
+          },
+          "log_loss": 0.5607610133069221
+        },
+        {
+          "params": {
+            "k": 24.08,
+            "shrink": 0.3809,
+            "offset": -89.41
+          },
+          "log_loss": 0.5607487402146266
+        },
+        {
+          "params": {
+            "k": 24.39,
+            "shrink": 0.3449,
+            "offset": -119.4
+          },
+          "log_loss": 0.5606867077860962
+        },
+        {
+          "params": {
+            "k": 24.82,
+            "shrink": 0.3419,
+            "offset": -95.3
+          },
+          "log_loss": 0.5607534155594757
+        },
+        {
+          "params": {
+            "k": 24.21,
+            "shrink": 0.3563,
+            "offset": -115.2
+          },
+          "log_loss": 0.5606735960913933
+        },
+        {
+          "params": {
+            "k": 24.97,
+            "shrink": 0.3572,
+            "offset": -127.2
+          },
+          "log_loss": 0.5607602078480118
+        },
+        {
+          "params": {
+            "k": 24.24,
+            "shrink": 0.3518,
+            "offset": -106.8
+          },
+          "log_loss": 0.5606695712408688
+        },
+        {
+          "params": {
+            "k": 24.48,
+            "shrink": 0.3669,
+            "offset": -99.51
+          },
+          "log_loss": 0.5606809632430821
+        },
+        {
+          "params": {
+            "k": 24.45,
+            "shrink": 0.3614,
+            "offset": -104.5
+          },
+          "log_loss": 0.5606681594216635
+        },
+        {
+          "params": {
+            "k": 23.76,
+            "shrink": 0.3534,
+            "offset": -111.3
+          },
+          "log_loss": 0.5606813981287967
+        },
+        {
+          "params": {
+            "k": 24.57,
+            "shrink": 0.3581,
+            "offset": -107.6
+          },
+          "log_loss": 0.5606675117282313
+        },
+        {
+          "params": {
+            "k": 24.64,
+            "shrink": 0.3579,
+            "offset": -97.38
+          },
+          "log_loss": 0.5607014317114227
+        },
+        {
+          "params": {
+            "k": 24.32,
+            "shrink": 0.3567,
+            "offset": -110.7
+          },
+          "log_loss": 0.5606651467668489
+        },
+        {
+          "params": {
+            "k": 24.66,
+            "shrink": 0.3656,
+            "offset": -108.4
+          },
+          "log_loss": 0.5606683781416238
+        },
+        {
+          "params": {
+            "k": 24.55,
+            "shrink": 0.3622,
+            "offset": -108.0
+          },
+          "log_loss": 0.5606657695469133
+        },
+        {
+          "params": {
+            "k": 24.51,
+            "shrink": 0.3565,
+            "offset": -113.0
+          },
+          "log_loss": 0.5606695831950963
+        },
+        {
+          "params": {
+            "k": 24.47,
+            "shrink": 0.3602,
+            "offset": -106.6
+          },
+          "log_loss": 0.5606657652356463
+        }
+      ]
+    },
+    {
+      "model": "elo",
+      "identity": "lineup",
+      "params": {
+        "k": 25.14,
+        "shrink": 0.318,
+        "offset": -124.0
+      },
+      "at_bound": [],
+      "tuning": {
+        "matches": 10518,
+        "log_loss": 0.5417442627287644,
+        "brier": 0.18359613420686302,
+        "accuracy": 0.7079292641186538,
+        "game_log_loss": 0.619386420068416
+      },
+      "evaluation": {
+        "all": {
+          "matches": 1346,
+          "log_loss": 0.5996692252280091,
+          "brier": 0.20795464355061272,
+          "accuracy": 0.6467310549777118,
+          "game_log_loss": 0.6466016349421795
+        },
+        "tier 2": {
+          "matches": 83,
+          "log_loss": 0.5253036050758085,
+          "brier": 0.17487215682934296,
+          "accuracy": 0.7349397590361446,
+          "game_log_loss": 0.6509755995576113
+        },
+        "experienced": {
+          "matches": 242,
+          "log_loss": 0.5410459344308546,
+          "brier": 0.1824512976886707,
+          "accuracy": 0.7024793388429752,
+          "game_log_loss": 0.6343121413399553
+        },
+        "tier 3": {
+          "matches": 615,
+          "log_loss": 0.6107473232192479,
+          "brier": 0.2112954367931176,
+          "accuracy": 0.6422764227642277,
+          "game_log_loss": 0.6483889236414355
+        },
+        "inexperienced": {
+          "matches": 1104,
+          "log_loss": 0.6125196204933279,
+          "brier": 0.21354505088629194,
+          "accuracy": 0.6345108695652174,
+          "game_log_loss": 0.649412875975525
+        },
+        "tier 1": {
+          "matches": 648,
+          "log_loss": 0.5986805156724869,
+          "brier": 0.209021400577966,
+          "accuracy": 0.6396604938271605,
+          "game_log_loss": 0.6444668481157547
+        }
+      },
+      "trials": [
+        {
+          "params": {
+            "k": 16,
+            "shrink": 0,
+            "offset": 0
+          },
+          "log_loss": 0.5488709006884832
+        },
+        {
+          "params": {
+            "k": 16,
+            "shrink": 0,
+            "offset": -50
+          },
+          "log_loss": 0.5488709006884832
+        },
+        {
+          "params": {
+            "k": 16,
+            "shrink": 0,
+            "offset": -100
+          },
+          "log_loss": 0.5488709006884832
+        },
+        {
+          "params": {
+            "k": 16,
+            "shrink": 0.25,
+            "offset": 0
+          },
+          "log_loss": 0.5493980186005123
+        },
+        {
+          "params": {
+            "k": 16,
+            "shrink": 0.25,
+            "offset": -50
+          },
+          "log_loss": 0.5479267191998792
+        },
+        {
+          "params": {
+            "k": 16,
+            "shrink": 0.25,
+            "offset": -100
+          },
+          "log_loss": 0.5470385599828161
+        },
+        {
+          "params": {
+            "k": 16,
+            "shrink": 0.5,
+            "offset": 0
+          },
+          "log_loss": 0.5545839308650533
+        },
+        {
+          "params": {
+            "k": 16,
+            "shrink": 0.5,
+            "offset": -50
+          },
+          "log_loss": 0.550674451137576
+        },
+        {
+          "params": {
+            "k": 16,
+            "shrink": 0.5,
+            "offset": -100
+          },
+          "log_loss": 0.5489376804494445
+        },
+        {
+          "params": {
+            "k": 24,
+            "shrink": 0,
+            "offset": 0
+          },
+          "log_loss": 0.5447587247698438
+        },
+        {
+          "params": {
+            "k": 24,
+            "shrink": 0,
+            "offset": -50
+          },
+          "log_loss": 0.5447587247698438
+        },
+        {
+          "params": {
+            "k": 24,
+            "shrink": 0,
+            "offset": -100
+          },
+          "log_loss": 0.5447587247698438
+        },
+        {
+          "params": {
+            "k": 24,
+            "shrink": 0.25,
+            "offset": 0
+          },
+          "log_loss": 0.543445034698789
+        },
+        {
+          "params": {
+            "k": 24,
+            "shrink": 0.25,
+            "offset": -50
+          },
+          "log_loss": 0.5425013920496679
+        },
+        {
+          "params": {
+            "k": 24,
+            "shrink": 0.25,
+            "offset": -100
+          },
+          "log_loss": 0.5419914699811396
+        },
+        {
+          "params": {
+            "k": 24,
+            "shrink": 0.5,
+            "offset": 0
+          },
+          "log_loss": 0.547090092245628
+        },
+        {
+          "params": {
+            "k": 24,
+            "shrink": 0.5,
+            "offset": -50
+          },
+          "log_loss": 0.544213566839412
+        },
+        {
+          "params": {
+            "k": 24,
+            "shrink": 0.5,
+            "offset": -100
+          },
+          "log_loss": 0.542972620964406
+        },
+        {
+          "params": {
+            "k": 32,
+            "shrink": 0,
+            "offset": 0
+          },
+          "log_loss": 0.5478425622478508
+        },
+        {
+          "params": {
+            "k": 32,
+            "shrink": 0,
+            "offset": -50
+          },
+          "log_loss": 0.5478425622478508
+        },
+        {
+          "params": {
+            "k": 32,
+            "shrink": 0,
+            "offset": -100
+          },
+          "log_loss": 0.5478425622478507
+        },
+        {
+          "params": {
+            "k": 32,
+            "shrink": 0.25,
+            "offset": 0
+          },
+          "log_loss": 0.545049678156407
+        },
+        {
+          "params": {
+            "k": 32,
+            "shrink": 0.25,
+            "offset": -50
+          },
+          "log_loss": 0.5444094131903991
+        },
+        {
+          "params": {
+            "k": 32,
+            "shrink": 0.25,
+            "offset": -100
+          },
+          "log_loss": 0.5441203464134935
+        },
+        {
+          "params": {
+            "k": 32,
+            "shrink": 0.5,
+            "offset": 0
+          },
+          "log_loss": 0.5475217554703447
+        },
+        {
+          "params": {
+            "k": 32,
+            "shrink": 0.5,
+            "offset": -50
+          },
+          "log_loss": 0.5452544444661213
+        },
+        {
+          "params": {
+            "k": 32,
+            "shrink": 0.5,
+            "offset": -100
+          },
+          "log_loss": 0.5443226150778644
+        },
+        {
+          "params": {
+            "k": 48,
+            "shrink": 0,
+            "offset": 0
+          },
+          "log_loss": 0.5665407966256149
+        },
+        {
+          "params": {
+            "k": 48,
+            "shrink": 0,
+            "offset": -50
+          },
+          "log_loss": 0.5665407966256149
+        },
+        {
+          "params": {
+            "k": 48,
+            "shrink": 0,
+            "offset": -100
+          },
+          "log_loss": 0.5665407966256146
+        },
+        {
+          "params": {
+            "k": 48,
+            "shrink": 0.25,
+            "offset": 0
+          },
+          "log_loss": 0.5611109402724573
+        },
+        {
+          "params": {
+            "k": 48,
+            "shrink": 0.25,
+            "offset": -50
+          },
+          "log_loss": 0.5608123001581258
+        },
+        {
+          "params": {
+            "k": 48,
+            "shrink": 0.25,
+            "offset": -100
+          },
+          "log_loss": 0.5607766607365008
+        },
+        {
+          "params": {
+            "k": 48,
+            "shrink": 0.5,
+            "offset": 0
+          },
+          "log_loss": 0.5616636132287074
+        },
+        {
+          "params": {
+            "k": 48,
+            "shrink": 0.5,
+            "offset": -50
+          },
+          "log_loss": 0.5600871381059076
+        },
+        {
+          "params": {
+            "k": 48,
+            "shrink": 0.5,
+            "offset": -100
+          },
+          "log_loss": 0.5595227158906244
+        },
+        {
+          "params": {
+            "k": 33.94,
+            "shrink": 0.25,
+            "offset": -100.0
+          },
+          "log_loss": 0.5453740216461237
+        },
+        {
+          "params": {
+            "k": 24.0,
+            "shrink": 0.35,
+            "offset": -100.0
+          },
+          "log_loss": 0.5419479003513816
+        },
+        {
+          "params": {
+            "k": 16.97,
+            "shrink": 0.3167,
+            "offset": -66.67
+          },
+          "log_loss": 0.5466001924278131
+        },
+        {
+          "params": {
+            "k": 28.54,
+            "shrink": 0.2667,
+            "offset": -91.67
+          },
+          "log_loss": 0.5425002829456079
+        },
+        {
+          "params": {
+            "k": 26.94,
+            "shrink": 0.3278,
+            "offset": -144.4
+          },
+          "log_loss": 0.5419713533984408
+        },
+        {
+          "params": {
+            "k": 21.8,
+            "shrink": 0.3519,
+            "offset": -138.0
+          },
+          "log_loss": 0.542463390050081
+        },
+        {
+          "params": {
+            "k": 23.32,
+            "shrink": 0.3306,
+            "offset": -126.4
+          },
+          "log_loss": 0.541932566708068
+        },
+        {
+          "params": {
+            "k": 25.43,
+            "shrink": 0.4222,
+            "offset": -147.2
+          },
+          "log_loss": 0.5422940827594104
+        },
+        {
+          "params": {
+            "k": 24.35,
+            "shrink": 0.2931,
+            "offset": -111.8
+          },
+          "log_loss": 0.5418063845457622
+        },
+        {
+          "params": {
+            "k": 21.18,
+            "shrink": 0.3213,
+            "offset": -81.02
+          },
+          "log_loss": 0.5429470127456606
+        },
+        {
+          "params": {
+            "k": 25.37,
+            "shrink": 0.3262,
+            "offset": -128.6
+          },
+          "log_loss": 0.5417549264849696
+        },
+        {
+          "params": {
+            "k": 24.66,
+            "shrink": 0.2832,
+            "offset": -144.5
+          },
+          "log_loss": 0.5418025577912509
+        },
+        {
+          "params": {
+            "k": 26.35,
+            "shrink": 0.271,
+            "offset": -130.2
+          },
+          "log_loss": 0.5418951392191285
+        },
+        {
+          "params": {
+            "k": 25.56,
+            "shrink": 0.2859,
+            "offset": -129.3
+          },
+          "log_loss": 0.5417820211292004
+        },
+        {
+          "params": {
+            "k": 26.07,
+            "shrink": 0.3038,
+            "offset": -156.4
+          },
+          "log_loss": 0.5419201296643069
+        },
+        {
+          "params": {
+            "k": 24.77,
+            "shrink": 0.2957,
+            "offset": -123.0
+          },
+          "log_loss": 0.5417572881348309
+        },
+        {
+          "params": {
+            "k": 25.81,
+            "shrink": 0.322,
+            "offset": -109.4
+          },
+          "log_loss": 0.5417890104948516
+        },
+        {
+          "params": {
+            "k": 25.52,
+            "shrink": 0.3123,
+            "offset": -118.1
+          },
+          "log_loss": 0.5417557639728531
+        },
+        {
+          "params": {
+            "k": 24.87,
+            "shrink": 0.3369,
+            "offset": -117.2
+          },
+          "log_loss": 0.5417699460693817
+        },
+        {
+          "params": {
+            "k": 25.04,
+            "shrink": 0.3241,
+            "offset": -120.2
+          },
+          "log_loss": 0.5417491327630866
+        },
+        {
+          "params": {
+            "k": 25.86,
+            "shrink": 0.346,
+            "offset": -121.7
+          },
+          "log_loss": 0.5417910409305812
+        },
+        {
+          "params": {
+            "k": 25.04,
+            "shrink": 0.3083,
+            "offset": -122.6
+          },
+          "log_loss": 0.5417450788347515
+        },
+        {
+          "params": {
+            "k": 24.79,
+            "shrink": 0.3268,
+            "offset": -129.5
+          },
+          "log_loss": 0.5417614566109629
+        },
+        {
+          "params": {
+            "k": 25.33,
+            "shrink": 0.3159,
+            "offset": -121.0
+          },
+          "log_loss": 0.5417467307339995
+        },
+        {
+          "params": {
+            "k": 24.91,
+            "shrink": 0.3061,
+            "offset": -114.0
+          },
+          "log_loss": 0.5417621937687843
+        },
+        {
+          "params": {
+            "k": 25.25,
+            "shrink": 0.3211,
+            "offset": -124.9
+          },
+          "log_loss": 0.5417461480896741
+        },
+        {
+          "params": {
+            "k": 25.37,
+            "shrink": 0.3061,
+            "offset": -125.5
+          },
+          "log_loss": 0.5417492355961111
+        },
+        {
+          "params": {
+            "k": 25.12,
+            "shrink": 0.3196,
+            "offset": -121.5
+          },
+          "log_loss": 0.5417454143113235
+        },
+        {
+          "params": {
+            "k": 24.94,
+            "shrink": 0.3168,
+            "offset": -125.1
+          },
+          "log_loss": 0.5417459236006227
+        },
+        {
+          "params": {
+            "k": 24.82,
+            "shrink": 0.3087,
+            "offset": -121.2
+          },
+          "log_loss": 0.5417498902056677
+        },
+        {
+          "params": {
+            "k": 25.14,
+            "shrink": 0.318,
+            "offset": -124.0
+          },
+          "log_loss": 0.5417442627287644
+        }
+      ]
+    },
+    {
+      "model": "elo",
+      "identity": "players",
+      "params": {
+        "k": 17.76,
+        "shrink": 0.2288,
+        "offset": -399.9
+      },
+      "at_bound": [
+        "offset"
+      ],
+      "tuning": {
+        "matches": 10518,
+        "log_loss": 0.47664198343387143,
+        "brier": 0.15751061315138265,
+        "accuracy": 0.7647841795018064,
+        "game_log_loss": 0.5902482518058956
+      },
+      "evaluation": {
+        "all": {
+          "matches": 1346,
+          "log_loss": 0.5092100793446419,
+          "brier": 0.16878462389842072,
+          "accuracy": 0.7462852897473997,
+          "game_log_loss": 0.6084938778690974
+        },
+        "tier 2": {
+          "matches": 83,
+          "log_loss": 0.5126648492423155,
+          "brier": 0.17100411142962882,
+          "accuracy": 0.7349397590361446,
+          "game_log_loss": 0.6473327153688816
+        },
+        "experienced": {
+          "matches": 242,
+          "log_loss": 0.5192567236193368,
+          "brier": 0.17336182534053224,
+          "accuracy": 0.7355371900826446,
+          "game_log_loss": 0.6278743915403886
+        },
+        "tier 3": {
+          "matches": 615,
+          "log_loss": 0.523093371405515,
+          "brier": 0.17463443940691833,
+          "accuracy": 0.7373983739837399,
+          "game_log_loss": 0.6124489563924098
+        },
+        "inexperienced": {
+          "matches": 1104,
+          "log_loss": 0.5070078257989218,
+          "brier": 0.1677812880750594,
+          "accuracy": 0.748641304347826,
+          "game_log_loss": 0.6040605548174292
+        },
+        "tier 1": {
+          "matches": 648,
+          "log_loss": 0.49559129767960675,
+          "brier": 0.1629484294496303,
+          "accuracy": 0.7561728395061729,
+          "game_log_loss": 0.59960584818868
+        }
+      },
+      "trials": [
+        {
+          "params": {
+            "k": 16,
+            "shrink": 0,
+            "offset": 0
+          },
+          "log_loss": 0.49200753903082717
+        },
+        {
+          "params": {
+            "k": 16,
+            "shrink": 0,
+            "offset": -50
+          },
+          "log_loss": 0.49200753903082717
+        },
+        {
+          "params": {
+            "k": 16,
+            "shrink": 0,
+            "offset": -100
+          },
+          "log_loss": 0.4920075390308273
+        },
+        {
+          "params": {
+            "k": 16,
+            "shrink": 0.25,
+            "offset": 0
+          },
+          "log_loss": 0.49888584778499145
+        },
+        {
+          "params": {
+            "k": 16,
+            "shrink": 0.25,
+            "offset": -50
+          },
+          "log_loss": 0.4940347672494885
+        },
+        {
+          "params": {
+            "k": 16,
+            "shrink": 0.25,
+            "offset": -100
+          },
+          "log_loss": 0.4898167520637901
+        },
+        {
+          "params": {
+            "k": 16,
+            "shrink": 0.5,
+            "offset": 0
+          },
+          "log_loss": 0.5123575905019029
+        },
+        {
+          "params": {
+            "k": 16,
+            "shrink": 0.5,
+            "offset": -50
+          },
+          "log_loss": 0.5031330760312634
+        },
+        {
+          "params": {
+            "k": 16,
+            "shrink": 0.5,
+            "offset": -100
+          },
+          "log_loss": 0.4959215795691371
+        },
+        {
+          "params": {
+            "k": 24,
+            "shrink": 0,
+            "offset": 0
+          },
+          "log_loss": 0.49248556493069134
+        },
+        {
+          "params": {
+            "k": 24,
+            "shrink": 0,
+            "offset": -50
+          },
+          "log_loss": 0.4924855649306913
+        },
+        {
+          "params": {
+            "k": 24,
+            "shrink": 0,
+            "offset": -100
+          },
+          "log_loss": 0.49248556493069146
+        },
+        {
+          "params": {
+            "k": 24,
+            "shrink": 0.25,
+            "offset": 0
+          },
+          "log_loss": 0.49592639349157114
+        },
+        {
+          "params": {
+            "k": 24,
+            "shrink": 0.25,
+            "offset": -50
+          },
+          "log_loss": 0.49212916515044725
+        },
+        {
+          "params": {
+            "k": 24,
+            "shrink": 0.25,
+            "offset": -100
+          },
+          "log_loss": 0.4888290670316283
+        },
+        {
+          "params": {
+            "k": 24,
+            "shrink": 0.5,
+            "offset": 0
+          },
+          "log_loss": 0.5065212871794241
+        },
+        {
+          "params": {
+            "k": 24,
+            "shrink": 0.5,
+            "offset": -50
+          },
+          "log_loss": 0.49907762980438675
+        },
+        {
+          "params": {
+            "k": 24,
+            "shrink": 0.5,
+            "offset": -100
+          },
+          "log_loss": 0.493243253603509
+        },
+        {
+          "params": {
+            "k": 32,
+            "shrink": 0,
+            "offset": 0
+          },
+          "log_loss": 0.4992216275573753
+        },
+        {
+          "params": {
+            "k": 32,
+            "shrink": 0,
+            "offset": -50
+          },
+          "log_loss": 0.4992216275573752
+        },
+        {
+          "params": {
+            "k": 32,
+            "shrink": 0,
+            "offset": -100
+          },
+          "log_loss": 0.4992216275573755
+        },
+        {
+          "params": {
+            "k": 32,
+            "shrink": 0.25,
+            "offset": 0
+          },
+          "log_loss": 0.4999970571293239
+        },
+        {
+          "params": {
+            "k": 32,
+            "shrink": 0.25,
+            "offset": -50
+          },
+          "log_loss": 0.49681269259301136
+        },
+        {
+          "params": {
+            "k": 32,
+            "shrink": 0.25,
+            "offset": -100
+          },
+          "log_loss": 0.4940440722437344
+        },
+        {
+          "params": {
+            "k": 32,
+            "shrink": 0.5,
+            "offset": 0
+          },
+          "log_loss": 0.5084061898787191
+        },
+        {
+          "params": {
+            "k": 32,
+            "shrink": 0.5,
+            "offset": -50
+          },
+          "log_loss": 0.5020159247507209
+        },
+        {
+          "params": {
+            "k": 32,
+            "shrink": 0.5,
+            "offset": -100
+          },
+          "log_loss": 0.4969887645838477
+        },
+        {
+          "params": {
+            "k": 48,
+            "shrink": 0,
+            "offset": 0
+          },
+          "log_loss": 0.5231767096550606
+        },
+        {
+          "params": {
+            "k": 48,
+            "shrink": 0,
+            "offset": -50
+          },
+          "log_loss": 0.5231767096550606
+        },
+        {
+          "params": {
+            "k": 48,
+            "shrink": 0,
+            "offset": -100
+          },
+          "log_loss": 0.5231767096550605
+        },
+        {
+          "params": {
+            "k": 48,
+            "shrink": 0.25,
+            "offset": 0
+          },
+          "log_loss": 0.5194528328026352
+        },
+        {
+          "params": {
+            "k": 48,
+            "shrink": 0.25,
+            "offset": -50
+          },
+          "log_loss": 0.5169420184457919
+        },
+        {
+          "params": {
+            "k": 48,
+            "shrink": 0.25,
+            "offset": -100
+          },
+          "log_loss": 0.5147541039688105
+        },
+        {
+          "params": {
+            "k": 48,
+            "shrink": 0.5,
+            "offset": 0
+          },
+          "log_loss": 0.5244128904697851
+        },
+        {
+          "params": {
+            "k": 48,
+            "shrink": 0.5,
+            "offset": -50
+          },
+          "log_loss": 0.5191948918994538
+        },
+        {
+          "params": {
+            "k": 48,
+            "shrink": 0.5,
+            "offset": -100
+          },
+          "log_loss": 0.5150553821078117
+        },
+        {
+          "params": {
+            "k": 33.94,
+            "shrink": 0.25,
+            "offset": -100.0
+          },
+          "log_loss": 0.4959190685528348
+        },
+        {
+          "params": {
+            "k": 24.0,
+            "shrink": 0.35,
+            "offset": -100.0
+          },
+          "log_loss": 0.4897028696631542
+        },
+        {
+          "params": {
+            "k": 16.97,
+            "shrink": 0.3167,
+            "offset": -66.67
+          },
+          "log_loss": 0.49321636576172456
+        },
+        {
+          "params": {
+            "k": 20.18,
+            "shrink": 0.3,
+            "offset": -75.0
+          },
+          "log_loss": 0.4907267988959483
+        },
+        {
+          "params": {
+            "k": 21.38,
+            "shrink": 0.35,
+            "offset": -133.3
+          },
+          "log_loss": 0.4867320602791961
+        },
+        {
+          "params": {
+            "k": 20.18,
+            "shrink": 0.4,
+            "offset": -175.0
+          },
+          "log_loss": 0.4846099590319201
+        },
+        {
+          "params": {
+            "k": 25.43,
+            "shrink": 0.3667,
+            "offset": -175.0
+          },
+          "log_loss": 0.48549518321221397
+        },
+        {
+          "params": {
+            "k": 22.22,
+            "shrink": 0.3278,
+            "offset": -200.0
+          },
+          "log_loss": 0.48276509828560576
+        },
+        {
+          "params": {
+            "k": 21.38,
+            "shrink": 0.3167,
+            "offset": -250.0
+          },
+          "log_loss": 0.48048625700364544
+        },
+        {
+          "params": {
+            "k": 20.57,
+            "shrink": 0.4722,
+            "offset": -300.0
+          },
+          "log_loss": 0.48280898738590067
+        },
+        {
+          "params": {
+            "k": 16.86,
+            "shrink": 0.4259,
+            "offset": -308.3
+          },
+          "log_loss": 0.48156123750249774
+        },
+        {
+          "params": {
+            "k": 18.85,
+            "shrink": 0.4099,
+            "offset": -397.2
+          },
+          "log_loss": 0.48195957391024913
+        },
+        {
+          "params": {
+            "k": 17.44,
+            "shrink": 0.2961,
+            "offset": -337.0
+          },
+          "log_loss": 0.4778857798231879
+        },
+        {
+          "params": {
+            "k": 16.05,
+            "shrink": 0.208,
+            "offset": -355.6
+          },
+          "log_loss": 0.47784124920938836
+        },
+        {
+          "params": {
+            "k": 17.1,
+            "shrink": 0.2239,
+            "offset": -212.0
+          },
+          "log_loss": 0.4824422873571971
+        },
+        {
+          "params": {
+            "k": 18.39,
+            "shrink": 0.3634,
+            "offset": -350.9
+          },
+          "log_loss": 0.4791784086233242
+        },
+        {
+          "params": {
+            "k": 20.26,
+            "shrink": 0.1661,
+            "offset": -329.3
+          },
+          "log_loss": 0.47975576818706694
+        },
+        {
+          "params": {
+            "k": 15.41,
+            "shrink": 0.175,
+            "offset": -400.0
+          },
+          "log_loss": 0.47766681106120606
+        },
+        {
+          "params": {
+            "k": 13.08,
+            "shrink": 0.1042,
+            "offset": -400.0
+          },
+          "log_loss": 0.4824894224263249
+        },
+        {
+          "params": {
+            "k": 13.56,
+            "shrink": 0.3315,
+            "offset": -400.0
+          },
+          "log_loss": 0.4802351332186887
+        },
+        {
+          "params": {
+            "k": 18.32,
+            "shrink": 0.2075,
+            "offset": -349.1
+          },
+          "log_loss": 0.4778366797111421
+        },
+        {
+          "params": {
+            "k": 14.89,
+            "shrink": 0.03029,
+            "offset": -385.5
+          },
+          "log_loss": 0.4886888261155282
+        },
+        {
+          "params": {
+            "k": 17.45,
+            "shrink": 0.2801,
+            "offset": -359.6
+          },
+          "log_loss": 0.47740104458616706
+        },
+        {
+          "params": {
+            "k": 18.04,
+            "shrink": 0.2337,
+            "offset": -383.5
+          },
+          "log_loss": 0.4768758352537513
+        },
+        {
+          "params": {
+            "k": 19.12,
+            "shrink": 0.2465,
+            "offset": -397.5
+          },
+          "log_loss": 0.476839662149406
+        },
+        {
+          "params": {
+            "k": 16.26,
+            "shrink": 0.2603,
+            "offset": -400.0
+          },
+          "log_loss": 0.4769323271309325
+        },
+        {
+          "params": {
+            "k": 20.03,
+            "shrink": 0.3496,
+            "offset": -371.4
+          },
+          "log_loss": 0.478944132596188
+        },
+        {
+          "params": {
+            "k": 16.46,
+            "shrink": 0.2187,
+            "offset": -392.8
+          },
+          "log_loss": 0.4768600923364087
+        },
+        {
+          "params": {
+            "k": 17.02,
+            "shrink": 0.2036,
+            "offset": -400.0
+          },
+          "log_loss": 0.47682682427761486
+        },
+        {
+          "params": {
+            "k": 16.8,
+            "shrink": 0.1653,
+            "offset": -400.0
+          },
+          "log_loss": 0.477694004214967
+        },
+        {
+          "params": {
+            "k": 18.82,
+            "shrink": 0.1855,
+            "offset": -393.6
+          },
+          "log_loss": 0.47738751565429854
+        },
+        {
+          "params": {
+            "k": 16.86,
+            "shrink": 0.2416,
+            "offset": -398.4
+          },
+          "log_loss": 0.47670230812295517
+        },
+        {
+          "params": {
+            "k": 18.9,
+            "shrink": 0.2425,
+            "offset": -400.0
+          },
+          "log_loss": 0.4767631504090518
+        },
+        {
+          "params": {
+            "k": 16.15,
+            "shrink": 0.2119,
+            "offset": -400.0
+          },
+          "log_loss": 0.4768392170899885
+        },
+        {
+          "params": {
+            "k": 16.84,
+            "shrink": 0.2205,
+            "offset": -400.0
+          },
+          "log_loss": 0.4766899542628934
+        },
+        {
+          "params": {
+            "k": 18.02,
+            "shrink": 0.2662,
+            "offset": -398.9
+          },
+          "log_loss": 0.4768756053773522
+        },
+        {
+          "params": {
+            "k": 17.26,
+            "shrink": 0.2192,
+            "offset": -399.7
+          },
+          "log_loss": 0.47667844211798005
+        },
+        {
+          "params": {
+            "k": 15.27,
+            "shrink": 0.2118,
+            "offset": -398.8
+          },
+          "log_loss": 0.47708589135133495
+        },
+        {
+          "params": {
+            "k": 17.92,
+            "shrink": 0.2348,
+            "offset": -399.7
+          },
+          "log_loss": 0.4766477794505009
+        },
+        {
+          "params": {
+            "k": 17.82,
+            "shrink": 0.2081,
+            "offset": -400.0
+          },
+          "log_loss": 0.47677492106670505
+        },
+        {
+          "params": {
+            "k": 17.1,
+            "shrink": 0.2332,
+            "offset": -399.1
+          },
+          "log_loss": 0.47665640722362956
+        },
+        {
+          "params": {
+            "k": 18.02,
+            "shrink": 0.2376,
+            "offset": -399.0
+          },
+          "log_loss": 0.4766647077792961
+        },
+        {
+          "params": {
+            "k": 18.1,
+            "shrink": 0.2512,
+            "offset": -398.8
+          },
+          "log_loss": 0.47673019442508074
+        },
+        {
+          "params": {
+            "k": 17.47,
+            "shrink": 0.2272,
+            "offset": -399.5
+          },
+          "log_loss": 0.476646044070453
+        },
+        {
+          "params": {
+            "k": 16.98,
+            "shrink": 0.2259,
+            "offset": -399.8
+          },
+          "log_loss": 0.4766621380377132
+        },
+        {
+          "params": {
+            "k": 17.23,
+            "shrink": 0.2288,
+            "offset": -399.6
+          },
+          "log_loss": 0.4766461144892052
+        },
+        {
+          "params": {
+            "k": 17.99,
+            "shrink": 0.2273,
+            "offset": -400.0
+          },
+          "log_loss": 0.4766553335570599
+        },
+        {
+          "params": {
+            "k": 17.76,
+            "shrink": 0.2288,
+            "offset": -399.9
+          },
+          "log_loss": 0.47664198343387143
+        }
+      ]
+    },
+    {
+      "model": "glicko2",
+      "identity": "name",
+      "params": {
+        "tau": 1.98,
+        "start_rd": 115.4,
+        "shrink": 0.111
+      },
+      "at_bound": [
+        "tau"
+      ],
+      "tuning": {
+        "matches": 10518,
+        "log_loss": 0.5539754484189892,
+        "brier": 0.18947122724517718,
+        "accuracy": 0.6966628636622932,
+        "game_log_loss": 0.625440760907323
+      },
+      "evaluation": {
+        "all": {
+          "matches": 1346,
+          "log_loss": 0.6116476895941193,
+          "brier": 0.21212516235396195,
+          "accuracy": 0.6612184249628529,
+          "game_log_loss": 0.6537058539929653
+        },
+        "tier 2": {
+          "matches": 83,
+          "log_loss": 0.5059666456880336,
+          "brier": 0.1690869516942379,
+          "accuracy": 0.7710843373493976,
+          "game_log_loss": 0.644772899325524
+        },
+        "experienced": {
+          "matches": 242,
+          "log_loss": 0.5227886240180427,
+          "brier": 0.17499062701368018,
+          "accuracy": 0.7396694214876033,
+          "game_log_loss": 0.6281922884881953
+        },
+        "tier 3": {
+          "matches": 615,
+          "log_loss": 0.6203404980614906,
+          "brier": 0.21493090260379324,
+          "accuracy": 0.667479674796748,
+          "game_log_loss": 0.6506164924536486
+        },
+        "inexperienced": {
+          "matches": 1104,
+          "log_loss": 0.6311258543309038,
+          "brier": 0.22026516013688544,
+          "accuracy": 0.6440217391304348,
+          "game_log_loss": 0.6595421223190238
+        },
+        "tier 1": {
+          "matches": 648,
+          "log_loss": 0.6169338769965471,
+          "brier": 0.21497491734024363,
+          "accuracy": 0.6412037037037037,
+          "game_log_loss": 0.6575918604725776
+        }
+      },
+      "trials": [
+        {
+          "params": {
+            "tau": 0.3,
+            "start_rd": 200,
+            "shrink": 0
+          },
+          "log_loss": 0.567843306413422
+        },
+        {
+          "params": {
+            "tau": 0.3,
+            "start_rd": 200,
+            "shrink": 0.25
+          },
+          "log_loss": 0.566414116269369
+        },
+        {
+          "params": {
+            "tau": 0.3,
+            "start_rd": 200,
+            "shrink": 0.5
+          },
+          "log_loss": 0.5754703221121545
+        },
+        {
+          "params": {
+            "tau": 0.3,
+            "start_rd": 350,
+            "shrink": 0
+          },
+          "log_loss": 0.6123649806559124
+        },
+        {
+          "params": {
+            "tau": 0.3,
+            "start_rd": 350,
+            "shrink": 0.25
+          },
+          "log_loss": 0.6030287514620961
+        },
+        {
+          "params": {
+            "tau": 0.3,
+            "start_rd": 350,
+            "shrink": 0.5
+          },
+          "log_loss": 0.6117722614090763
+        },
+        {
+          "params": {
+            "tau": 0.6,
+            "start_rd": 200,
+            "shrink": 0
+          },
+          "log_loss": 0.5678403545644914
+        },
+        {
+          "params": {
+            "tau": 0.6,
+            "start_rd": 200,
+            "shrink": 0.25
+          },
+          "log_loss": 0.56640256820318
+        },
+        {
+          "params": {
+            "tau": 0.6,
+            "start_rd": 200,
+            "shrink": 0.5
+          },
+          "log_loss": 0.5754395191213727
+        },
+        {
+          "params": {
+            "tau": 0.6,
+            "start_rd": 350,
+            "shrink": 0
+          },
+          "log_loss": 0.6123692858298911
+        },
+        {
+          "params": {
+            "tau": 0.6,
+            "start_rd": 350,
+            "shrink": 0.25
+          },
+          "log_loss": 0.6030105067263354
+        },
+        {
+          "params": {
+            "tau": 0.6,
+            "start_rd": 350,
+            "shrink": 0.5
+          },
+          "log_loss": 0.6117117281812522
+        },
+        {
+          "params": {
+            "tau": 0.9,
+            "start_rd": 200,
+            "shrink": 0
+          },
+          "log_loss": 0.5678359145651668
+        },
+        {
+          "params": {
+            "tau": 0.9,
+            "start_rd": 200,
+            "shrink": 0.25
+          },
+          "log_loss": 0.5663834066929431
+        },
+        {
+          "params": {
+            "tau": 0.9,
+            "start_rd": 200,
+            "shrink": 0.5
+          },
+          "log_loss": 0.5753876909331502
+        },
+        {
+          "params": {
+            "tau": 0.9,
+            "start_rd": 350,
+            "shrink": 0
+          },
+          "log_loss": 0.6123773648457627
+        },
+        {
+          "params": {
+            "tau": 0.9,
+            "start_rd": 350,
+            "shrink": 0.25
+          },
+          "log_loss": 0.6029803071544196
+        },
+        {
+          "params": {
+            "tau": 0.9,
+            "start_rd": 350,
+            "shrink": 0.5
+          },
+          "log_loss": 0.6116099556358173
+        },
+        {
+          "params": {
+            "tau": 1.214,
+            "start_rd": 200.0,
+            "shrink": 0.25
+          },
+          "log_loss": 0.5663554326699006
+        },
+        {
+          "params": {
+            "tau": 0.9,
+            "start_rd": 245.0,
+            "shrink": 0.25
+          },
+          "log_loss": 0.5764753146226572
+        },
+        {
+          "params": {
+            "tau": 0.9,
+            "start_rd": 200.0,
+            "shrink": 0.35
+          },
+          "log_loss": 0.5688553839546389
+        },
+        {
+          "params": {
+            "tau": 1.099,
+            "start_rd": 155.0,
+            "shrink": 0.3167
+          },
+          "log_loss": 0.5597049697009172
+        },
+        {
+          "params": {
+            "tau": 1.214,
+            "start_rd": 110.0,
+            "shrink": 0.35
+          },
+          "log_loss": 0.5573406194033144
+        },
+        {
+          "params": {
+            "tau": 1.342,
+            "start_rd": 140.0,
+            "shrink": 0.2167
+          },
+          "log_loss": 0.5559565821154985
+        },
+        {
+          "params": {
+            "tau": 1.639,
+            "start_rd": 110.0,
+            "shrink": 0.15
+          },
+          "log_loss": 0.5541582096490107
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 80.0,
+            "shrink": 0.25
+          },
+          "log_loss": 0.5592657141212624
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 50.0,
+            "shrink": 0.25
+          },
+          "log_loss": 0.5721409059717918
+        },
+        {
+          "params": {
+            "tau": 1.387,
+            "start_rd": 150.0,
+            "shrink": 0.25
+          },
+          "log_loss": 0.557581305753747
+        },
+        {
+          "params": {
+            "tau": 0.9838,
+            "start_rd": 166.7,
+            "shrink": 0.25
+          },
+          "log_loss": 0.5600767040752511
+        },
+        {
+          "params": {
+            "tau": 1.675,
+            "start_rd": 101.7,
+            "shrink": 0.25
+          },
+          "log_loss": 0.5556643432834669
+        },
+        {
+          "params": {
+            "tau": 1.608,
+            "start_rd": 64.44,
+            "shrink": 0.25
+          },
+          "log_loss": 0.5646617104425005
+        },
+        {
+          "params": {
+            "tau": 1.439,
+            "start_rd": 128.6,
+            "shrink": 0.25
+          },
+          "log_loss": 0.5555211162162144
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 116.9,
+            "shrink": 0.08333
+          },
+          "log_loss": 0.5540362006169188
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 120.3,
+            "shrink": 0.0
+          },
+          "log_loss": 0.5548775198463405
+        },
+        {
+          "params": {
+            "tau": 1.679,
+            "start_rd": 135.3,
+            "shrink": 0.07222
+          },
+          "log_loss": 0.5550943367837141
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 112.8,
+            "shrink": 0.0
+          },
+          "log_loss": 0.5547241763611275
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 91.15,
+            "shrink": 0.08333
+          },
+          "log_loss": 0.5557615605105326
+        },
+        {
+          "params": {
+            "tau": 1.773,
+            "start_rd": 124.3,
+            "shrink": 0.075
+          },
+          "log_loss": 0.5542975000914332
+        },
+        {
+          "params": {
+            "tau": 1.616,
+            "start_rd": 121.3,
+            "shrink": 0.2056
+          },
+          "log_loss": 0.5545857159846951
+        },
+        {
+          "params": {
+            "tau": 1.704,
+            "start_rd": 119.1,
+            "shrink": 0.1542
+          },
+          "log_loss": 0.5541219119225396
+        },
+        {
+          "params": {
+            "tau": 1.776,
+            "start_rd": 106.4,
+            "shrink": 0.1833
+          },
+          "log_loss": 0.55452905367276
+        },
+        {
+          "params": {
+            "tau": 1.773,
+            "start_rd": 119.8,
+            "shrink": 0.1021
+          },
+          "log_loss": 0.5540429299252211
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 127.2,
+            "shrink": 0.07639
+          },
+          "log_loss": 0.5544447565045402
+        },
+        {
+          "params": {
+            "tau": 1.728,
+            "start_rd": 114.3,
+            "shrink": 0.1316
+          },
+          "log_loss": 0.5540085590533743
+        },
+        {
+          "params": {
+            "tau": 1.965,
+            "start_rd": 114.8,
+            "shrink": 0.05718
+          },
+          "log_loss": 0.5541544428983254
+        },
+        {
+          "params": {
+            "tau": 1.766,
+            "start_rd": 118.1,
+            "shrink": 0.1299
+          },
+          "log_loss": 0.5540189935007286
+        },
+        {
+          "params": {
+            "tau": 1.883,
+            "start_rd": 113.0,
+            "shrink": 0.1278
+          },
+          "log_loss": 0.5540076923910574
+        },
+        {
+          "params": {
+            "tau": 1.94,
+            "start_rd": 109.6,
+            "shrink": 0.1407
+          },
+          "log_loss": 0.5541211003592604
+        },
+        {
+          "params": {
+            "tau": 1.604,
+            "start_rd": 113.4,
+            "shrink": 0.1762
+          },
+          "log_loss": 0.5542507441561765
+        },
+        {
+          "params": {
+            "tau": 1.893,
+            "start_rd": 116.0,
+            "shrink": 0.1066
+          },
+          "log_loss": 0.5539803067978614
+        },
+        {
+          "params": {
+            "tau": 1.902,
+            "start_rd": 110.8,
+            "shrink": 0.1141
+          },
+          "log_loss": 0.5540298311430674
+        },
+        {
+          "params": {
+            "tau": 1.799,
+            "start_rd": 116.2,
+            "shrink": 0.126
+          },
+          "log_loss": 0.5539933291658006
+        },
+        {
+          "params": {
+            "tau": 1.998,
+            "start_rd": 115.9,
+            "shrink": 0.1086
+          },
+          "log_loss": 0.5539772329451186
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 116.6,
+            "shrink": 0.09713
+          },
+          "log_loss": 0.5539951276198668
+        },
+        {
+          "params": {
+            "tau": 1.907,
+            "start_rd": 119.1,
+            "shrink": 0.0996
+          },
+          "log_loss": 0.5540287310016893
+        },
+        {
+          "params": {
+            "tau": 1.889,
+            "start_rd": 114.5,
+            "shrink": 0.1208
+          },
+          "log_loss": 0.5539834999544224
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 114.7,
+            "shrink": 0.098
+          },
+          "log_loss": 0.5539867252375597
+        },
+        {
+          "params": {
+            "tau": 1.992,
+            "start_rd": 115.1,
+            "shrink": 0.105
+          },
+          "log_loss": 0.5539779323015985
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 116.8,
+            "shrink": 0.09268
+          },
+          "log_loss": 0.5540067003582883
+        },
+        {
+          "params": {
+            "tau": 1.924,
+            "start_rd": 115.1,
+            "shrink": 0.1137
+          },
+          "log_loss": 0.5539764057111617
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 114.7,
+            "shrink": 0.1117
+          },
+          "log_loss": 0.5539756061723357
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 114.0,
+            "shrink": 0.1142
+          },
+          "log_loss": 0.5539792210483875
+        },
+        {
+          "params": {
+            "tau": 1.955,
+            "start_rd": 115.4,
+            "shrink": 0.1177
+          },
+          "log_loss": 0.5539777558883463
+        },
+        {
+          "params": {
+            "tau": 1.964,
+            "start_rd": 115.3,
+            "shrink": 0.1145
+          },
+          "log_loss": 0.5539759380045239
+        },
+        {
+          "params": {
+            "tau": 1.928,
+            "start_rd": 114.2,
+            "shrink": 0.118
+          },
+          "log_loss": 0.5539814201071005
+        },
+        {
+          "params": {
+            "tau": 1.98,
+            "start_rd": 115.4,
+            "shrink": 0.111
+          },
+          "log_loss": 0.5539754484189892
+        }
+      ]
+    },
+    {
+      "model": "glicko2",
+      "identity": "lineup",
+      "params": {
+        "tau": 0.9507,
+        "start_rd": 131.0,
+        "shrink": 0.0003578
+      },
+      "at_bound": [
+        "shrink"
+      ],
+      "tuning": {
+        "matches": 10518,
+        "log_loss": 0.5276157201473036,
+        "brier": 0.17879634477369913,
+        "accuracy": 0.720146415668378,
+        "game_log_loss": 0.6121864637282528
+      },
+      "evaluation": {
+        "all": {
+          "matches": 1346,
+          "log_loss": 0.5868159265284868,
+          "brier": 0.20227419944840122,
+          "accuracy": 0.6641901931649331,
+          "game_log_loss": 0.6400778782301528
+        },
+        "tier 2": {
+          "matches": 83,
+          "log_loss": 0.5029960188204243,
+          "brier": 0.1683314861072434,
+          "accuracy": 0.7831325301204819,
+          "game_log_loss": 0.645656983082429
+        },
+        "experienced": {
+          "matches": 242,
+          "log_loss": 0.5135896370371826,
+          "brier": 0.17197244907724551,
+          "accuracy": 0.7396694214876033,
+          "game_log_loss": 0.6245257368286601
+        },
+        "tier 3": {
+          "matches": 615,
+          "log_loss": 0.6033940751564796,
+          "brier": 0.2080014885437636,
+          "accuracy": 0.6455284552845528,
+          "game_log_loss": 0.6442610431753689
+        },
+        "inexperienced": {
+          "matches": 1104,
+          "log_loss": 0.6028673414350951,
+          "brier": 0.2089164309609192,
+          "accuracy": 0.6476449275362319,
+          "game_log_loss": 0.6436354550904688
+        },
+        "tier 1": {
+          "matches": 648,
+          "log_loss": 0.5818182273518709,
+          "brier": 0.20118617848183967,
+          "accuracy": 0.6666666666666666,
+          "game_log_loss": 0.6357465761902349
+        }
+      },
+      "trials": [
+        {
+          "params": {
+            "tau": 0.3,
+            "start_rd": 200,
+            "shrink": 0
+          },
+          "log_loss": 0.5348059259839424
+        },
+        {
+          "params": {
+            "tau": 0.3,
+            "start_rd": 200,
+            "shrink": 0.25
+          },
+          "log_loss": 0.539564720521224
+        },
+        {
+          "params": {
+            "tau": 0.3,
+            "start_rd": 200,
+            "shrink": 0.5
+          },
+          "log_loss": 0.5545705249656476
+        },
+        {
+          "params": {
+            "tau": 0.3,
+            "start_rd": 350,
+            "shrink": 0
+          },
+          "log_loss": 0.5703289767347407
+        },
+        {
+          "params": {
+            "tau": 0.3,
+            "start_rd": 350,
+            "shrink": 0.25
+          },
+          "log_loss": 0.5701647018143574
+        },
+        {
+          "params": {
+            "tau": 0.3,
+            "start_rd": 350,
+            "shrink": 0.5
+          },
+          "log_loss": 0.5864794887176393
+        },
+        {
+          "params": {
+            "tau": 0.6,
+            "start_rd": 200,
+            "shrink": 0
+          },
+          "log_loss": 0.5348049173360346
+        },
+        {
+          "params": {
+            "tau": 0.6,
+            "start_rd": 200,
+            "shrink": 0.25
+          },
+          "log_loss": 0.5395538760839447
+        },
+        {
+          "params": {
+            "tau": 0.6,
+            "start_rd": 200,
+            "shrink": 0.5
+          },
+          "log_loss": 0.5545413185846456
+        },
+        {
+          "params": {
+            "tau": 0.6,
+            "start_rd": 350,
+            "shrink": 0
+          },
+          "log_loss": 0.5703305559172053
+        },
+        {
+          "params": {
+            "tau": 0.6,
+            "start_rd": 350,
+            "shrink": 0.25
+          },
+          "log_loss": 0.5701451099951796
+        },
+        {
+          "params": {
+            "tau": 0.6,
+            "start_rd": 350,
+            "shrink": 0.5
+          },
+          "log_loss": 0.5864245225227691
+        },
+        {
+          "params": {
+            "tau": 0.9,
+            "start_rd": 200,
+            "shrink": 0
+          },
+          "log_loss": 0.5348035016557098
+        },
+        {
+          "params": {
+            "tau": 0.9,
+            "start_rd": 200,
+            "shrink": 0.25
+          },
+          "log_loss": 0.5395356646992759
+        },
+        {
+          "params": {
+            "tau": 0.9,
+            "start_rd": 200,
+            "shrink": 0.5
+          },
+          "log_loss": 0.5544919084353068
+        },
+        {
+          "params": {
+            "tau": 0.9,
+            "start_rd": 350,
+            "shrink": 0
+          },
+          "log_loss": 0.5703336388862568
+        },
+        {
+          "params": {
+            "tau": 0.9,
+            "start_rd": 350,
+            "shrink": 0.25
+          },
+          "log_loss": 0.5701123045691875
+        },
+        {
+          "params": {
+            "tau": 0.9,
+            "start_rd": 350,
+            "shrink": 0.5
+          },
+          "log_loss": 0.5863318324302444
+        },
+        {
+          "params": {
+            "tau": 1.214,
+            "start_rd": 200.0,
+            "shrink": 0.0
+          },
+          "log_loss": 0.5348020749493944
+        },
+        {
+          "params": {
+            "tau": 0.9,
+            "start_rd": 245.0,
+            "shrink": 0.0
+          },
+          "log_loss": 0.5437539013755601
+        },
+        {
+          "params": {
+            "tau": 0.9,
+            "start_rd": 200.0,
+            "shrink": 0.1
+          },
+          "log_loss": 0.5352896888726482
+        },
+        {
+          "params": {
+            "tau": 1.099,
+            "start_rd": 155.0,
+            "shrink": 0.06667
+          },
+          "log_loss": 0.5290227963529257
+        },
+        {
+          "params": {
+            "tau": 1.214,
+            "start_rd": 110.0,
+            "shrink": 0.1
+          },
+          "log_loss": 0.529487576464006
+        },
+        {
+          "params": {
+            "tau": 1.255,
+            "start_rd": 170.0,
+            "shrink": 0.0
+          },
+          "log_loss": 0.5302904526601661
+        },
+        {
+          "params": {
+            "tau": 1.567,
+            "start_rd": 150.0,
+            "shrink": 0.04444
+          },
+          "log_loss": 0.5284534069958389
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 125.0,
+            "shrink": 0.06667
+          },
+          "log_loss": 0.5280462554381993
+        },
+        {
+          "params": {
+            "tau": 1.62,
+            "start_rd": 100.0,
+            "shrink": 0.08889
+          },
+          "log_loss": 0.5308050723376531
+        },
+        {
+          "params": {
+            "tau": 1.507,
+            "start_rd": 125.0,
+            "shrink": 0.06667
+          },
+          "log_loss": 0.528049323605425
+        },
+        {
+          "params": {
+            "tau": 1.77,
+            "start_rd": 100.0,
+            "shrink": 0.1333
+          },
+          "log_loss": 0.5314461924388847
+        },
+        {
+          "params": {
+            "tau": 1.368,
+            "start_rd": 152.5,
+            "shrink": 0.03333
+          },
+          "log_loss": 0.5285745797446422
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 113.3,
+            "shrink": 0.04444
+          },
+          "log_loss": 0.5285665445893314
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 89.72,
+            "shrink": 0.08519
+          },
+          "log_loss": 0.5330900779740537
+        },
+        {
+          "params": {
+            "tau": 1.578,
+            "start_rd": 136.8,
+            "shrink": 0.0463
+          },
+          "log_loss": 0.5278497054031022
+        },
+        {
+          "params": {
+            "tau": 1.414,
+            "start_rd": 144.5,
+            "shrink": 0.07531
+          },
+          "log_loss": 0.5284049393889052
+        },
+        {
+          "params": {
+            "tau": 1.542,
+            "start_rd": 136.7,
+            "shrink": 0.06759
+          },
+          "log_loss": 0.52803149175383
+        },
+        {
+          "params": {
+            "tau": 1.905,
+            "start_rd": 140.7,
+            "shrink": 0.0537
+          },
+          "log_loss": 0.5280219570988348
+        },
+        {
+          "params": {
+            "tau": 1.39,
+            "start_rd": 151.2,
+            "shrink": 0.04506
+          },
+          "log_loss": 0.5285435916159377
+        },
+        {
+          "params": {
+            "tau": 1.826,
+            "start_rd": 131.5,
+            "shrink": 0.06127
+          },
+          "log_loss": 0.5279060699329455
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 136.0,
+            "shrink": 0.03992
+          },
+          "log_loss": 0.5277926660780135
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 135.6,
+            "shrink": 0.02608
+          },
+          "log_loss": 0.5277181821907405
+        },
+        {
+          "params": {
+            "tau": 1.687,
+            "start_rd": 128.6,
+            "shrink": 0.03539
+          },
+          "log_loss": 0.527733019442885
+        },
+        {
+          "params": {
+            "tau": 1.67,
+            "start_rd": 135.8,
+            "shrink": 0.01058
+          },
+          "log_loss": 0.5276756866962545
+        },
+        {
+          "params": {
+            "tau": 1.597,
+            "start_rd": 137.9,
+            "shrink": 0.0
+          },
+          "log_loss": 0.527718296890141
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 129.8,
+            "shrink": 0.001738
+          },
+          "log_loss": 0.5276306598940104
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 126.3,
+            "shrink": 0.0
+          },
+          "log_loss": 0.5276782357147748
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 138.8,
+            "shrink": 0.0
+          },
+          "log_loss": 0.5277534504875044
+        },
+        {
+          "params": {
+            "tau": 1.782,
+            "start_rd": 131.1,
+            "shrink": 0.0241
+          },
+          "log_loss": 0.5276666324322528
+        },
+        {
+          "params": {
+            "tau": 1.642,
+            "start_rd": 128.9,
+            "shrink": 0.0
+          },
+          "log_loss": 0.5276289680986521
+        },
+        {
+          "params": {
+            "tau": 1.488,
+            "start_rd": 125.6,
+            "shrink": 0.0
+          },
+          "log_loss": 0.5276844735391797
+        },
+        {
+          "params": {
+            "tau": 1.945,
+            "start_rd": 124.1,
+            "shrink": 0.006642
+          },
+          "log_loss": 0.5277415531544905
+        },
+        {
+          "params": {
+            "tau": 1.735,
+            "start_rd": 132.9,
+            "shrink": 0.009595
+          },
+          "log_loss": 0.5276350019002711
+        },
+        {
+          "params": {
+            "tau": 1.79,
+            "start_rd": 129.9,
+            "shrink": 0.0
+          },
+          "log_loss": 0.5276241484888377
+        },
+        {
+          "params": {
+            "tau": 1.793,
+            "start_rd": 129.3,
+            "shrink": 0.0
+          },
+          "log_loss": 0.5276280726487291
+        },
+        {
+          "params": {
+            "tau": 1.878,
+            "start_rd": 126.2,
+            "shrink": 0.0
+          },
+          "log_loss": 0.5276766799266657
+        },
+        {
+          "params": {
+            "tau": 1.769,
+            "start_rd": 131.2,
+            "shrink": 0.005087
+          },
+          "log_loss": 0.5276232537146839
+        },
+        {
+          "params": {
+            "tau": 1.501,
+            "start_rd": 130.2,
+            "shrink": 0.001654
+          },
+          "log_loss": 0.5276193292014706
+        },
+        {
+          "params": {
+            "tau": 1.3,
+            "start_rd": 130.4,
+            "shrink": 0.001612
+          },
+          "log_loss": 0.5276175147111188
+        },
+        {
+          "params": {
+            "tau": 1.564,
+            "start_rd": 132.1,
+            "shrink": 0.004466
+          },
+          "log_loss": 0.5276223920695207
+        },
+        {
+          "params": {
+            "tau": 1.312,
+            "start_rd": 132.6,
+            "shrink": 0.007444
+          },
+          "log_loss": 0.5276269483785081
+        },
+        {
+          "params": {
+            "tau": 1.656,
+            "start_rd": 130.6,
+            "shrink": 0.001861
+          },
+          "log_loss": 0.5276199279005007
+        },
+        {
+          "params": {
+            "tau": 1.27,
+            "start_rd": 130.8,
+            "shrink": 0.0002056
+          },
+          "log_loss": 0.5276161290244047
+        },
+        {
+          "params": {
+            "tau": 1.076,
+            "start_rd": 130.7,
+            "shrink": 0.0
+          },
+          "log_loss": 0.5276158357711317
+        },
+        {
+          "params": {
+            "tau": 1.119,
+            "start_rd": 129.0,
+            "shrink": 0.0
+          },
+          "log_loss": 0.5276247304921454
+        },
+        {
+          "params": {
+            "tau": 1.439,
+            "start_rd": 131.3,
+            "shrink": 0.002812
+          },
+          "log_loss": 0.5276180608887638
+        },
+        {
+          "params": {
+            "tau": 0.9623,
+            "start_rd": 131.0,
+            "shrink": 0.001088
+          },
+          "log_loss": 0.527616001821464
+        },
+        {
+          "params": {
+            "tau": 0.8473,
+            "start_rd": 130.1,
+            "shrink": 0.0
+          },
+          "log_loss": 0.5276175144862615
+        },
+        {
+          "params": {
+            "tau": 0.7047,
+            "start_rd": 130.8,
+            "shrink": 0.0
+          },
+          "log_loss": 0.5276159453745056
+        },
+        {
+          "params": {
+            "tau": 0.9564,
+            "start_rd": 131.6,
+            "shrink": 0.0007256
+          },
+          "log_loss": 0.527616602289308
+        },
+        {
+          "params": {
+            "tau": 0.9278,
+            "start_rd": 131.2,
+            "shrink": 0.0005442
+          },
+          "log_loss": 0.5276158741396824
+        },
+        {
+          "params": {
+            "tau": 0.8219,
+            "start_rd": 130.7,
+            "shrink": 0.0
+          },
+          "log_loss": 0.5276159164263413
+        },
+        {
+          "params": {
+            "tau": 1.243,
+            "start_rd": 130.9,
+            "shrink": 0.0003628
+          },
+          "log_loss": 0.5276160182510281
+        },
+        {
+          "params": {
+            "tau": 0.8122,
+            "start_rd": 130.8,
+            "shrink": 9.07e-05
+          },
+          "log_loss": 0.5276158431466125
+        },
+        {
+          "params": {
+            "tau": 1.058,
+            "start_rd": 131.0,
+            "shrink": 0.0004233
+          },
+          "log_loss": 0.5276157374193279
+        },
+        {
+          "params": {
+            "tau": 1.2,
+            "start_rd": 131.2,
+            "shrink": 0.0006349
+          },
+          "log_loss": 0.52761604143609
+        },
+        {
+          "params": {
+            "tau": 1.023,
+            "start_rd": 130.5,
+            "shrink": 0.0
+          },
+          "log_loss": 0.5276161789545298
+        },
+        {
+          "params": {
+            "tau": 0.9507,
+            "start_rd": 131.0,
+            "shrink": 0.0003578
+          },
+          "log_loss": 0.5276157201473036
+        },
+        {
+          "params": {
+            "tau": 1.297,
+            "start_rd": 131.0,
+            "shrink": 0.00043
+          },
+          "log_loss": 0.5276161779813605
+        }
+      ]
+    },
+    {
+      "model": "glicko2",
+      "identity": "players",
+      "params": {
+        "tau": 2.0,
+        "start_rd": 95.12,
+        "shrink": 0.0
+      },
+      "at_bound": [
+        "tau",
+        "shrink"
+      ],
+      "tuning": {
+        "matches": 10518,
+        "log_loss": 0.49366296570823054,
+        "brier": 0.16532267842257153,
+        "accuracy": 0.7472903593839133,
+        "game_log_loss": 0.598580147596447
+      },
+      "evaluation": {
+        "all": {
+          "matches": 1346,
+          "log_loss": 0.5408901930041456,
+          "brier": 0.18274851931431804,
+          "accuracy": 0.712109955423477,
+          "game_log_loss": 0.6205725316338976
+        },
+        "tier 2": {
+          "matches": 83,
+          "log_loss": 0.49545730293089507,
+          "brier": 0.1658507670084172,
+          "accuracy": 0.7710843373493976,
+          "game_log_loss": 0.6445491466160964
+        },
+        "experienced": {
+          "matches": 242,
+          "log_loss": 0.5057042388244967,
+          "brier": 0.16846229904864485,
+          "accuracy": 0.7479338842975206,
+          "game_log_loss": 0.6239886737053614
+        },
+        "tier 3": {
+          "matches": 615,
+          "log_loss": 0.5639873297884456,
+          "brier": 0.19147121918976812,
+          "accuracy": 0.7065040650406504,
+          "game_log_loss": 0.6287235067536057
+        },
+        "inexperienced": {
+          "matches": 1104,
+          "log_loss": 0.5486030561485983,
+          "brier": 0.18588010020588766,
+          "accuracy": 0.7042572463768116,
+          "game_log_loss": 0.6197910837502117
+        },
+        "tier 1": {
+          "matches": 648,
+          "log_loss": 0.524788635525343,
+          "brier": 0.17663440360133698,
+          "accuracy": 0.7098765432098766,
+          "game_log_loss": 0.6102614403582222
+        }
+      },
+      "trials": [
+        {
+          "params": {
+            "tau": 0.3,
+            "start_rd": 200,
+            "shrink": 0
+          },
+          "log_loss": 0.5029937404055275
+        },
+        {
+          "params": {
+            "tau": 0.3,
+            "start_rd": 200,
+            "shrink": 0.25
+          },
+          "log_loss": 0.5058929919749688
+        },
+        {
+          "params": {
+            "tau": 0.3,
+            "start_rd": 200,
+            "shrink": 0.5
+          },
+          "log_loss": 0.5204865726562178
+        },
+        {
+          "params": {
+            "tau": 0.3,
+            "start_rd": 350,
+            "shrink": 0
+          },
+          "log_loss": 0.5255197079958855
+        },
+        {
+          "params": {
+            "tau": 0.3,
+            "start_rd": 350,
+            "shrink": 0.25
+          },
+          "log_loss": 0.51911521951874
+        },
+        {
+          "params": {
+            "tau": 0.3,
+            "start_rd": 350,
+            "shrink": 0.5
+          },
+          "log_loss": 0.5304162080161373
+        },
+        {
+          "params": {
+            "tau": 0.6,
+            "start_rd": 200,
+            "shrink": 0
+          },
+          "log_loss": 0.5029787316347162
+        },
+        {
+          "params": {
+            "tau": 0.6,
+            "start_rd": 200,
+            "shrink": 0.25
+          },
+          "log_loss": 0.5058672423736339
+        },
+        {
+          "params": {
+            "tau": 0.6,
+            "start_rd": 200,
+            "shrink": 0.5
+          },
+          "log_loss": 0.520440955829557
+        },
+        {
+          "params": {
+            "tau": 0.6,
+            "start_rd": 350,
+            "shrink": 0
+          },
+          "log_loss": 0.5254876465068354
+        },
+        {
+          "params": {
+            "tau": 0.6,
+            "start_rd": 350,
+            "shrink": 0.25
+          },
+          "log_loss": 0.5190818987316645
+        },
+        {
+          "params": {
+            "tau": 0.6,
+            "start_rd": 350,
+            "shrink": 0.5
+          },
+          "log_loss": 0.5303587055189416
+        },
+        {
+          "params": {
+            "tau": 0.9,
+            "start_rd": 200,
+            "shrink": 0
+          },
+          "log_loss": 0.5029544399321769
+        },
+        {
+          "params": {
+            "tau": 0.9,
+            "start_rd": 200,
+            "shrink": 0.25
+          },
+          "log_loss": 0.5058242403950715
+        },
+        {
+          "params": {
+            "tau": 0.9,
+            "start_rd": 200,
+            "shrink": 0.5
+          },
+          "log_loss": 0.5203636991096832
+        },
+        {
+          "params": {
+            "tau": 0.9,
+            "start_rd": 350,
+            "shrink": 0
+          },
+          "log_loss": 0.5254350232108375
+        },
+        {
+          "params": {
+            "tau": 0.9,
+            "start_rd": 350,
+            "shrink": 0.25
+          },
+          "log_loss": 0.5190264743714276
+        },
+        {
+          "params": {
+            "tau": 0.9,
+            "start_rd": 350,
+            "shrink": 0.5
+          },
+          "log_loss": 0.5302616139966811
+        },
+        {
+          "params": {
+            "tau": 1.214,
+            "start_rd": 200.0,
+            "shrink": 0.0
+          },
+          "log_loss": 0.5029204402628064
+        },
+        {
+          "params": {
+            "tau": 0.9,
+            "start_rd": 245.0,
+            "shrink": 0.0
+          },
+          "log_loss": 0.5093737959559126
+        },
+        {
+          "params": {
+            "tau": 0.9,
+            "start_rd": 200.0,
+            "shrink": 0.1
+          },
+          "log_loss": 0.5024330476957168
+        },
+        {
+          "params": {
+            "tau": 1.099,
+            "start_rd": 155.0,
+            "shrink": 0.06667
+          },
+          "log_loss": 0.4976492158959274
+        },
+        {
+          "params": {
+            "tau": 1.214,
+            "start_rd": 110.0,
+            "shrink": 0.1
+          },
+          "log_loss": 0.4958816003204788
+        },
+        {
+          "params": {
+            "tau": 1.342,
+            "start_rd": 140.0,
+            "shrink": 0.1333
+          },
+          "log_loss": 0.4977983125381325
+        },
+        {
+          "params": {
+            "tau": 1.063,
+            "start_rd": 100.0,
+            "shrink": 0.2222
+          },
+          "log_loss": 0.5005139719492024
+        },
+        {
+          "params": {
+            "tau": 1.603,
+            "start_rd": 50.0,
+            "shrink": 0.2037
+          },
+          "log_loss": 0.5045025507993222
+        },
+        {
+          "params": {
+            "tau": 1.04,
+            "start_rd": 158.3,
+            "shrink": 0.1259
+          },
+          "log_loss": 0.49887968614955225
+        },
+        {
+          "params": {
+            "tau": 1.337,
+            "start_rd": 172.2,
+            "shrink": 0.01728
+          },
+          "log_loss": 0.4992057469105858
+        },
+        {
+          "params": {
+            "tau": 1.262,
+            "start_rd": 154.2,
+            "shrink": 0.06852
+          },
+          "log_loss": 0.4975801259287917
+        },
+        {
+          "params": {
+            "tau": 1.556,
+            "start_rd": 111.1,
+            "shrink": 0.07531
+          },
+          "log_loss": 0.49523221200804857
+        },
+        {
+          "params": {
+            "tau": 1.903,
+            "start_rd": 87.5,
+            "shrink": 0.05
+          },
+          "log_loss": 0.4947641016032888
+        },
+        {
+          "params": {
+            "tau": 1.522,
+            "start_rd": 94.44,
+            "shrink": 0.01235
+          },
+          "log_loss": 0.4939153629466714
+        },
+        {
+          "params": {
+            "tau": 1.62,
+            "start_rd": 71.67,
+            "shrink": 0.0
+          },
+          "log_loss": 0.49462959510680443
+        },
+        {
+          "params": {
+            "tau": 1.832,
+            "start_rd": 50.0,
+            "shrink": 0.03971
+          },
+          "log_loss": 0.4981663277362575
+        },
+        {
+          "params": {
+            "tau": 1.386,
+            "start_rd": 125.7,
+            "shrink": 0.06132
+          },
+          "log_loss": 0.49548551260378326
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 95.12,
+            "shrink": 0.0
+          },
+          "log_loss": 0.49366296570823054
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 87.69,
+            "shrink": 0.0
+          },
+          "log_loss": 0.49376112613969636
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 58.97,
+            "shrink": 0.0
+          },
+          "log_loss": 0.4958387959161683
+        },
+        {
+          "params": {
+            "tau": 1.577,
+            "start_rd": 109.0,
+            "shrink": 0.04105
+          },
+          "log_loss": 0.494502254894541
+        },
+        {
+          "params": {
+            "tau": 1.495,
+            "start_rd": 111.6,
+            "shrink": 0.0
+          },
+          "log_loss": 0.4940289304808706
+        },
+        {
+          "params": {
+            "tau": 1.741,
+            "start_rd": 91.72,
+            "shrink": 0.0
+          },
+          "log_loss": 0.49371999940801253
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 75.94,
+            "shrink": 0.00823
+          },
+          "log_loss": 0.4944255096583627
+        },
+        {
+          "params": {
+            "tau": 1.615,
+            "start_rd": 102.7,
+            "shrink": 0.002058
+          },
+          "log_loss": 0.49379108319627635
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 98.56,
+            "shrink": 0.0
+          },
+          "log_loss": 0.49367072868319484
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 87.6,
+            "shrink": 0.0
+          },
+          "log_loss": 0.4937633235841071
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 91.37,
+            "shrink": 0.0
+          },
+          "log_loss": 0.493692258614219
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 98.32,
+            "shrink": 0.0
+          },
+          "log_loss": 0.493669143874205
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 103.3,
+            "shrink": 0.0
+          },
+          "log_loss": 0.4937328529971072
+        },
+        {
+          "params": {
+            "tau": 2.0,
+            "start_rd": 94.35,
+            "shrink": 0.0
+          },
+          "log_loss": 0.49366570737130755
+        }
+      ]
+    },
+    {
+      "model": "bradley_terry",
+      "identity": "name",
+      "params": {
+        "half_life": 210.3,
+        "l2": 1.907
+      },
+      "at_bound": [],
+      "tuning": {
+        "matches": 10518,
+        "log_loss": 0.5608324127295883,
+        "brier": 0.19243715188222846,
+        "accuracy": 0.6872028902833238,
+        "game_log_loss": 0.6289061178519486
+      },
+      "evaluation": {
+        "all": {
+          "matches": 1346,
+          "log_loss": 0.6172365088490139,
+          "brier": 0.2141417880032186,
+          "accuracy": 0.649702823179792,
+          "game_log_loss": 0.6576235307396212
+        },
+        "tier 2": {
+          "matches": 83,
+          "log_loss": 0.5300505458802222,
+          "brier": 0.17818575134693615,
+          "accuracy": 0.7349397590361446,
+          "game_log_loss": 0.6499980020373657
+        },
+        "experienced": {
+          "matches": 242,
+          "log_loss": 0.5564916709422966,
+          "brier": 0.18939400173613727,
+          "accuracy": 0.7024793388429752,
+          "game_log_loss": 0.6413431149690255
+        },
+        "tier 3": {
+          "matches": 615,
+          "log_loss": 0.6301450314259792,
+          "brier": 0.21860782946181223,
+          "accuracy": 0.6357723577235772,
+          "game_log_loss": 0.6575497056133609
+        },
+        "inexperienced": {
+          "matches": 1104,
+          "log_loss": 0.6305519533901587,
+          "brier": 0.2195665744856763,
+          "accuracy": 0.6381340579710145,
+          "game_log_loss": 0.6613477015098422
+        },
+        "tier 1": {
+          "matches": 648,
+          "log_loss": 0.6161527025860143,
+          "brier": 0.21450866384494113,
+          "accuracy": 0.6520061728395061,
+          "game_log_loss": 0.6587748268972184
+        }
+      },
+      "trials": [
+        {
+          "params": {
+            "half_life": 90,
+            "l2": 0.1
+          },
+          "log_loss": 0.6341090638364744
+        },
+        {
+          "params": {
+            "half_life": 90,
+            "l2": 1
+          },
+          "log_loss": 0.5659736876588757
+        },
+        {
+          "params": {
+            "half_life": 90,
+            "l2": 10
+          },
+          "log_loss": 0.604877591782711
+        },
+        {
+          "params": {
+            "half_life": 180,
+            "l2": 0.1
+          },
+          "log_loss": 0.643583349026538
+        },
+        {
+          "params": {
+            "half_life": 180,
+            "l2": 1
+          },
+          "log_loss": 0.5653327247445606
+        },
+        {
+          "params": {
+            "half_life": 180,
+            "l2": 10
+          },
+          "log_loss": 0.5909697214803503
+        },
+        {
+          "params": {
+            "half_life": 365,
+            "l2": 0.1
+          },
+          "log_loss": 0.6585597532740455
+        },
+        {
+          "params": {
+            "half_life": 365,
+            "l2": 1
+          },
+          "log_loss": 0.5693408993029094
+        },
+        {
+          "params": {
+            "half_life": 365,
+            "l2": 10
+          },
+          "log_loss": 0.5839617628143577
+        },
+        {
+          "params": {
+            "half_life": 266.2,
+            "l2": 1.0
+          },
+          "log_loss": 0.5672412270043047
+        },
+        {
+          "params": {
+            "half_life": 180.0,
+            "l2": 2.512
+          },
+          "log_loss": 0.5620827865400649
+        },
+        {
+          "params": {
+            "half_life": 121.7,
+            "l2": 2.512
+          },
+          "log_loss": 0.5645665219625119
+        },
+        {
+          "params": {
+            "half_life": 121.7,
+            "l2": 6.31
+          },
+          "log_loss": 0.5834413152852135
+        },
+        {
+          "params": {
+            "half_life": 163.2,
+            "l2": 1.585
+          },
+          "log_loss": 0.5612228234543869
+        },
+        {
+          "params": {
+            "half_life": 241.4,
+            "l2": 1.585
+          },
+          "log_loss": 0.5615651752885882
+        },
+        {
+          "params": {
+            "half_life": 218.9,
+            "l2": 1.0
+          },
+          "log_loss": 0.5661530927935927
+        },
+        {
+          "params": {
+            "half_life": 189.0,
+            "l2": 1.995
+          },
+          "log_loss": 0.5609215730570586
+        },
+        {
+          "params": {
+            "half_life": 127.8,
+            "l2": 1.995
+          },
+          "log_loss": 0.562353095425539
+        },
+        {
+          "params": {
+            "half_life": 205.9,
+            "l2": 1.679
+          },
+          "log_loss": 0.5610390762366153
+        },
+        {
+          "params": {
+            "half_life": 238.4,
+            "l2": 2.113
+          },
+          "log_loss": 0.5609195468122186
+        },
+        {
+          "params": {
+            "half_life": 288.2,
+            "l2": 2.441
+          },
+          "log_loss": 0.5613685906479552
+        },
+        {
+          "params": {
+            "half_life": 218.9,
+            "l2": 2.512
+          },
+          "log_loss": 0.5615845092888525
+        },
+        {
+          "params": {
+            "half_life": 209.1,
+            "l2": 1.857
+          },
+          "log_loss": 0.560846143806452
+        },
+        {
+          "params": {
+            "half_life": 263.7,
+            "l2": 1.967
+          },
+          "log_loss": 0.5610200791339444
+        },
+        {
+          "params": {
+            "half_life": 205.4,
+            "l2": 1.988
+          },
+          "log_loss": 0.560848927060237
+        },
+        {
+          "params": {
+            "half_life": 180.1,
+            "l2": 1.747
+          },
+          "log_loss": 0.560941232124901
+        },
+        {
+          "params": {
+            "half_life": 222.3,
+            "l2": 2.015
+          },
+          "log_loss": 0.5608519153384354
+        },
+        {
+          "params": {
+            "half_life": 193.2,
+            "l2": 1.832
+          },
+          "log_loss": 0.5608599878776895
+        },
+        {
+          "params": {
+            "half_life": 214.6,
+            "l2": 1.968
+          },
+          "log_loss": 0.5608355228929414
+        },
+        {
+          "params": {
+            "half_life": 218.4,
+            "l2": 1.838
+          },
+          "log_loss": 0.5608792223108273
+        },
+        {
+          "params": {
+            "half_life": 208.6,
+            "l2": 1.949
+          },
+          "log_loss": 0.5608329361541781
+        },
+        {
+          "params": {
+            "half_life": 214.2,
+            "l2": 2.066
+          },
+          "log_loss": 0.5608803864487125
+        },
+        {
+          "params": {
+            "half_life": 210.3,
+            "l2": 1.907
+          },
+          "log_loss": 0.5608324127295883
+        }
+      ]
+    },
+    {
+      "model": "bradley_terry",
+      "identity": "lineup",
+      "params": {
+        "half_life": 328.5,
+        "l2": 2.839
+      },
+      "at_bound": [],
+      "tuning": {
+        "matches": 10518,
+        "log_loss": 0.5428557514210965,
+        "brier": 0.18458207392820472,
+        "accuracy": 0.7026050579958167,
+        "game_log_loss": 0.6193148828082701
+      },
+      "evaluation": {
+        "all": {
+          "matches": 1346,
+          "log_loss": 0.5970708743554499,
+          "brier": 0.20652274625610498,
+          "accuracy": 0.6407875185735513,
+          "game_log_loss": 0.6472774040205312
+        },
+        "tier 2": {
+          "matches": 83,
+          "log_loss": 0.5512504559106202,
+          "brier": 0.18571932885729012,
+          "accuracy": 0.7108433734939759,
+          "game_log_loss": 0.6548815980916065
+        },
+        "experienced": {
+          "matches": 242,
+          "log_loss": 0.5647088928988601,
+          "brier": 0.1925515578847491,
+          "accuracy": 0.6735537190082644,
+          "game_log_loss": 0.6452110547813382
+        },
+        "tier 3": {
+          "matches": 615,
+          "log_loss": 0.6062228003871795,
+          "brier": 0.2094300112832759,
+          "accuracy": 0.6292682926829268,
+          "game_log_loss": 0.6513544955388391
+        },
+        "inexperienced": {
+          "matches": 1104,
+          "log_loss": 0.6041647144935801,
+          "brier": 0.2095852712433044,
+          "accuracy": 0.6336050724637681,
+          "game_log_loss": 0.6477500846661665
+        },
+        "tier 1": {
+          "matches": 648,
+          "log_loss": 0.5942539919810824,
+          "brier": 0.20642817164559754,
+          "accuracy": 0.6427469135802469,
+          "game_log_loss": 0.6427465494879733
+        }
+      },
+      "trials": [
+        {
+          "params": {
+            "half_life": 90,
+            "l2": 0.1
+          },
+          "log_loss": 0.6619092910344769
+        },
+        {
+          "params": {
+            "half_life": 90,
+            "l2": 1
+          },
+          "log_loss": 0.5540945494831688
+        },
+        {
+          "params": {
+            "half_life": 90,
+            "l2": 10
+          },
+          "log_loss": 0.5780801687354434
+        },
+        {
+          "params": {
+            "half_life": 180,
+            "l2": 0.1
+          },
+          "log_loss": 0.6739778739739383
+        },
+        {
+          "params": {
+            "half_life": 180,
+            "l2": 1
+          },
+          "log_loss": 0.5560366144647388
+        },
+        {
+          "params": {
+            "half_life": 180,
+            "l2": 10
+          },
+          "log_loss": 0.5671041545732375
+        },
+        {
+          "params": {
+            "half_life": 365,
+            "l2": 0.1
+          },
+          "log_loss": 0.6854637776265189
+        },
+        {
+          "params": {
+            "half_life": 365,
+            "l2": 1
+          },
+          "log_loss": 0.559087541662354
+        },
+        {
+          "params": {
+            "half_life": 365,
+            "l2": 10
+          },
+          "log_loss": 0.5619584743282567
+        },
+        {
+          "params": {
+            "half_life": 133.1,
+            "l2": 1.0
+          },
+          "log_loss": 0.5549097979469434
+        },
+        {
+          "params": {
+            "half_life": 90.0,
+            "l2": 2.512
+          },
+          "log_loss": 0.546516477418346
+        },
+        {
+          "params": {
+            "half_life": 60.86,
+            "l2": 2.512
+          },
+          "log_loss": 0.5512358884496544
+        },
+        {
+          "params": {
+            "half_life": 60.86,
+            "l2": 6.31
+          },
+          "log_loss": 0.5717812862241907
+        },
+        {
+          "params": {
+            "half_life": 81.61,
+            "l2": 1.585
+          },
+          "log_loss": 0.5475183232471263
+        },
+        {
+          "params": {
+            "half_life": 120.7,
+            "l2": 1.585
+          },
+          "log_loss": 0.546379305701925
+        },
+        {
+          "params": {
+            "half_life": 170.0,
+            "l2": 1.259
+          },
+          "log_loss": 0.5503422223870804
+        },
+        {
+          "params": {
+            "half_life": 133.1,
+            "l2": 2.512
+          },
+          "log_loss": 0.5441160276454096
+        },
+        {
+          "params": {
+            "half_life": 170.0,
+            "l2": 3.162
+          },
+          "log_loss": 0.5442067367636589
+        },
+        {
+          "params": {
+            "half_life": 178.5,
+            "l2": 1.585
+          },
+          "log_loss": 0.5464960426669406
+        },
+        {
+          "params": {
+            "half_life": 150.4,
+            "l2": 1.778
+          },
+          "log_loss": 0.5450852308124585
+        },
+        {
+          "params": {
+            "half_life": 165.8,
+            "l2": 2.818
+          },
+          "log_loss": 0.5436871142828724
+        },
+        {
+          "params": {
+            "half_life": 194.4,
+            "l2": 3.758
+          },
+          "log_loss": 0.5451968409346784
+        },
+        {
+          "params": {
+            "half_life": 146.8,
+            "l2": 3.981
+          },
+          "log_loss": 0.5473514232823347
+        },
+        {
+          "params": {
+            "half_life": 149.5,
+            "l2": 2.175
+          },
+          "log_loss": 0.5438550797790215
+        },
+        {
+          "params": {
+            "half_life": 186.3,
+            "l2": 2.441
+          },
+          "log_loss": 0.5432598905305908
+        },
+        {
+          "params": {
+            "half_life": 220.4,
+            "l2": 2.406
+          },
+          "log_loss": 0.54314535738147
+        },
+        {
+          "params": {
+            "half_life": 244.5,
+            "l2": 3.117
+          },
+          "log_loss": 0.5432440448162257
+        },
+        {
+          "params": {
+            "half_life": 324.9,
+            "l2": 2.661
+          },
+          "log_loss": 0.5429046759675881
+        },
+        {
+          "params": {
+            "half_life": 454.7,
+            "l2": 2.585
+          },
+          "log_loss": 0.5431823074182008
+        },
+        {
+          "params": {
+            "half_life": 292.8,
+            "l2": 2.054
+          },
+          "log_loss": 0.5441754805282739
+        },
+        {
+          "params": {
+            "half_life": 255.8,
+            "l2": 2.808
+          },
+          "log_loss": 0.5429303328358428
+        },
+        {
+          "params": {
+            "half_life": 377.1,
+            "l2": 3.106
+          },
+          "log_loss": 0.5429500326057071
+        },
+        {
+          "params": {
+            "half_life": 329.7,
+            "l2": 2.914
+          },
+          "log_loss": 0.5428679056416894
+        },
+        {
+          "params": {
+            "half_life": 418.8,
+            "l2": 2.761
+          },
+          "log_loss": 0.5429485796845216
+        },
+        {
+          "params": {
+            "half_life": 289.3,
+            "l2": 2.796
+          },
+          "log_loss": 0.5428693947622636
+        },
+        {
+          "params": {
+            "half_life": 293.6,
+            "l2": 3.062
+          },
+          "log_loss": 0.5429978058315099
+        },
+        {
+          "params": {
+            "half_life": 316.8,
+            "l2": 2.756
+          },
+          "log_loss": 0.5428617490730371
+        },
+        {
+          "params": {
+            "half_life": 361.0,
+            "l2": 2.872
+          },
+          "log_loss": 0.5428644274934771
+        },
+        {
+          "params": {
+            "half_life": 346.8,
+            "l2": 2.716
+          },
+          "log_loss": 0.5428915633864583
+        },
+        {
+          "params": {
+            "half_life": 333.9,
+            "l2": 2.863
+          },
+          "log_loss": 0.5428574543278146
+        },
+        {
+          "params": {
+            "half_life": 293.0,
+            "l2": 2.748
+          },
+          "log_loss": 0.5428672102291381
+        },
+        {
+          "params": {
+            "half_life": 342.6,
+            "l2": 2.84
+          },
+          "log_loss": 0.5428577683288018
+        },
+        {
+          "params": {
+            "half_life": 361.1,
+            "l2": 2.951
+          },
+          "log_loss": 0.5428763009306622
+        },
+        {
+          "params": {
+            "half_life": 327.3,
+            "l2": 2.803
+          },
+          "log_loss": 0.5428563971640097
+        },
+        {
+          "params": {
+            "half_life": 319.0,
+            "l2": 2.826
+          },
+          "log_loss": 0.542855978507339
+        },
+        {
+          "params": {
+            "half_life": 307.8,
+            "l2": 2.819
+          },
+          "log_loss": 0.5428588639056025
+        },
+        {
+          "params": {
+            "half_life": 312.7,
+            "l2": 2.767
+          },
+          "log_loss": 0.5428596271942829
+        },
+        {
+          "params": {
+            "half_life": 328.5,
+            "l2": 2.839
+          },
+          "log_loss": 0.5428557514210965
+        }
+      ]
+    },
+    {
+      "model": "bradley_terry",
+      "identity": "players",
+      "params": {
+        "half_life": 617.2,
+        "l2": 0.6264
+      },
+      "at_bound": [],
+      "tuning": {
+        "matches": 10518,
+        "log_loss": 0.4831224131392087,
+        "brier": 0.16088097416051791,
+        "accuracy": 0.753803004373455,
+        "game_log_loss": 0.592313570664245
+      },
+      "evaluation": {
+        "all": {
+          "matches": 1346,
+          "log_loss": 0.5223368371594402,
+          "brier": 0.1749513966187562,
+          "accuracy": 0.7288261515601783,
+          "game_log_loss": 0.6119125012313817
+        },
+        "tier 2": {
+          "matches": 83,
+          "log_loss": 0.47491947549097585,
+          "brier": 0.1565666307511467,
+          "accuracy": 0.7951807228915663,
+          "game_log_loss": 0.6395037511549948
+        },
+        "experienced": {
+          "matches": 242,
+          "log_loss": 0.5196036043100165,
+          "brier": 0.175913363875833,
+          "accuracy": 0.731404958677686,
+          "game_log_loss": 0.6264980356695142
+        },
+        "tier 3": {
+          "matches": 615,
+          "log_loss": 0.5443023813806106,
+          "brier": 0.18482383835020724,
+          "accuracy": 0.708130081300813,
+          "game_log_loss": 0.6181905586164557
+        },
+        "inexperienced": {
+          "matches": 1104,
+          "log_loss": 0.5229359697224478,
+          "brier": 0.1747405306076941,
+          "accuracy": 0.7282608695652174,
+          "game_log_loss": 0.6085760372375907
+        },
+        "tier 1": {
+          "matches": 648,
+          "log_loss": 0.507563428706451,
+          "brier": 0.16793655696160967,
+          "accuracy": 0.7399691358024691,
+          "game_log_loss": 0.602667787107452
+        }
+      },
+      "trials": [
+        {
+          "params": {
+            "half_life": 90,
+            "l2": 0.1
+          },
+          "log_loss": 0.5110238239322829
+        },
+        {
+          "params": {
+            "half_life": 90,
+            "l2": 1
+          },
+          "log_loss": 0.5152081144084427
+        },
+        {
+          "params": {
+            "half_life": 90,
+            "l2": 10
+          },
+          "log_loss": 0.6159018020942307
+        },
+        {
+          "params": {
+            "half_life": 180,
+            "l2": 0.1
+          },
+          "log_loss": 0.5049853550161838
+        },
+        {
+          "params": {
+            "half_life": 180,
+            "l2": 1
+          },
+          "log_loss": 0.49597969818682763
+        },
+        {
+          "params": {
+            "half_life": 180,
+            "l2": 10
+          },
+          "log_loss": 0.5862908798264896
+        },
+        {
+          "params": {
+            "half_life": 365,
+            "l2": 0.1
+          },
+          "log_loss": 0.5078121478422633
+        },
+        {
+          "params": {
+            "half_life": 365,
+            "l2": 1
+          },
+          "log_loss": 0.487339979069216
+        },
+        {
+          "params": {
+            "half_life": 365,
+            "l2": 10
+          },
+          "log_loss": 0.5636378506727829
+        },
+        {
+          "params": {
+            "half_life": 539.7,
+            "l2": 1.0
+          },
+          "log_loss": 0.48548919618355363
+        },
+        {
+          "params": {
+            "half_life": 365.0,
+            "l2": 2.512
+          },
+          "log_loss": 0.506717133089756
+        },
+        {
+          "params": {
+            "half_life": 539.7,
+            "l2": 0.3981
+          },
+          "log_loss": 0.4847529375060599
+        },
+        {
+          "params": {
+            "half_life": 656.4,
+            "l2": 0.1585
+          },
+          "log_loss": 0.49995504554472714
+        },
+        {
+          "params": {
+            "half_life": 798.2,
+            "l2": 0.3981
+          },
+          "log_loss": 0.48555772949320436
+        },
+        {
+          "params": {
+            "half_life": 656.4,
+            "l2": 0.5012
+          },
+          "log_loss": 0.48365245688099134
+        },
+        {
+          "params": {
+            "half_life": 656.4,
+            "l2": 0.1995
+          },
+          "log_loss": 0.494963077241146
+        },
+        {
+          "params": {
+            "half_life": 566.8,
+            "l2": 0.6683
+          },
+          "log_loss": 0.4832000677785751
+        },
+        {
+          "params": {
+            "half_life": 689.2,
+            "l2": 0.8414
+          },
+          "log_loss": 0.48377774699847137
+        },
+        {
+          "params": {
+            "half_life": 648.4,
+            "l2": 0.6978
+          },
+          "log_loss": 0.48320173613887524
+        },
+        {
+          "params": {
+            "half_life": 559.9,
+            "l2": 0.9306
+          },
+          "log_loss": 0.48476718498332394
+        },
+        {
+          "params": {
+            "half_life": 630.8,
+            "l2": 0.585
+          },
+          "log_loss": 0.4831759424355845
+        },
+        {
+          "params": {
+            "half_life": 551.4,
+            "l2": 0.5603
+          },
+          "log_loss": 0.48320910651450133
+        },
+        {
+          "params": {
+            "half_life": 622.6,
+            "l2": 0.6606
+          },
+          "log_loss": 0.48314315485303017
+        },
+        {
+          "params": {
+            "half_life": 692.9,
+            "l2": 0.5782
+          },
+          "log_loss": 0.4832443832747359
+        },
+        {
+          "params": {
+            "half_life": 596.0,
+            "l2": 0.6446
+          },
+          "log_loss": 0.4831362845558475
+        },
+        {
+          "params": {
+            "half_life": 588.3,
+            "l2": 0.7278
+          },
+          "log_loss": 0.48336152923337794
+        },
+        {
+          "params": {
+            "half_life": 619.9,
+            "l2": 0.6179
+          },
+          "log_loss": 0.4831250596779318
+        },
+        {
+          "params": {
+            "half_life": 593.4,
+            "l2": 0.6029
+          },
+          "log_loss": 0.48313471254101437
+        },
+        {
+          "params": {
+            "half_life": 617.1,
+            "l2": 0.5779
+          },
+          "log_loss": 0.48318612477734973
+        },
+        {
+          "params": {
+            "half_life": 601.2,
+            "l2": 0.6272
+          },
+          "log_loss": 0.4831244890603309
+        },
+        {
+          "params": {
+            "half_life": 628.1,
+            "l2": 0.6428
+          },
+          "log_loss": 0.48312505902996716
+        },
+        {
+          "params": {
+            "half_life": 609.2,
+            "l2": 0.6525
+          },
+          "log_loss": 0.4831386286018327
+        },
+        {
+          "params": {
+            "half_life": 617.2,
+            "l2": 0.6264
+          },
+          "log_loss": 0.4831224131392087
+        }
+      ]
+    }
+  ]
+}

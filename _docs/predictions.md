@@ -156,6 +156,10 @@ Matches are taken in date order. Each one is predicted with the ratings built fr
 used to update them, so every prediction is one that could have been made that day (Bradley–Terry is refitted once per
 day, on the previous days' games only). Walkovers are neither predicted nor learned from.
 
+The history holds Liquipedia tiers 1 to 3 (S, A and B-Tier). B-Tier events (national cups, smaller regional circuits)
+play many more teams and players against each other: learning from them lowered the log loss of every model and
+identity on the tier 1 and 2 series too, so they are both learned from and scored.
+
 - **Warm-up**: **RLCS 2024** (the history starts in September 2023) only builds the ratings, so that the tuning season
   starts with rated teams and crosses a season boundary, which the season shrinkage needs to be tuned at all.
 - **Tuning**: each run is a pass over the whole history with one set of hyperparameters, scored by its series log loss

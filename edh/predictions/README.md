@@ -27,7 +27,7 @@ The [shared setup](/README.md#setup), including an LPDB API key. Nothing else: t
 |--------|-----------------------------------------------------------------------------------------------------|
 | Game   | Rocket League (Liquipedia wiki `rocketleague`)                                                      |
 | Period | From September 1, 2023 (`HISTORY_START`): RLCS 2024, 2025, 2026 and 2027 so far                     |
-| Tiers  | Liquipedia tiers 1 and 2 (`HISTORY_TIERS`)                                                          |
+| Tiers  | Liquipedia tiers 1 to 3: S, A and B-Tier (`HISTORY_TIERS`)                                          |
 | Mode   | 3v3 when read (`TEAM_MODE`); other modes (1v1, 2v2, a few 4v4 show matches) are cached but left out |
 
 RLCS 2024 warms the ratings up, RLCS 2025 tunes them, RLCS 2026 evaluates them, and RLCS 2027 is what they will

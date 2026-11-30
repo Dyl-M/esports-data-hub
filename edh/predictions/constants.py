@@ -9,7 +9,7 @@ import re
 WIKI = 'rocketleague'
 # RLCS 2024 warms the ratings up, RLCS 2025 tunes them (with a season boundary inside), RLCS 2026 evaluates them
 HISTORY_START = dt.date(2023, 9, 1)
-HISTORY_TIERS = ('1', '2')  # Liquipedia tiers kept (`liquipediatier`)
+HISTORY_TIERS = ('1', '2', '3')  # Liquipedia tiers kept (`liquipediatier`): S, A and B-Tier
 TEAM_MODE = '3v3'  # match `mode` of team play; 1v1 / 2v2 events are cached but not read
 REFETCH_DAYS = 30  # an update fetches again the days before the last one synced: results get edited or entered late
 

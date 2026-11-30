@@ -44,7 +44,7 @@ uv run python -m edh.scenarios.run cdf_slash_2026 --source csv # offline, from t
 ### Rating predictions
 
 Per-game win probabilities learned from past results, to replace the equally likely scores of the league play scenarios.
-It holds the match history (Rocket League tiers 1 and 2 since September 2023, fetched from Liquipedia and cached
+It holds the match history (Rocket League tiers 1 to 3 since September 2023, fetched from Liquipedia and cached
 locally), the lineups ratings follow (a core of players kept together, whatever the team is called), and four rating
 baselines (uniform, Elo, Glicko-2, Bradley–Terry) compared by a walk-forward evaluation, which also forecast matches
 not played yet, and freeze every pair of an event's teams before it starts.
