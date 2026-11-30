@@ -96,7 +96,7 @@ def test_draw_equal_to_the_chance_loses():
     bracket = from_lpdb(four_teams())
     draw = float(np.random.default_rng(5).random((1, len(bracket)))[0, 0])  # the first match's draw (A against D)
 
-    def chance(first, second, match):
+    def chance(_first, _second, match):
         """The first match's draw as its chance; elsewhere, the first team listed wins."""
         return draw if match.match_id == 'B_R01-M001' else 1.0
 

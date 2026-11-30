@@ -104,7 +104,7 @@ def from_lpdb(matches: Iterable[Match]) -> tuple[BracketMatch, ...]:
         for edge in data.get('loweredges') or []:
             slots[_match_id(match)][edge['opponentIndex']] = Source('winner', feeders[edge['lowerMatchIndex']])
         for index, opponent in enumerate((match.match2opponents or [])[:2]):
-            name = opponent.get('name') if isinstance(opponent, dict) else None
+            name: str | None = opponent.get('name') if isinstance(opponent, dict) else None
             if name and slots[_match_id(match)][index] is None:
                 slots[_match_id(match)][index] = Source('seed', name)
     lower = {_match_id(match) for match in records if (match.match2bracketdata or {}).get('bracketsection') == LOWER}
