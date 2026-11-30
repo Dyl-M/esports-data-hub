@@ -12,10 +12,29 @@ def _():
     import marimo as mo
     import plotly.graph_objects as go
 
-    from edh import paths
+    from edh import exceptions, lpdb, paths
+    from edh.brackets.bracket import fetch_bracket, from_lpdb, round_of, teams
+    from edh.brackets.simulate import simulate
     from edh.predictions import constants, history, lineups, series
 
-    return constants, dt, go, history, json, lineups, mo, paths, series
+    return (
+        constants,
+        dt,
+        exceptions,
+        fetch_bracket,
+        from_lpdb,
+        go,
+        history,
+        json,
+        lineups,
+        lpdb,
+        mo,
+        paths,
+        round_of,
+        series,
+        simulate,
+        teams,
+    )
 
 
 @app.cell
@@ -29,8 +48,8 @@ def _(mo):
 
     The Kick-Off is a 24-team double elimination. Upper Bracket rounds 1 and 2 are best of 5; the rest of the bracket
     is assumed best of 7 here. The forecasts give the chance to win **a game**; a series' chance follows from it, games
-    taken as independent. The bracket's seeds are not known yet, so who meets whom can't be simulated: the ranking
-    below rates each team against the whole field instead.
+    taken as independent. The power ranking rates each team against the whole field; the bracket, now seeded on
+    Liquipedia, is then simulated at the end: who meets whom, round by round.
     """)
     return
 
@@ -266,6 +285,82 @@ def _(chances, go, layout, mo, ranking, theme):
     head_to_head.update_xaxes(tickangle=-45)
     head_to_head.update_layout(**layout, height=820, yaxis={'autorange': 'reversed'})
     mo.output.replace(head_to_head)
+    return
+
+
+@app.cell
+def _(
+    constants,
+    exceptions,
+    fetch_bracket,
+    from_lpdb,
+    frozen,
+    lpdb,
+    mo,
+    teams,
+):
+    try:
+        with lpdb.open_client(max_retries=0) as _client:
+            kickoff = from_lpdb(fetch_bracket(_client, constants.WIKI, frozen['event']))
+    except exceptions.EsportsDataHubError as _error:
+        kickoff = ()
+        mo.output.replace(mo.md(f'The bracket could not be read from Liquipedia: {_error}'))
+    mo.stop(not kickoff)
+    _seeded = set(teams(kickoff))
+    _frozen = {team['team'] for team in frozen['teams']}
+    mo.stop(_seeded != _frozen, mo.md(f'The bracket\'s teams differ from the frozen ones: {sorted(_seeded ^ _frozen)}'))
+    return (kickoff,)
+
+
+@app.cell
+def _(mo, task):
+    mo.md(f"""
+    ## The bracket, simulated
+
+    The bracket is read live from Liquipedia (seeds and the winners' paths), then played 20,000 times with
+    {task.selected_key}: Upper Bracket rounds 1 and 2 in best of 5, every other match in best of 7. Each cell is a
+    team's chance of finishing in that place; teams are ordered by their average place.
+
+    **An assumption:** neither Liquipedia nor the rulebook records where losers drop. They follow the usual reversed
+    cross, which keeps teams that just met apart: in Lower Bracket round 1, the loser of Upper Bracket round 2's k-th
+    match meets the loser of round 1's k-th match from the end, and later drops enter in reverse order. A different
+    mapping would move the middle places a little, the top ones barely.
+    """)
+    return
+
+
+@app.cell
+def _(games, go, kickoff, layout, mo, round_of, series, simulate, theme):
+    def _series_chance(first, second, match):
+        best_of = 5 if not match.lower and round_of(match.match_id) in {'R01', 'R02'} else 7
+        return series.series_probability(games[first][second], best_of // 2 + 1)
+
+    _shares = simulate(kickoff, _series_chance, samples=20_000)
+    _labels = list(next(iter(_shares.values())))
+    _middle = {label: sum(map(int, label.split('-'))) / len(label.split('-')) for label in _labels}
+    _order = sorted(_shares, key=lambda team: sum(_shares[team][label] * _middle[label] for label in _labels))
+    bracket_chart = go.Figure(
+        go.Heatmap(
+            z=[[_shares[team][label] for label in _labels] for team in _order],
+            x=[f'{label}' for label in _labels],
+            y=_order,
+            text=[
+                [f'{_shares[team][label]:.0%}' if _shares[team][label] >= 0.005 else '' for label in _labels]
+                for team in _order
+            ],
+            texttemplate='%{text}',
+            colorscale=[[0, theme['surface']], [1, theme['heat']]],
+            zmin=0,
+            zmax=1,
+            xgap=2,
+            ygap=2,
+            colorbar={'title': 'chance', 'tickformat': '.0%'},
+            hovertemplate='%{y} · place %{x}: %{z:.1%}<extra></extra>',
+        )
+    )
+    bracket_chart.update_xaxes(title_text='final place', side='top')
+    bracket_chart.update_layout(**layout, height=820, yaxis={'autorange': 'reversed'})
+    mo.output.replace(bracket_chart)
     return
 
 
