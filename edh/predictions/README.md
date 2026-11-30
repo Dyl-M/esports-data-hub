@@ -221,7 +221,8 @@ Commit the file right away: the commit date shows it came before the event.
 
 The Kick-Off's file is explored in the [Kick-Off notebook](/_notebooks/kickoff_2027.py): a power ranking (each team's
 mean chance to win a best of 5 or 7 against the rest of the field), how the models and identities agree, a
-head-to-head grid and the cold starts (`uv run marimo run _notebooks/kickoff_2027.py`).
+head-to-head grid, the cold starts, and the bracket played 20,000 times ([`edh.brackets`](/edh/brackets/README.md)):
+each team's chance of every final place (`uv run marimo run _notebooks/kickoff_2027.py`).
 
 ## Module map
 
