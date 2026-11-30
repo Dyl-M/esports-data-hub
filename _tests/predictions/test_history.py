@@ -96,7 +96,7 @@ def test_first_update_fetches_the_scope(tmp_path):
     assert _manifest(tmp_path) | {'updated_at': None} == {
         'wiki': 'rocketleague',
         'start': HISTORY_START.isoformat(),
-        'tiers': ['1', '2'],
+        'tiers': ['1', '2', '3'],
         'synced_through': TODAY.isoformat(),
         'updated_at': None,
     }
