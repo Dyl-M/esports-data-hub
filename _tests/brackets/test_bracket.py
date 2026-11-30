@@ -1,0 +1,133 @@
+"""Tests for edh/brackets/bracket.py - double-elimination brackets built from LPDB's bracket data."""
+
+# Third-party
+import pytest
+from liquipydia import LiquipediaError
+
+# Local
+from edh.brackets.bracket import BracketMatch, Source, fetch_bracket, from_lpdb, round_of, teams
+from edh.exceptions import DataSourceError
+
+from ..predictions.conftest import FakeClient
+from .conftest import four_teams, record, six_teams
+
+
+def _slots(bracket):
+    """Each match's slots as short `(kind, value)` pairs, by short match id."""
+    short = {match.match_id: match.match_id.removeprefix('B_') for match in bracket}
+    return {
+        short[match.match_id]: [(slot.kind, short.get(slot.value, slot.value)) for slot in match.slots]
+        for match in bracket
+    }
+
+
+# === Building ===
+
+
+def test_four_teams():
+    """Test seeds, winners' links, the losers of one upper round facing each other, and the upper final's drop."""
+    bracket = from_lpdb(reversed(four_teams()))  # any order in, id order out
+    assert _slots(bracket) == {
+        'R01-M001': [('seed', 'A'), ('seed', 'D')],
+        'R01-M002': [('seed', 'B'), ('seed', 'C')],
+        'R02-M001': [('winner', 'R01-M001'), ('winner', 'R01-M002')],
+        'R02-M002': [('loser', 'R01-M001'), ('loser', 'R01-M002')],
+        'R03-M001': [('loser', 'R02-M001'), ('winner', 'R02-M002')],
+        'R04-M001': [('winner', 'R02-M001'), ('winner', 'R03-M001')],
+    }
+    assert [match.lower for match in bracket] == [False, False, False, True, True, False]
+
+
+def test_six_teams_cross_two_upper_rounds():
+    """Test the Kick-Off's drops: the later upper round's k-th loser against the earlier round's k-th from the end."""
+    slots = _slots(from_lpdb(six_teams()))
+    assert slots['R02-M001'] == [('seed', 'A'), ('winner', 'R01-M001')]
+    assert slots['R02-M003'] == [('loser', 'R02-M001'), ('loser', 'R01-M002')]
+    assert slots['R02-M004'] == [('loser', 'R02-M002'), ('loser', 'R01-M001')]
+    assert slots['R04-M001'] == [('loser', 'R03-M001'), ('winner', 'R03-M002')]
+
+
+def test_eight_teams_one_upper_round_reversed():
+    """Test that an upper round of twice as many matches pairs its k-th loser with its k-th from the end."""
+    seeds = [record(f'R01-M00{n}', upper=f'R02-M00{(n + 1) // 2}', names=(f'T{n}', f'U{n}')) for n in range(1, 5)]
+    records = [
+        *seeds,
+        record('R02-M001', upper='R03-M001', feeders=('R01-M001', 'R01-M002')),
+        record('R02-M002', upper='R03-M001', feeders=('R01-M003', 'R01-M004')),
+        record('R02-M003', 'lower', upper='R03-M002'),
+        record('R02-M004', 'lower', upper='R03-M003'),
+        record('R03-M001', upper='R06-M001', feeders=('R02-M001', 'R02-M002')),
+        record('R03-M002', 'lower', upper='R04-M001', feeders=(None, 'R02-M003')),
+        record('R03-M003', 'lower', upper='R04-M001', feeders=(None, 'R02-M004')),
+        record('R04-M001', 'lower', upper='R05-M001', feeders=('R03-M002', 'R03-M003')),
+        record('R05-M001', 'lower', upper='R06-M001', feeders=(None, 'R04-M001')),
+        record('R06-M001', feeders=('R03-M001', 'R05-M001')),
+    ]
+    slots = _slots(from_lpdb(records))
+    assert slots['R02-M003'] == [('loser', 'R01-M001'), ('loser', 'R01-M004')]
+    assert slots['R02-M004'] == [('loser', 'R01-M002'), ('loser', 'R01-M003')]
+    assert slots['R03-M002'] == [('loser', 'R02-M002'), ('winner', 'R02-M003')]
+    assert slots['R03-M003'] == [('loser', 'R02-M001'), ('winner', 'R02-M004')]
+    assert slots['R05-M001'] == [('loser', 'R03-M001'), ('winner', 'R04-M001')]
+
+
+def test_slot_without_team():
+    """Test that an upper match slot with no seed and no feeder is an error naming the match."""
+    records = four_teams()
+    records[0] = record('R01-M001', upper='R02-M001', names=('A', ''))
+    with pytest.raises(DataSourceError, match=r'Match B_R01-M001 has a slot no team fills'):
+        from_lpdb(records)
+
+
+def test_drop_without_upper_round():
+    """Test that open lower slots no upper round fits are an error naming the matches."""
+    records = [*four_teams(), record('R03-M002', 'lower', upper='R04-M001')]
+    with pytest.raises(DataSourceError, match=r'No upper round of 2 matches drops into B_R03-M001, B_R03-M002'):
+        from_lpdb(records)
+
+
+def test_losers_without_lower_slot():
+    """Test that upper losers with nowhere to drop are an error naming their round."""
+    records = [rec for rec in four_teams() if rec.match2id not in {'B_R02-M002', 'B_R03-M001'}]
+    with pytest.raises(DataSourceError, match=r'No lower bracket slot for the losers of B_R01-M001, B_R01-M002'):
+        from_lpdb(records)
+
+
+# === Helpers ===
+
+
+def test_round_of():
+    """Test that a match's round is read from its LPDB id."""
+    assert round_of('VBdiLM7C0o_R02-M009') == 'R02'
+
+
+def test_teams():
+    """Test that the seeded teams are listed in match order."""
+    match = BracketMatch('B_R01', lower=False, slots=(Source('seed', 'A'), Source('winner', 'B_R00')))
+    assert list(teams([match, *from_lpdb(four_teams())])) == ['A', 'A', 'D', 'B', 'C']
+
+
+# === LPDB ===
+
+
+def test_fetch_bracket():
+    """Test that a page's matches are read with their bracket data, 1000 per request, as liquipydia models."""
+    client = FakeClient([{'match2id': 'B_R01-M001', 'match2opponents': [], 'match2bracketdata': {}}])
+    matches = fetch_bracket(client, 'rocketleague', 'Some/Event')
+    assert [match.match2id for match in matches] == ['B_R01-M001']
+    assert client.matches.queries == [
+        {
+            'wiki': 'rocketleague',
+            'conditions': '[[pagename::Some/Event]]',
+            'query': 'match2id, match2opponents, match2bracketdata',
+            'order': None,
+            'size': 1000,
+        }
+    ]
+
+
+def test_fetch_bracket_error():
+    """Test that an LPDB failure is a DataSourceError naming the page and the cause."""
+    client = FakeClient(error=LiquipediaError('rate limited'))
+    with pytest.raises(DataSourceError, match=r'LPDB matches of Some/Event unavailable \(rate limited\)'):
+        fetch_bracket(client, 'rocketleague', 'Some/Event')
