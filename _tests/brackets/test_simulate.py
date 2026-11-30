@@ -97,7 +97,8 @@ def test_draw_equal_to_the_chance_loses():
     draw = float(np.random.default_rng(5).random((1, len(bracket)))[0, 0])  # the first match's draw (A against D)
 
     def chance(first, second, match):
-        return draw if match.match_id == 'B_R01-M001' else 1.0  # elsewhere, the first team listed wins
+        """The first match's draw as its chance; elsewhere, the first team listed wins."""
+        return draw if match.match_id == 'B_R01-M001' else 1.0
 
     # D beats A, then B (upper final) and B again in the final; A beats C in the lower bracket, then loses to B
     assert simulate(bracket, chance, samples=1, seed=5)['D']['1'] == 1.0
@@ -108,6 +109,7 @@ def test_series_chance_asked_once_per_meeting():
     calls = []
 
     def chance(first, second, match):
+        """The stronger team wins; each question recorded."""
         calls.append((first, second, match.match_id))
         return _stronger(first, second, match)
 
