@@ -12,7 +12,7 @@ from PIL import Image
 
 # Local
 from edh.scenarios import logos
-from edh.scenarios.constants import WATERMARK_FLOOR
+from edh.scenarios.constants import OPAQUE_ALPHA, WATERMARK_FLOOR
 from edh.scenarios.logos import TrimmedLogo, download_logos, logo_media_type, read_logos, trimmed_logo
 from edh.scenarios.models import EventInfo, Logos
 
@@ -249,6 +249,14 @@ def test_trimmed_logo_watermark_ignores_transparent_pixels(tmp_path):
     image.paste((0, 0, 0, 0), (9, 1, 11, 11))
     image.save(tmp_path / 'hole.png')
     assert _pixels(_trimmed(tmp_path / 'hole.png', watermark=True)) == (WATERMARK_FLOOR, 255)
+
+
+def test_trimmed_logo_watermark_ignores_half_opaque_pixels(tmp_path):
+    """Test that a pixel exactly at the opacity threshold (an anti-aliased edge) doesn't count as drawn."""
+    image = Image.open(_two_tone(tmp_path / 'edge.png', 40, 200))
+    image.putpixel((9, 5), (0, 0, 0, OPAQUE_ALPHA))
+    image.save(tmp_path / 'edge.png')
+    assert _pixels(_trimmed(tmp_path / 'edge.png', watermark=True)) == (WATERMARK_FLOOR, 255)
 
 
 def test_trimmed_logo_watermark_single_tone_is_white(tmp_path):
