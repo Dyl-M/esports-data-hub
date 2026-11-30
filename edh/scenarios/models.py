@@ -223,7 +223,7 @@ class LeagueConfig:
         best_of: Series length.
         tiebreakers: Ordered tiebreakers applied to rank teams.
         qualification: Rank ranges and their outcome.
-        walkover_games: Games credited to the winner of a walkover.
+        walkover_games: Games credited to the winner of a walkover; None for the games needed to win a series.
         team_aliases: Old team name to current name.
         manual_tiebreakers: Manual tiebreak points per team (higher ranks first), 0 when absent.
         theme: Colors of the league's outlook card.
@@ -236,24 +236,29 @@ class LeagueConfig:
     best_of: int
     tiebreakers: tuple[Tiebreaker, ...]
     qualification: tuple[QualificationSlot, ...] = ()
-    walkover_games: int = 0
+    walkover_games: int | None = None
     team_aliases: dict[str, str] = field(default_factory=dict)
     manual_tiebreakers: dict[str, int] = field(default_factory=dict)
     theme: Theme = field(default_factory=Theme)
 
     def __post_init__(self) -> None:
         """Validate the league format."""
-        if self.best_of < 1 or self.best_of % 2 == 0:
+        if self.best_of % 2 == 0 or self.wins_needed < 1:
             raise ValueError(f'best_of must be a positive odd number, got {self.best_of}')
         if not self.tiebreakers:
             raise ValueError('at least one tiebreaker is required')
-        if self.walkover_games < 0:
-            raise ValueError(f'walkover_games must be >= 0, got {self.walkover_games}')
+        if self.walkover_games is not None and self.walkover_games < 1:
+            raise ValueError(f'walkover_games must be >= 1, got {self.walkover_games}')
 
     @property
     def wins_needed(self) -> int:
         """Games needed to win a series."""
         return self.best_of // 2 + 1
+
+    @property
+    def walkover_score(self) -> int:
+        """Games credited to the winner of a walkover (`walkover_games`, else the games needed to win)."""
+        return self.wins_needed if self.walkover_games is None else self.walkover_games
 
 
 # === Scenario outcomes ===
@@ -366,7 +371,9 @@ class ScenarioReport:
     @property
     def slot_labels(self) -> list[str]:
         """Qualification slot labels, in league.json order."""
-        return list(self.teams[0].qualified) if self.teams else []
+        for team in self.teams:
+            return list(team.qualified)  # the same slots for every team
+        return []
 
     @property
     def rank_count(self) -> int:

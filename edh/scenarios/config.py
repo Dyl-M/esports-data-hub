@@ -92,6 +92,7 @@ def parse_league(slug: str, data: object, *, file_path: str | None = None) -> Le
     missing = [key for key in REQUIRED_KEYS if key not in data]
     if missing:
         raise ConfigurationError(f'Missing keys in league file: {", ".join(missing)}', file_path=file_path)
+    walkover = data.get('walkover_games')
     try:
         return LeagueConfig(
             slug=slug,
@@ -107,7 +108,7 @@ def parse_league(slug: str, data: object, *, file_path: str | None = None) -> Le
                 _qualification_slot(label, value)
                 for label, value in _typed(data.get('qualification', {}), dict, 'qualification').items()
             ),
-            walkover_games=_integer(data.get('walkover_games', 0), 'walkover_games'),
+            walkover_games=None if walkover is None else _integer(walkover, 'walkover_games'),
             team_aliases={
                 old: _typed(new, str, old)
                 for old, new in _typed(data.get('team_aliases', {}), dict, 'team_aliases').items()

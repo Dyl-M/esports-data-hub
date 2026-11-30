@@ -91,8 +91,8 @@ def test_league_wins_needed(best_of, wins_needed):
     assert make_league(best_of=best_of).wins_needed == wins_needed
 
 
-@pytest.mark.parametrize('best_of', [0, 4])
-def test_league_rejects_even_best_of(best_of):
+@pytest.mark.parametrize('best_of', [-1, 0, 4])
+def test_league_rejects_invalid_best_of(best_of):
     """Test that series lengths must be positive and odd."""
     with pytest.raises(ValueError, match='best_of'):
         make_league(best_of=best_of)
@@ -104,10 +104,17 @@ def test_league_requires_tiebreakers():
         make_league(tiebreakers=())
 
 
-def test_league_rejects_negative_walkover_games():
-    """Test that walkover games cannot be negative."""
+@pytest.mark.parametrize('walkover_games', [-1, 0])
+def test_league_rejects_walkover_games_below_one(walkover_games):
+    """Test that a walkover credits at least one game to its winner (else it would be a draw)."""
     with pytest.raises(ValueError, match='walkover_games'):
-        make_league(walkover_games=-1)
+        make_league(walkover_games=walkover_games)
+
+
+@pytest.mark.parametrize(('walkover_games', 'score'), [(None, 3), (1, 1)])
+def test_league_walkover_score(walkover_games, score):
+    """Test that a walkover credits the games needed to win a Bo5 by default, else `walkover_games`."""
+    assert make_league(best_of=5, walkover_games=walkover_games).walkover_score == score
 
 
 # === Outcomes ===
@@ -130,6 +137,11 @@ def test_team_outlook_expected_rank():
 def test_scenario_report_exact(method, exact):
     """Test that exhaustive and winners-first reports are exact, Monte Carlo ones estimated."""
     assert ScenarioReport('League', method, 1, 0, ()).exact is exact
+
+
+def test_scenario_report_without_teams_has_no_slot_labels():
+    """Test that a report without teams has no qualification slot labels."""
+    assert ScenarioReport('League', 'exhaustive', 1, 0, ()).slot_labels == []
 
 
 # === Event and theme ===

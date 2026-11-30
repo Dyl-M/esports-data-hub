@@ -49,7 +49,7 @@ A league is a folder of `_data/`:
 | `qualification`      | no       | Slots as `label: [first rank, last rank]`, e.g. `"Playoffs": [1, 4]`                      |
 | `team_aliases`       | no       | Old name → current name, applied to every series (and manual points) before anything else |
 | `manual_tiebreakers` | no       | Points set by hand, read by the `manual` tiebreaker (0 when absent), e.g. RLCS seed order |
-| `walkover_games`     | no       | Games credited to the winner of a walkover (0 by default)                                 |
+| `walkover_games`     | no       | Games credited to the winner of a walkover (by default, the games needed to win a series) |
 | `theme`              | no       | Card colors, see [Outlook card](#outlook-card)                                            |
 
 The tiebreaker ids and how they apply are listed in
