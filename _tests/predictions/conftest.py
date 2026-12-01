@@ -2,8 +2,6 @@
 
 # Standard library
 import datetime as dt
-import runpy
-import sys
 
 # Third-party
 import pytest
@@ -11,6 +9,8 @@ import pytest
 # Local
 from edh import paths
 from edh.predictions.models import Opponent, PlayedMatch, Player
+
+from ..conftest import module_exit_code
 
 TODAY = dt.date(2026, 11, 10)
 PAGE = 'Rocket_League_Championship_Series/2026/Paris_Major'
@@ -73,12 +73,8 @@ def use_history(monkeypatch, tmp_path, module, history):
 
 def run_as_main(monkeypatch, module, argv, history):
     """Run a command line module as `python -m` would, with a history as the cache; return its exit code."""
-    monkeypatch.setattr(sys, 'argv', [module.rsplit('.', maxsplit=1)[-1], *argv])
     monkeypatch.setattr('edh.predictions.history.read_history', history)
-    monkeypatch.delitem(sys.modules, module)  # run a fresh copy as __main__
-    with pytest.raises(SystemExit) as exit_info:
-        runpy.run_module(module, run_name='__main__')
-    return exit_info.value.code
+    return module_exit_code(monkeypatch, module, argv)
 
 
 def help_opens_with_docstring(module, capsys):

@@ -91,24 +91,20 @@ def test_league_wins_needed(best_of, wins_needed):
     assert make_league(best_of=best_of).wins_needed == wins_needed
 
 
-@pytest.mark.parametrize('best_of', [-1, 0, 4])
-def test_league_rejects_invalid_best_of(best_of):
-    """Test that series lengths must be positive and odd."""
-    with pytest.raises(ValueError, match='best_of'):
-        make_league(best_of=best_of)
+@pytest.mark.parametrize(
+    ('field', 'value'),
+    [('best_of', -1), ('best_of', 0), ('best_of', 4), ('walkover_games', -1), ('walkover_games', 0)],
+)
+def test_league_rejects_invalid_values(field, value):
+    """Test that series lengths are positive and odd, and that a walkover credits its winner a game at least."""
+    with pytest.raises(ValueError, match=field):
+        make_league(**{field: value})
 
 
 def test_league_requires_tiebreakers():
     """Test that a league needs at least one tiebreaker."""
     with pytest.raises(ValueError, match='tiebreaker'):
         make_league(tiebreakers=())
-
-
-@pytest.mark.parametrize('walkover_games', [-1, 0])
-def test_league_rejects_walkover_games_below_one(walkover_games):
-    """Test that a walkover credits at least one game to its winner (else it would be a draw)."""
-    with pytest.raises(ValueError, match='walkover_games'):
-        make_league(walkover_games=walkover_games)
 
 
 @pytest.mark.parametrize(('walkover_games', 'score'), [(None, 3), (1, 1)])

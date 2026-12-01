@@ -1,6 +1,8 @@
 """Pytest configuration and shared fixtures for Esports Data Hub tests."""
 
 # Standard library
+import runpy
+import sys
 from pathlib import Path
 
 # Third-party
@@ -15,6 +17,15 @@ from edh.scenarios.visuals import card
 FIXTURES_DIR = Path(__file__).parent / 'fixtures'
 CDF_DAY2_CSV = FIXTURES_DIR / 'cdf_slash_2026_day2.csv'
 VISUALS_DIR = FIXTURES_DIR / 'visuals'  # placeholder brand files (assets/) and card template (templates/)
+
+
+def module_exit_code(monkeypatch, module, argv):
+    """Run a command line module as `python -m` would (a fresh copy as `__main__`); return its exit code."""
+    monkeypatch.setattr(sys, 'argv', [module.rsplit('.', maxsplit=1)[-1], *argv])
+    monkeypatch.delitem(sys.modules, module)  # run a fresh copy as __main__, not the imported one
+    with pytest.raises(SystemExit) as exit_info:
+        runpy.run_module(module, run_name='__main__')
+    return exit_info.value.code
 
 
 def make_series(round_, team_1, team_2, score_1=0, score_2=0, **kwargs):

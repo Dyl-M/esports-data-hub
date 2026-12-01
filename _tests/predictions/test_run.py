@@ -2,11 +2,8 @@
 
 # Standard library
 import logging
-import runpy
-import sys
 
 # Third-party
-import pytest
 from liquipydia import RateLimitError
 
 # Local
@@ -15,6 +12,7 @@ from edh.predictions import run
 from edh.predictions.constants import HISTORY_MAX_RETRIES, HISTORY_RETRY_BACKOFF
 from edh.predictions.history import update_history
 
+from ..conftest import module_exit_code
 from .conftest import TODAY, FakeClient, help_opens_with_docstring, make_record
 
 
@@ -71,11 +69,7 @@ def test_help_describes_the_command(capsys):
 def test_module_entry_point(monkeypatch, tmp_path):
     """Test that `python -m edh.predictions.run` exits with main's code (0 for an empty offline summary)."""
     monkeypatch.setattr(paths, 'LPDB_CACHE_DIR', tmp_path)
-    monkeypatch.setattr(sys, 'argv', ['run', '--offline'])
-    monkeypatch.delitem(sys.modules, 'edh.predictions.run')  # run a fresh copy as __main__, not the imported one
-    with pytest.raises(SystemExit) as exit_info:
-        runpy.run_module('edh.predictions.run', run_name='__main__')
-    assert exit_info.value.code == 0
+    assert module_exit_code(monkeypatch, 'edh.predictions.run', ['--offline']) == 0
 
 
 def test_main_reports_errors(monkeypatch, tmp_path, caplog):
