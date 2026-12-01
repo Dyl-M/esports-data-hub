@@ -162,7 +162,7 @@ def test_gsl_places_split_by_seed():
     """
     shares = simulate(EU_GSL_A, _recorded('Europe/KUumUVuyjK'), samples=1, seed_order=layout_seeds(EU_GSL_A))
     assert list(shares['CKA']) == [str(place) for place in range(1, 9)]
-    places = {next(label for label, share in row.items() if share): team for team, row in shares.items()}
+    places = {label: team for team, row in shares.items() for label, share in row.items() if share}
     assert [places[str(place)] for place in range(1, 9)] == [
         'Geekay Esports',
         'Ikkaku',
