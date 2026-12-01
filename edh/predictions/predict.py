@@ -196,15 +196,18 @@ def latest_picks() -> Picks:
         The picks, by model and identity.
 
     Raises:
-        DataSourceError: If no tuning was saved yet.
+        DataSourceError: If no tuning was saved yet, or a saved one is not a valid tuning file.
     """
     saved = sorted((paths.DATA_DIR / PREDICTIONS_FOLDER).glob(f'*/{FORECAST_JSON}'))
     if not saved:
         raise DataSourceError('No forecast tuning saved yet: run `python -m edh.predictions.predict --tune`')
     picks: Picks = {}
     for path in saved:
-        content: dict[str, Any] = json.loads(path.read_text(encoding='utf-8'))
-        picks.update({_task(result): result['params'] for result in content['results']})
+        try:
+            content: dict[str, Any] = json.loads(path.read_text(encoding='utf-8'))
+            picks.update({_task(result): result['params'] for result in content['results']})
+        except (KeyError, TypeError, ValueError) as error:
+            raise DataSourceError(f'Invalid forecast tuning file {path}: {error!r}') from error
     return picks
 
 
@@ -248,7 +251,12 @@ def forecast_all(
 
     Returns:
         Every pair, in the teams' order: its two teams and its forecasts by model and identity.
+
+    Raises:
+        DataSourceError: If the history is empty (every side would be a cold start).
     """
+    if not matches:
+        raise DataSourceError('The match history is empty: run `python -m edh.predictions.run` first')
     forecasters = {
         (model, identity): Forecaster(matches, lineups, identity, MODELS[model].factory(**params), when)
         for (model, identity), params in picks.items()
