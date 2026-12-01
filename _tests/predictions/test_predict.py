@@ -118,6 +118,15 @@ def test_latest_picks_per_model_and_identity(history):
     assert predict.latest_picks() == {('elo', 'name'): {'k': 20}, ('glicko2', 'name'): {'k': 1}}
 
 
+@pytest.mark.parametrize('content', ['{not json', '[]', '{}', '{"results": [1]}', '{"results": [{"model": "elo"}]}'])
+def test_latest_picks_rejects_invalid_files(history, content, caplog):
+    """Test that a tuning file that is not valid JSON, or not a tuning, is a data error naming the file."""
+    _path().parent.mkdir(parents=True)
+    _path().write_text(content, encoding='utf-8')
+    assert predict.main(['Team A', 'Team B', *FAST]) == 1
+    assert f'Invalid forecast tuning file {_path()}' in caplog.text
+
+
 # === Forecasts ===
 
 
@@ -160,6 +169,18 @@ def test_forecasts_without_tuning(history, caplog):
     """Test that forecasting before any tuning is an error pointing to `--tune`."""
     assert predict.main(['Team A', 'Team B']) == 1
     assert 'predict --tune' in caplog.text
+
+
+def test_forecasts_need_a_history(history, monkeypatch, caplog):
+    """Test that forecasting on an empty history (no cache yet) is an error pointing to the history update."""
+    _save(
+        LAST_DAY,
+        (2026, 2027),
+        *((model, identity, 24) for model in ('uniform', 'elo') for identity in ('name', 'players')),
+    )
+    monkeypatch.setattr(predict, 'read_history', list)
+    assert predict.main(['Team A', 'Team B', *FAST]) == 1
+    assert 'The match history is empty: run `python -m edh.predictions.run` first' in caplog.text
 
 
 def test_forecasts_need_every_pick(history, caplog):
