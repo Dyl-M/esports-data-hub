@@ -3,6 +3,7 @@
 The teams and their rosters are read from the event's placements on Liquipedia (every slot must be filled), then each
 pair is forecast for the event's first day with every model and identity, as tuned by `predict --tune`, from the cached
 history. A frozen file is never overwritten. Each event gets its own script in `_scripts/` (event page, day, file).
+`game_chances` and `best_pick` read a frozen file back.
 """
 
 # Standard library
@@ -179,3 +180,55 @@ def _by_model(forecasts: Mapping[Task, Forecast]) -> dict[str, dict[str, float]]
     for (model, identity), forecast in forecasts.items():
         probabilities.setdefault(model, {})[identity] = forecast.game_probability
     return probabilities
+
+
+# === Reading a frozen file ===
+
+
+def game_chances(frozen: Mapping[str, Any], model: str, identity: str) -> dict[tuple[str, str], float]:
+    """Return the frozen per-game chance of every ordered pair of teams, for one model and identity.
+
+    Args:
+        frozen: A frozen file's content.
+        model: The rating model.
+        identity: The identity it rates.
+
+    Returns:
+        The chance that the first team of the pair wins a game, both orders given.
+
+    Raises:
+        DataSourceError: If the file holds no forecast for that model and identity.
+    """
+    if not any(pick['model'] == model and pick['identity'] == identity for pick in frozen['picks']):
+        raise DataSourceError(f'The frozen file holds no {model} / {identity} forecast')
+    chances = {}
+    for pair in frozen['pairs']:
+        chance = float(pair['game_probability'][model][identity])
+        chances[pair['first'], pair['second']], chances[pair['second'], pair['first']] = chance, 1 - chance
+    return chances
+
+
+def best_pick(frozen: Mapping[str, Any], tunings: Sequence[Mapping[str, Any]]) -> Task:
+    """Return the frozen model and identity with the lowest tuning log loss, from the tuning that set the frozen picks.
+
+    Args:
+        frozen: A frozen file's content.
+        tunings: Saved tunings (`forecast_params.json` contents); the one whose every pick is the frozen file's scores
+            them.
+
+    Returns:
+        The model and identity.
+
+    Raises:
+        DataSourceError: If no tuning holds the frozen picks.
+    """
+    picks = {(pick['model'], pick['identity']): pick['params'] for pick in frozen['picks']}
+    matching = [
+        tuning
+        for tuning in tunings
+        if {(result['model'], result['identity']): result['params'] for result in tuning['results']} == picks
+    ]
+    if not matching:
+        raise DataSourceError('No saved tuning holds the frozen picks: pass the model and identity')
+    best = min(matching[0]['results'], key=lambda result: result['tuning']['log_loss'])
+    return best['model'], best['identity']
