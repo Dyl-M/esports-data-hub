@@ -125,23 +125,33 @@ def hybrid_from_lpdb(matches: Iterable[Match]) -> tuple[BracketMatch, ...]:
         DataSourceError: If the matches aren't shaped as a hybrid bracket, or a group match has a slot no team fills.
     """
     records = {_match_id(match): match for match in matches}
-    upper = sorted(
-        match_id for match_id, match in records.items() if _bracket_data(match).get('bracketsection') != LOWER
-    )
-    group = sorted(match_id for match_id in records if match_id not in upper and not _feeders(records[match_id]))
-    following = {match_id: str(_bracket_data(match).get('upperMatchId') or '') for match_id, match in records.items()}
-    quarterfinals = [following[match_id] for match_id in group]
-    semifinals = [following.get(match_id, '') for match_id in quarterfinals]
-    finals = list(dict.fromkeys(following.get(match_id, '') for match_id in semifinals))
-    shape = [len(group), len(upper), len(finals)]
-    if shape != [2, 2, 1] or sorted([*group, *upper, *quarterfinals, *semifinals, *finals]) != sorted(records):
-        raise DataSourceError(f'Not a hybrid elimination bracket: {", ".join(sorted(records))}')
+    group, upper, quarterfinals, semifinals, final = _hybrid_roles(records)
     slots = {match_id: _filled(match_id, _seeded(records[match_id])) for match_id in (*group, *upper)}
     for index, quarterfinal in enumerate(quarterfinals):
         slots[quarterfinal] = (Source('loser', upper[index]), Source('winner', group[index]))
         slots[semifinals[index]] = (Source('winner', upper[1 - index]), Source('winner', quarterfinal))
-    slots[finals[0]] = (Source('winner', semifinals[0]), Source('winner', semifinals[1]))
+    slots[final] = (Source('winner', semifinals[0]), Source('winner', semifinals[1]))
     return tuple(BracketMatch(match_id, match_id not in upper, slots[match_id]) for match_id in sorted(slots))
+
+
+def _hybrid_roles(records: dict[str, Match]) -> tuple[list[str], list[str], list[str], list[str], str]:
+    """A hybrid bracket's match ids by role: lower group, upper group, quarterfinals, semifinals, final.
+
+    The lower group is the lower bracket's matches nothing feeds; the rest follow LPDB's winner links from it.
+
+    Raises:
+        DataSourceError: If the matches aren't shaped as a hybrid bracket.
+    """
+    upper = sorted(match_id for match_id in records if _bracket_data(records[match_id]).get('bracketsection') != LOWER)
+    group = sorted(match_id for match_id in records if match_id not in upper and not _feeders(records[match_id]))
+    following = {match_id: str(_bracket_data(match).get('upperMatchId')) for match_id, match in records.items()}
+    quarterfinals = [following[match_id] for match_id in group]
+    semifinals = [following.get(match_id, '') for match_id in quarterfinals]
+    finals = list(dict.fromkeys(following.get(match_id, '') for match_id in semifinals))
+    roles = [*group, *upper, *quarterfinals, *semifinals, *finals]
+    if [len(group), len(upper), len(finals)] != [2, 2, 1] or sorted(roles) != sorted(records):
+        raise DataSourceError(f'Not a hybrid elimination bracket: {", ".join(sorted(records))}')
+    return group, upper, quarterfinals, semifinals, finals[0]
 
 
 def _feeders(match: Match) -> list[str]:
