@@ -5,11 +5,13 @@ import pytest
 from liquipydia import LiquipediaError
 
 # Local
-from edh.brackets.bracket import BracketMatch, Source, fetch_bracket, from_lpdb, round_of, teams
+from edh.brackets.bracket import BracketMatch, Source, fetch_bracket, from_lpdb, layout_seeds, round_of, teams
 from edh.exceptions import DataSourceError
 
 from ..predictions.conftest import FakeClient
-from .conftest import four_teams, record, six_teams
+from .conftest import four_teams, gsl_groups, record, six_teams
+
+GSL = gsl_groups()
 
 
 def _slots(bracket):
@@ -47,8 +49,8 @@ def test_six_teams_cross_two_upper_rounds():
     assert slots['R04-M001'] == [('loser', 'R03-M001'), ('winner', 'R03-M002')]
 
 
-def test_eight_teams_one_upper_round_reversed():
-    """Test that an upper round of twice as many matches pairs its k-th loser with its k-th from the end."""
+def test_eight_teams_one_upper_round_side_by_side():
+    """Test that an upper round of twice as many matches pairs its losers side by side, and the next round reversed."""
     seeds = [record(f'R01-M00{n}', upper=f'R02-M00{(n + 1) // 2}', names=(f'T{n}', f'U{n}')) for n in range(1, 5)]
     records = [
         *seeds,
@@ -64,11 +66,47 @@ def test_eight_teams_one_upper_round_reversed():
         record('R06-M001', feeders=('R03-M001', 'R05-M001')),
     ]
     slots = _slots(from_lpdb(records))
-    assert slots['R02-M003'] == [('loser', 'R01-M001'), ('loser', 'R01-M004')]
-    assert slots['R02-M004'] == [('loser', 'R01-M002'), ('loser', 'R01-M003')]
+    assert slots['R02-M003'] == [('loser', 'R01-M001'), ('loser', 'R01-M002')]
+    assert slots['R02-M004'] == [('loser', 'R01-M003'), ('loser', 'R01-M004')]
     assert slots['R03-M002'] == [('loser', 'R02-M002'), ('winner', 'R02-M003')]
     assert slots['R03-M003'] == [('loser', 'R02-M001'), ('winner', 'R02-M004')]
     assert slots['R05-M001'] == [('loser', 'R03-M001'), ('winner', 'R04-M001')]
+
+
+def test_played_lower_bracket_names_are_not_seeds():
+    """Test that the teams LPDB names in a played lower bracket are read as the losers who dropped there."""
+    records = four_teams()
+    records[3] = record('R02-M002', 'lower', upper='R03-M001', names=('D', 'C'))
+    records[4] = record('R03-M001', 'lower', upper='R04-M001', feeders=(None, 'R02-M002'), names=('B', 'D'))
+    assert _slots(from_lpdb(records)) == _slots(from_lpdb(four_teams()))
+
+
+@pytest.mark.parametrize('group', GSL.values(), ids=GSL)
+def test_gsl_groups_replay(group):
+    """Test that the played Kick-Off GSL groups' pairings follow from the bracket and their recorded winners.
+
+    Losers of upper round 1 meet side by side; losers of upper round 2 (whose winners qualify, going nowhere) drop into
+    lower round 2 in reverse order.
+    """
+    recorded = {match.match2id: [(side['name'], side['score']) for side in match.match2opponents] for match in group}
+    winners: dict[str, str] = {}
+    losers: dict[str, str] = {}
+    for match in from_lpdb(group):
+        names = [
+            slot.value if slot.kind == 'seed' else (winners if slot.kind == 'winner' else losers)[slot.value]
+            for slot in match.slots
+        ]
+        (first, first_score), (second, second_score) = recorded[match.match_id]
+        assert names == [first, second]
+        winners[match.match_id], losers[match.match_id] = (
+            (first, second) if first_score > second_score else (second, first)
+        )
+
+
+def test_losers_of_a_round_going_on_must_drop():
+    """Test that only a last upper round whose winners go nowhere may keep its losers (a final, or qualifiers)."""
+    with pytest.raises(DataSourceError, match=r'No lower bracket slot for the losers of B_R02-M001'):
+        from_lpdb(four_teams()[:4])
 
 
 def test_slot_without_team():
@@ -99,6 +137,30 @@ def test_losers_without_lower_slot():
 def test_round_of():
     """Test that a match's round is read from its LPDB id."""
     assert round_of('VBdiLM7C0o_R02-M009') == 'R02'
+
+
+def test_layout_seeds():
+    """Test that a GSL group's seeds are read from round 1's layout: 1-8, 4-5, 2-7, 3-6 (EU group A of the Kick-Off).
+
+    The seeds match the rulebook's GSL seeding from the Swiss places (Swiss A 1st, B 2nd, A 3rd...), checked by hand.
+    """
+    assert layout_seeds(from_lpdb(GSL['Europe/KUumUVuyjK'])) == [
+        'Geekay Esports',
+        'Ikkaku',
+        'OGC FC',
+        'Frites Esports Club',
+        'WLT Gaming',
+        'Hey, its me, its joshyv.',
+        'TheCollector',
+        'CKA',
+    ]
+    assert layout_seeds(from_lpdb(four_teams())) == ['A', 'B', 'C', 'D']
+
+
+def test_layout_seeds_need_a_power_of_two():
+    """Test that seeds filling no bracket layout (six, two of them waiting in round 2) are an error."""
+    with pytest.raises(DataSourceError, match=r'6 seeded teams fit no bracket layout by seed'):
+        layout_seeds(from_lpdb(six_teams()))
 
 
 def test_teams():

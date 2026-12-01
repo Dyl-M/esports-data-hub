@@ -1,8 +1,9 @@
 # Tournament brackets (`edh.brackets`)
 
 Tournament stages played many times with a chance for each series: each team's chance of every final placement.
-Double elimination (the RLCS 2027 Kick-Off) and the RLCS 2027 Swiss format (16 teams, the Club Championship's Opens
-and Finale; other Swiss formats aren't covered); GSL and hybrid stages are to come. How it works: [`_docs/brackets.md`](/_docs/brackets.md).
+Double elimination (the RLCS 2027 Kick-Off), including brackets that stop at their qualifiers (the RLCS Opens' GSL
+groups), and the RLCS 2027 Swiss format (16 teams, the Club Championship's Opens and Finale; other Swiss formats aren't
+covered); the hybrid stage is to come. How it works: [`_docs/brackets.md`](/_docs/brackets.md).
 
 ## Setup
 
@@ -29,11 +30,28 @@ def series_chance(first, second, match):
 shares = simulate(bracket, series_chance, samples=20_000, seed=0)  # {team: {'1': ..., '2': ..., '5-6': ...}}
 ```
 
-- `from_lpdb` takes the page's matches (`match2bracketdata`, `match2opponents`): seeds are the opponents already named,
-  winners follow the links Liquipedia records, losers drop by the reversed cross (Liquipedia doesn't record drops). An
-  open slot no upper round fits, or a slot no team fills, raises `DataSourceError`
-- `simulate` asks `series_chance` once per pair and match, and the same `seed` gives the same shares. Placements are
-  derived from the round of the match that eliminates a team (`placements`), best first
+- `from_lpdb` takes the page's matches (`match2bracketdata`, `match2opponents`), played or not: seeds are the opponents
+  named in the upper bracket, winners follow the links Liquipedia records, losers drop by the rules in
+  [Where losers drop](/_docs/brackets.md#where-losers-drop) (Liquipedia doesn't record drops). An open slot no upper
+  round fits, upper losers with nowhere to go, or a slot no team fills, raise `DataSourceError`. A page holding several
+  brackets (an Open's GSL groups and hybrid bracket) is split by the match id's prefix (`<bracket>_R01-M001`)
+- `simulate` asks `series_chance` once per pair and match, and the same `seed` gives the same shares. Placements
+  (`placements`) come from where a team leaves: the winners going nowhere first (the champion, or the qualifiers,
+  upper bracket first), then the eliminated, the latest round best. Teams leaving together share a range (`5-6`), or
+  split it by seed with `seed_order` (`layout_seeds` reads it from a bracket seeded in its first round)
+
+### GSL group (RLCS Opens)
+
+```python
+from edh.brackets.bracket import layout_seeds
+
+with open_client() as client:  # an Open's main page holds both GSL groups and the hybrid bracket
+    matches = fetch_bracket(client, 'rocketleague', 'Rocket_League_Championship_Series/Club_Championship/2027/Kick-Off/Europe')
+group = from_lpdb(match for match in matches if match.match2id.startswith('KUumUVuyjK_'))
+shares = simulate(group, series_chance, samples=20_000, seed_order=layout_seeds(group))  # {team: {'1': ..., '8': ...}}
+```
+
+Places 1 to 4 qualify (1-2 from the upper bracket, 3-4 from the lower one), split by seed as the rulebook breaks ties.
 
 The [Kick-Off notebook](/_notebooks/kickoff_2027.py) runs it with the frozen forecasts: best of 5 for Upper Bracket
 rounds 1 and 2, best of 7 for the rest.
@@ -65,8 +83,8 @@ shares.places  # {team: {'1': ..., ..., '16': ...}}
 
 ## Module map
 
-| Module        | Role                                                                                          |
-|---------------|-----------------------------------------------------------------------------------------------|
-| `bracket.py`  | `Source`, `BracketMatch`, `fetch_bracket` (LPDB), `from_lpdb` (links, seeds, drops), `teams`  |
-| `simulate.py` | `simulate` (Monte Carlo, numpy draws), `placements` (place of each eliminating match's loser) |
-| `swiss.py`    | `pair_round`, `standings`, `simulate_swiss` (records, places), `SwissResult`, `SwissShares`   |
+| Module        | Role                                                                                                         |
+|---------------|--------------------------------------------------------------------------------------------------------------|
+| `bracket.py`  | `Source`, `BracketMatch`, `fetch_bracket` (LPDB), `from_lpdb` (links, seeds, drops), `teams`, `layout_seeds` |
+| `simulate.py` | `simulate` (Monte Carlo, numpy draws), `placements` (place of each team leaving the bracket)                  |
+| `swiss.py`    | `pair_round`, `standings`, `simulate_swiss` (records, places), `SwissResult`, `SwissShares`                   |
