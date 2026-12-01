@@ -1,3 +1,3 @@
-"""Tournament stages simulated with per-series chances: double elimination (`bracket`, `simulate`), Swiss (`swiss`)."""
+"""Tournament stages: double elimination, up to a champion or qualifiers (`bracket`, `simulate`), Swiss (`swiss`)."""
 
 __all__ = ['bracket', 'simulate', 'swiss']

@@ -18,28 +18,44 @@ match, or the **loser** of an earlier match. A team leaves after its second loss
 reset: its loser is second.
 
 Liquipedia records, for every match, where its winner goes and which matches feed its slots, so the upper bracket and
-the lower bracket's own progression come straight from the data. The seeds are the teams already named in the first
-matches (for the RLCS Kick-Off, the 16 teams of Upper Bracket round 1 and the 8 seeds waiting in round 2).
+the lower bracket's own progression come straight from the data. The seeds are the teams named in the upper bracket's
+matches (for the RLCS Kick-Off, the 16 teams of Upper Bracket round 1 and the 8 seeds waiting in round 2); once played,
+Liquipedia names the lower bracket's teams too, but those dropped there.
+
+A bracket may stop before a single winner: an RLCS Opens' GSL group ends with four matches whose winners qualify, two
+in the upper bracket (two wins) and two in the lower one (two wins, one loss). The losers of the last upper round then
+still drop; only a lone final keeps its loser.
 
 ## Where losers drop
 
 Liquipedia doesn't record where an upper-bracket loser goes, only which lower-bracket slots are still open. They are
-filled by the usual reversed cross, which keeps two teams that just met apart:
+filled as follows:
 
-- a lower round whose matches have both slots open takes the losers of one upper round of twice as many matches (its
-  $k$-th loser against its $k$-th from the end), or of two upper rounds of as many matches: the later round's $k$-th
-  loser against the earlier round's $k$-th from the end (the RLCS Kick-Off's Lower Bracket round 1, Upper Bracket
-  round 2's losers against round 1's)
-- a lower round whose matches have one slot open takes the next upper round's losers in reverse order
+- a lower round whose matches have both slots open takes the losers of one upper round of twice as many matches, side
+  by side (the 1st loser against the 2nd, the 3rd against the 4th: all six played Kick-Off Opens GSL groups), or of two
+  upper rounds of as many matches in a reversed cross: the later round's $k$-th loser against the earlier round's
+  $k$-th from the end (the RLCS Kick-Off's Lower Bracket round 1, Upper Bracket round 2's losers against round 1's)
+- a lower round whose matches have one slot open takes the next upper round's losers in reverse order, which keeps two
+  teams that just met apart (checked on the GSL groups too)
 
-This is an assumption: an event may drop its losers otherwise. A different mapping changes who meets whom in the lower
-bracket, so the middle places move a little; the top places, mostly decided in the upper bracket, barely do.
+The Kick-Off's rules are an assumption: an event may drop its losers otherwise. A different mapping changes who meets
+whom in the lower bracket, so the middle places move a little; the top places, mostly decided in the upper bracket,
+barely do.
 
 ## Placements
 
-A team's place follows from the match that eliminates it: the final's winner is first and its loser second; then the
-losers of the lower bracket's rounds, the latest round best, share the places left. In the Kick-Off: 3rd, 4th, 5–6,
-7–8, 9–12, 13–16 and 17–24 for the losers of Lower Bracket rounds 6 down to 1.
+A team's place follows from where it leaves the bracket. First the winners of the matches whose winner goes nowhere:
+the champion of a full bracket, or the qualifiers of one that stops early, the upper bracket's before the lower's. Then
+the losers eliminated, the latest round best. Teams leaving at the same stage share a range of places. In the Kick-Off:
+1st and 2nd for the final, then 3rd, 4th, 5–6, 7–8, 9–12, 13–16 and 17–24 for the losers of Lower Bracket rounds 6 down
+to 1. In a GSL group: 1–2 and 3–4 for the upper and lower qualifiers, 5–6 and 7–8 for the losers of lower rounds 2
+and 1.
+
+A shared range can be split by seed, the better seed first, as the RLCS rulebook does for its GSL groups (ties on
+bracket placement go to the initial seed, and places 1 to 4 seed the hybrid bracket). Liquipedia stores no seed, so a
+bracket seeded in its first round gives them by its layout: seed 1 against the last, then each pair where a bracket by
+seed puts it (for 8 teams: 1–8, 4–5, 2–7, 3–6). On the Kick-Off Opens' EU and NA groups, this matches the rulebook's
+seeding from the Swiss places, and the EU groups' places 1 to 4 are the ones the hybrid bracket was seeded with.
 
 ## Simulation
 

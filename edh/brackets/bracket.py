@@ -1,18 +1,20 @@
 """A double-elimination bracket: each match's two slots, filled by a seed, a match's winner or a match's loser.
 
 Built from Liquipedia's bracket data (LPDB `/match`): a match's `upperMatchId` is where its winner goes, and a match
-lists the matches feeding it (`lowerMatchIds`, `loweredges`: which slot each fills); seeds are the opponents already
-named. Where losers drop is not recorded, only the lower bracket's open slots, so they are filled by the usual reversed
-cross, which keeps teams that just met apart. A lower round with two open slots per match takes either one upper round
-of twice as many matches (its k-th loser against its k-th from the end) or two upper rounds of as many (the later
+lists the matches feeding it (`lowerMatchIds`, `loweredges`: which slot each fills); seeds are the opponents named in
+the upper bracket (lower bracket names are teams that dropped there, once played). Where losers drop is not recorded,
+only the lower bracket's open slots. A lower round with two open slots per match takes either one upper round of twice
+as many matches (its losers side by side, as in the RLCS Opens' GSL groups) or two upper rounds of as many (the later
 round's k-th loser against the earlier round's k-th from the end, as in the RLCS Kick-Off); a lower round with one open
-slot per match takes the next upper round's losers in reverse order. Rounds and matches are read from LPDB's match ids
-(`<bracket>_R02-M009`).
+slot per match takes the next upper round's losers in reverse order. A bracket may stop with several matches whose
+winner goes nowhere (qualifiers, as in a GSL group): only the last upper round's losers may stay in place. Rounds and
+matches are read from LPDB's match ids (`<bracket>_R02-M009`).
 """
 
 # Standard library
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
+from itertools import chain
 from typing import Any, Literal
 
 # Third-party
@@ -99,8 +101,8 @@ def from_lpdb(matches: Iterable[Match]) -> tuple[BracketMatch, ...]:
     records = sorted(matches, key=_match_id)
     slots = {_match_id(match): _known_slots(match) for match in records}
     lower = {_match_id(match) for match in records if _bracket_data(match).get('bracketsection') == LOWER}
-    final = {_match_id(match) for match in records if not _bracket_data(match).get('upperMatchId')}
-    _drop_losers(slots, lower, final)
+    terminal = {_match_id(match) for match in records if not _bracket_data(match).get('upperMatchId')}
+    _drop_losers(slots, lower, terminal)
     return tuple(BracketMatch(match_id, match_id in lower, _filled(match_id, pair)) for match_id, pair in slots.items())
 
 
@@ -121,11 +123,19 @@ def _known_slots(match: Match) -> list[Source | None]:
     slots: list[Source | None] = [None, None]
     for edge in data.get('loweredges') or []:
         slots[edge['opponentIndex']] = Source('winner', feeders[edge['lowerMatchIndex']])
-    for index, opponent in enumerate((match.match2opponents or [])[:2]):
-        name: str | None = opponent.get('name') if isinstance(opponent, dict) else None
+    for index, name in enumerate(_named(match)):
         if name and slots[index] is None:
             slots[index] = Source('seed', name)
     return slots
+
+
+def _named(match: Match) -> list[str | None]:
+    """The teams LPDB names in an upper bracket match (names in the lower bracket are teams that dropped there)."""
+    if _bracket_data(match).get('bracketsection') == LOWER:
+        return []
+    return [
+        opponent.get('name') if isinstance(opponent, dict) else None for opponent in (match.match2opponents or [])[:2]
+    ]
 
 
 def round_of(match_id: str) -> str:
@@ -140,9 +150,9 @@ def round_of(match_id: str) -> str:
     return match_id.rpartition('_')[2].split('-')[0]
 
 
-def _drop_losers(slots: dict[str, list[Source | None]], lower: set[str], final: set[str]) -> None:
-    """Fill the lower bracket's open slots with the upper bracket's losers, by the reversed cross."""
-    upper_rounds = _rounds(match_id for match_id in slots if match_id not in lower and match_id not in final)
+def _drop_losers(slots: dict[str, list[Source | None]], lower: set[str], terminal: set[str]) -> None:
+    """Fill the lower bracket's open slots with the upper losers; only a last round going nowhere keeps its losers."""
+    upper_rounds = _rounds(match_id for match_id in slots if match_id not in lower)
     open_rounds = _rounds(match_id for match_id in slots if match_id in lower and None in slots[match_id])
     for open_matches in open_rounds:
         if all(slots[match_id] == [None, None] for match_id in open_matches):
@@ -151,7 +161,7 @@ def _drop_losers(slots: dict[str, list[Source | None]], lower: set[str], final: 
             dropping = _next(upper_rounds, len(open_matches), open_matches)
             for index, match_id in enumerate(reversed(open_matches)):
                 slots[match_id][slots[match_id].index(None)] = Source('loser', dropping[index])
-    if upper_rounds:
+    if len(upper_rounds) > 1 or not terminal.issuperset(chain.from_iterable(upper_rounds)):
         raise DataSourceError(f'No lower bracket slot for the losers of {", ".join(upper_rounds[0])}')
 
 
@@ -160,14 +170,14 @@ def _drop_into_empty(
 ) -> None:
     """Fill lower matches with both slots open: from one upper round, or crossing two of them."""
     size = len(open_matches)
-    if upper_rounds and len(upper_rounds[0]) == 2 * size:  # one upper round's losers face each other
+    if upper_rounds and len(upper_rounds[0]) == 2 * size:  # one upper round's losers, side by side
         dropping = _next(upper_rounds, 2 * size, open_matches)
-        firsts, seconds = dropping[:size], dropping[size:]
+        firsts, seconds = dropping[::2], dropping[1::2]
     else:  # two upper rounds' losers cross: the later round's first, the earlier round's reversed
-        seconds = _next(upper_rounds, size, open_matches)
+        seconds = _next(upper_rounds, size, open_matches)[::-1]
         firsts = _next(upper_rounds, size, open_matches)
     for index, match_id in enumerate(open_matches):
-        slots[match_id] = [Source('loser', firsts[index]), Source('loser', seconds[size - 1 - index])]
+        slots[match_id] = [Source('loser', firsts[index]), Source('loser', seconds[index])]
 
 
 def _rounds(match_ids: Iterable[str]) -> list[list[str]]:
@@ -204,3 +214,27 @@ def teams(bracket: Iterable[BracketMatch]) -> Iterator[str]:
     """
     for match in bracket:
         yield from (slot.value for slot in match.slots if slot.kind == 'seed')
+
+
+def layout_seeds(bracket: Iterable[BracketMatch]) -> list[str]:
+    """Return the seeded teams by seed, read from the standard layout of a bracket seeded in its first round.
+
+    The first round lists seed 1 against the last, then each pair where a bracket by seed puts it (for 8 teams: 1-8,
+    4-5, 2-7, 3-6), as in the RLCS Opens' GSL groups. LPDB records no seed, so this is the only way to tell them.
+
+    Args:
+        bracket: The bracket's matches, in id order.
+
+    Returns:
+        The seeded teams, seed 1 first.
+
+    Raises:
+        DataSourceError: If the number of seeded teams isn't a power of two.
+    """
+    seeded = list(teams(bracket))
+    order = [1]
+    while len(order) < len(seeded):
+        order = [seed for top in order for seed in (top, 2 * len(order) + 1 - top)]
+    if len(order) != len(seeded):
+        raise DataSourceError(f'{len(seeded)} seeded teams fit no bracket layout by seed')
+    return [seeded[order.index(rank)] for rank in range(1, len(order) + 1)]

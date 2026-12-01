@@ -1,7 +1,19 @@
-"""Brackets in LPDB's shape, small enough to check by hand."""
+"""Brackets in LPDB's shape, small enough to check by hand, and the played GSL groups of the Kick-Off Opens."""
+
+# Standard library
+import json
 
 # Third-party
 from liquipydia import Match
+
+# Local
+from ..conftest import FIXTURES_DIR
+
+
+def gsl_groups():
+    """The six played GSL groups of the RLCS 2027 Kick-Off Opens (EU, NA, SAM), by `<region>/<bracket id>`."""
+    played = json.loads((FIXTURES_DIR / 'lpdb' / 'rlcs_2027_kickoff_gsl.json').read_text(encoding='utf-8'))
+    return {group: [Match.model_validate(row) for row in rows] for group, rows in played.items()}
 
 
 def record(match_id, section='upper', upper='', feeders=(), names=('', '')):
