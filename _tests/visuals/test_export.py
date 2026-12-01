@@ -21,6 +21,7 @@ def test_export_pages_at_their_size(tmp_path, fake_browser):
         ({'width': 100, 'height': 50}, '<p>a</p>'),
         ({'width': 30, 'height': 60}, '<p>b</p>'),
     ]
+    assert all(page.wait_until == 'load' for page in fake_browser.pages)
     assert all('document.fonts.ready' in page.evaluated[0] and page.closed for page in fake_browser.pages)
     assert fake_browser.closed
 

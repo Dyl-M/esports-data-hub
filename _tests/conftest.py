@@ -82,14 +82,14 @@ class FakePage:
         """Remember the viewport; register on the browser."""
         self.viewport = viewport
         self.html = None
+        self.wait_until = None
         self.evaluated = []
         self.closed = False
         browser.pages.append(self)
 
     def set_content(self, html, wait_until):
-        """Record the page HTML."""
-        assert wait_until == 'load'
-        self.html = html
+        """Record the page HTML and what it waits for."""
+        self.html, self.wait_until = html, wait_until
 
     def evaluate(self, script):
         """Record scripts run in the page."""

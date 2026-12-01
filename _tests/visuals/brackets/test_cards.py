@@ -45,8 +45,9 @@ def _chance(first, second, _match):
     return 0.75 if STRENGTH[first] > STRENGTH[second] else 0.25
 
 
-def _outlook(chance=_chance, played=PLAYED):
-    """The 4-team bracket's outlook, A's first match played unless told otherwise."""
+def _outlook(chance=_chance, played=None):
+    """The 4-team bracket's outlook, A's first match played unless other results are given."""
+    played = PLAYED if played is None else played
     bracket = from_lpdb(four_teams())
     series = with_results(chance, played)
     return BracketOutlook(simulate(bracket, series, samples=400, seed=1), predicted_path(bracket, series), played, 400)
