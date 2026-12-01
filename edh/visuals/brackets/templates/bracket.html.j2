@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ event }} · predicted bracket</title>
+<style>
+@font-face { font-family: 'JetBrains Mono'; src: url({{ font_uri }}) format('truetype'); font-weight: 100 800; font-style: normal; }
+:root {
+  --c-bg: {{ theme.background }}; --c-surface: {{ theme.surface }}; --c-line: {{ theme.line }}; --c-fg: {{ theme.text }};
+  --c-muted: {{ theme.muted }}; --c-heat: {{ theme.heat }}; --c-accent: {{ theme.accent }}; --c-glow: {{ theme.glow }};
+  --f-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--c-bg); }
+.frame {
+  position: relative; width: {{ width }}px; height: {{ height }}px; overflow: hidden; color: var(--c-fg);
+  font-family: var(--f-mono), monospace; font-variant-numeric: tabular-nums; background: var(--c-bg);
+  background-image: radial-gradient(90% 60% at 100% 0%, var(--c-glow), transparent 65%);
+}
+.hd { position: absolute; left: 56px; right: 56px; top: 48px; display: flex; justify-content: space-between; align-items: flex-start; gap: 40px; }
+.eyebrow { font: 600 20px/1 var(--f-mono); color: var(--c-muted); letter-spacing: 0.12em; text-transform: uppercase; }
+.title { margin: 14px 0 12px; font: 800 52px/1 var(--f-mono); letter-spacing: -0.015em; }
+.title em { font-style: normal; color: var(--c-accent); }
+.meta { display: flex; gap: 30px; font: 500 21px/1.2 var(--f-mono); color: var(--c-muted); }
+.meta b { color: var(--c-fg); }
+.legend { margin-top: 14px; font: 400 18px/1.4 var(--f-mono); color: var(--c-muted); }
+.legend b { color: var(--c-fg); font-weight: 600; }
+.event-logo { height: 120px; width: auto; max-width: 560px; flex: none; object-fit: contain; }
+svg.links { position: absolute; inset: 0; }
+svg.links path { fill: none; stroke: var(--c-line); stroke-width: 2; }
+.head { position: absolute; width: {{ box_width }}px; height: 30px; display: grid; place-items: center; background: var(--c-surface); border-radius: 3px; font: 500 15px/1 var(--f-mono); color: var(--c-muted); white-space: nowrap; letter-spacing: -0.02em; }
+.box { position: absolute; width: {{ box_width }}px; display: grid; grid-template-rows: {{ row_height }}px {{ row_height }}px; gap: 1px; }
+.side {
+  display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 8px; padding: 0 8px 0 6px; overflow: hidden;
+  background: color-mix(in oklch, var(--c-heat) calc(var(--s) * 70%), var(--c-surface)); border-radius: 2px;
+}
+.side img { width: 20px; height: 20px; object-fit: contain; }
+.side .name { font: 500 15px/1 var(--f-mono); color: var(--c-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.02em; }
+.side .p { font: 500 15px/1 var(--f-mono); color: var(--c-muted); }
+.side.favorite .name, .side.favorite .p { color: var(--c-fg); font-weight: 700; }
+.ft { position: absolute; left: 56px; right: 56px; bottom: 40px; display: flex; justify-content: space-between; align-items: center; gap: 40px; border-top: 1px solid var(--c-line); padding-top: 18px; font: 400 17px/1.35 var(--f-mono); color: var(--c-muted); }
+.ft b { color: var(--c-fg); font-weight: 600; }
+.brand { display: flex; align-items: center; gap: 14px; }
+.avatar { width: 48px; height: 48px; flex: none; border-radius: 50%; overflow: hidden; }
+.avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.edh { font: 700 19px/1.1 var(--f-mono); color: var(--c-fg); }
+.edh span { display: block; font-weight: 400; font-size: 0.8em; color: var(--c-muted); }
+.socials { display: flex; gap: 22px; }
+.socials span { display: inline-flex; align-items: center; gap: 0.5em; white-space: nowrap; }
+.socials img { width: 1.15em; height: 1.15em; flex: none; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="hd">
+    <div>
+      <div class="eyebrow">{{ eyebrow }}</div>
+      <h1 class="title">{{ event }} · <em>predicted bracket</em></h1>
+      <div class="meta"><span><b>{{ remaining }}</b> series left</span><span>{{ format_rule }}</span></div>
+      <div class="legend"><b>Most likely path:</b> in each match, the favorite of that pairing advances; the percentages are each side's chance to win that series, played matches show their score. One upset changes everything after it: the placement card weighs every outcome.</div>
+    </div>
+    {% if event_logo %}<img class="event-logo" src="{{ event_logo.uri }}" alt="">{% endif %}
+  </div>
+  <svg class="links" width="{{ width }}" height="{{ height }}">{% for d in links %}<path d="{{ d }}"/>{% endfor %}</svg>
+  {% for heading in headings %}<div class="head" style="left: {{ heading.x }}px; top: {{ heading.y }}px">{{ heading.text }}</div>{% endfor %}
+  {% for box in boxes %}
+  <div class="box" style="left: {{ box.x }}px; top: {{ box.y }}px">
+    {% for side in box.sides %}<div class="side {{ 'favorite' if side.favorite }}" style="--s: {{ side.heat }}">{% if side.logo %}<img src="{{ side.logo }}" alt="">{% else %}<span></span>{% endif %}<span class="name">{{ side.team }}</span><span class="p">{{ side.label }}</span></div>{% endfor %}
+  </div>
+  {% endfor %}
+  <div class="ft">
+    <span><b>Method: Most likely path</b> · {{ method_note }}<br>{% if organizers %}Source: <b>{{ organizers }}</b> via {{ credit }}{% else %}Source: {{ credit }}{% endif %}</span>
+    <div class="brand">
+      <div class="avatar"><img src="{{ avatar_uri }}" alt=""></div>
+      <div class="edh">{{ brand_name }}<span>tournament outlook</span></div>
+    </div>
+    <div class="socials">{% for icon_uri, handle in socials %}<span><img src="{{ icon_uri }}" alt="">{{ handle }}</span>{% endfor %}</div>
+  </div>
+</div>
+</body>
+</html>
