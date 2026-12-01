@@ -5,13 +5,23 @@ import pytest
 from liquipydia import LiquipediaError
 
 # Local
-from edh.brackets.bracket import BracketMatch, Source, fetch_bracket, from_lpdb, layout_seeds, round_of, teams
+from edh.brackets.bracket import (
+    BracketMatch,
+    Source,
+    fetch_bracket,
+    from_lpdb,
+    hybrid_from_lpdb,
+    layout_seeds,
+    round_of,
+    teams,
+)
 from edh.exceptions import DataSourceError
 
 from ..predictions.conftest import FakeClient
-from .conftest import four_teams, gsl_groups, record, six_teams
+from .conftest import four_teams, gsl_groups, hybrid_brackets, record, replay, six_teams
 
 GSL = gsl_groups()
+HYBRID = hybrid_brackets()
 
 
 def _slots(bracket):
@@ -88,25 +98,63 @@ def test_gsl_groups_replay(group):
     Losers of upper round 1 meet side by side; losers of upper round 2 (whose winners qualify, going nowhere) drop into
     lower round 2 in reverse order.
     """
-    recorded = {match.match2id: [(side['name'], side['score']) for side in match.match2opponents] for match in group}
-    winners: dict[str, str] = {}
-    losers: dict[str, str] = {}
-    for match in from_lpdb(group):
-        names = [
-            slot.value if slot.kind == 'seed' else (winners if slot.kind == 'winner' else losers)[slot.value]
-            for slot in match.slots
-        ]
-        (first, first_score), (second, second_score) = recorded[match.match_id]
-        assert names == [first, second]
-        winners[match.match_id], losers[match.match_id] = (
-            (first, second) if first_score > second_score else (second, first)
-        )
+    played, recorded = replay(from_lpdb(group), group)
+    assert played == recorded
 
 
 def test_losers_of_a_round_going_on_must_drop():
     """Test that only a last upper round whose winners go nowhere may keep its losers (a final, or qualifiers)."""
     with pytest.raises(DataSourceError, match=r'No lower bracket slot for the losers of B_R02-M001'):
         from_lpdb(four_teams()[:4])
+
+
+@pytest.mark.parametrize('bracket', HYBRID.values(), ids=HYBRID)
+def test_hybrid_brackets_replay(bracket):
+    """Test that the played Kick-Off hybrid brackets' pairings follow from the rulebook and their recorded winners.
+
+    Upper group match k's loser joins quarterfinal k, its winner the other quarterfinal's semifinal (LPDB links
+    neither); the lower group's seeds sit in the lower bracket.
+    """
+    played, recorded = replay(hybrid_from_lpdb(bracket), bracket)
+    assert played == recorded
+
+
+def test_hybrid_slots():
+    """Test the hybrid bracket's sources: seeded groups, straight drops into the quarterfinals, crossed semifinals."""
+    slots = {
+        match.match_id.rpartition('_')[2]: [(slot.kind, slot.value.rpartition('_')[2]) for slot in match.slots]
+        for match in hybrid_from_lpdb(reversed(HYBRID['Europe']))
+    }
+    assert slots == {
+        'R01-M001': [('seed', 'Rotation Station'), ('seed', 'WLT Gaming')],
+        'R01-M002': [('seed', 'Hey, its me, its joshyv.'), ('seed', 'Pirate Token')],
+        'R02-M001': [('seed', 'Geekay Esports'), ('seed', 'Radosin Corp')],
+        'R02-M002': [('seed', 'BIG'), ('seed', 'Ikkaku')],
+        'R02-M003': [('loser', 'R02-M001'), ('winner', 'R01-M001')],
+        'R02-M004': [('loser', 'R02-M002'), ('winner', 'R01-M002')],
+        'R03-M001': [('winner', 'R02-M002'), ('winner', 'R02-M003')],
+        'R03-M002': [('winner', 'R02-M001'), ('winner', 'R02-M004')],
+        'R04-M001': [('winner', 'R03-M001'), ('winner', 'R03-M002')],
+    }
+
+
+@pytest.mark.parametrize(
+    'records',
+    [HYBRID['Europe'][:-1], [*HYBRID['Europe'], record('R05-M001')], GSL['Europe/KUumUVuyjK'][:9]],
+    ids=['no final', 'one match too many', 'GSL group'],
+)
+def test_hybrid_shape(records):
+    """Test that matches not shaped as a hybrid bracket are an error listing them."""
+    with pytest.raises(DataSourceError, match=r'Not a hybrid elimination bracket: '):
+        hybrid_from_lpdb(records)
+
+
+def test_hybrid_group_without_team():
+    """Test that a group match with a slot no team fills is an error naming the match."""
+    records = list(HYBRID['Europe'])
+    records[0] = records[0].model_copy(update={'match2opponents': [{'name': 'Rotation Station'}]})
+    with pytest.raises(DataSourceError, match=r'Match Hwenmue5CH_R01-M001 has a slot no team fills'):
+        hybrid_from_lpdb(records)
 
 
 def test_slot_without_team():
