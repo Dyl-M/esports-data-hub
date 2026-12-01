@@ -23,7 +23,6 @@ from collections import defaultdict
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from itertools import combinations, product
-from operator import getitem
 
 # Third-party
 import numpy as np
@@ -40,7 +39,7 @@ WeightedGroup = tuple[RankGroup, float]
 Resolution = tuple[Group, ...]  # subgroups of a tied group, in ranking order
 State = tuple[int, ...]  # summed game statistics of the simulated series involving a tied group
 Move = tuple[tuple[int, int], ...]  # (state slot, increment) pairs added by one final score
-_NO_GAMES: tuple[int, int] = (0, 0)  # games won / lost (as kept) before any series; all a state keeps when none is read
+_NO_GAMES: State = (0, 0)  # games won / lost (as kept) before any series; all a state keeps when none is read
 
 # Game statistics a state keeps, from the game tiebreakers left to apply: none, the difference only, the games won
 # only, or both games won and lost
@@ -125,7 +124,7 @@ def _keep(names: set[str]) -> int:
     return _KEEP_NONE
 
 
-def _project(keep: int, won: int, lost: int) -> tuple[int, int]:
+def _project(keep: int, won: int, lost: int) -> State:
     """Reduce games won / lost to what the tiebreakers read, as increments of a record's games won / lost.
 
     Only the difference (or the games won) is kept when that is all the tiebreakers read, so that scenarios with
@@ -319,7 +318,7 @@ class WinnersFirst:
         fixed = len(prefix)
         choices = [(pick,) for pick in prefix] + [range(len(options)) for options in self.outcomes[fixed:]]
         for picks in product(*choices):
-            chosen = list(map(getitem, self.outcomes, picks))
+            chosen = [self.outcomes[index][pick] for index, pick in enumerate(picks)]
             probability = math.prod(outcome.probability for outcome in chosen)
             weighted: list[WeightedGroup] = []
             position = 1
@@ -451,7 +450,7 @@ class WinnersFirst:
 
     def _external(self, index: Mapping[str, int], involved: Sequence[_Outcome]) -> list[dict[State, float]]:
         """Return, per team of a tied group, the distribution of games won / lost (as kept) in its external series."""
-        external: list[dict[State, float]] = [{_NO_GAMES: 1.0} for _ in index]
+        external = [{_NO_GAMES: 1.0} for _ in index]
         for outcome in involved:
             if (outcome.winner in index) == (outcome.loser in index):
                 continue  # internal series
