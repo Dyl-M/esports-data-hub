@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 # Local
-from edh.brackets.swiss import SwissResult, pair_round, simulate_swiss, standings
+from edh.brackets.swiss import Score, SwissResult, pair_round, simulate_swiss, standings
 from edh.exceptions import DataSourceError
 
 from ..conftest import FIXTURES_DIR
@@ -16,6 +16,7 @@ from ..conftest import FIXTURES_DIR
 PLAYED = json.loads((FIXTURES_DIR / 'lpdb' / 'rlcs_2027_kickoff_swiss.json').read_text(encoding='utf-8'))
 GROUPS = list(PLAYED.values())  # EU and NA Kick-Off Opens group A: the groups that tell the Buchholz scores apart
 SEEDS = [f'T{index:02}' for index in range(16)]
+BO5_SCORES: list[Score] = [(3, 0), (3, 1), (3, 2), (2, 3), (1, 3), (0, 3)]
 
 
 def _results(group, before=6):
@@ -39,7 +40,7 @@ def _first_wins(*_):
 
 def _even(*_):
     """Every final score of a best of 5 is as likely."""
-    return dict.fromkeys([(3, 0), (3, 1), (3, 2), (2, 3), (1, 3), (0, 3)], 1 / 6)
+    return dict.fromkeys(BO5_SCORES, 1 / 6)
 
 
 # === Pairings ===

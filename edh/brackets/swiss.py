@@ -196,9 +196,11 @@ def _pairs(table: _Table) -> list[tuple[str, str]]:
             pools.setdefault((table.wins[team], table.losses[team]), []).append(team)
     pairs: list[tuple[str, str]] = []
     for pool in pools.values():
-        pool.sort(key=lambda team: (-table.buchholz(team), table.seed[team]))
-        avoiding = _pair_pool(pool, table.opponents)
-        pairs += [(pool[index], pool[-1 - index]) for index in range(len(pool) // 2)] if avoiding is None else avoiding
+        pool.sort(key=lambda member: (-table.buchholz(member), table.seed[member]))
+        pool_pairs = _pair_pool(pool, table.opponents)
+        if pool_pairs is None:
+            pool_pairs = [(pool[index], pool[-1 - index]) for index in range(len(pool) // 2)]
+        pairs += pool_pairs
     return pairs
 
 
