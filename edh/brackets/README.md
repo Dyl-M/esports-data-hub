@@ -68,7 +68,8 @@ rulebook's ([Hybrid elimination](/_docs/brackets.md#hybrid-elimination)), since 
 unlinked. Other matches, or a group match without its two teams, raise `DataSourceError`. All series are best of 7.
 
 The [Kick-Off notebook](/_notebooks/kickoff_2027.py) runs it with the frozen forecasts: best of 5 for Upper Bracket
-rounds 1 and 2, best of 7 for the rest.
+rounds 1 and 2, the Upper Bracket quarterfinals and Lower Bracket rounds 1 and 2, best of 7 for the rest (rulebook of
+December 1, 2026).
 
 ### Swiss stage (RLCS 2027 format)
 

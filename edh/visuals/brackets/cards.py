@@ -74,7 +74,7 @@ class CardInfo:
         event: The event's name (`Club Kick-Off`).
         season: The circuit or season shown above it (`RLCS 2027`).
         wiki: The Liquipedia wiki, for the game's name.
-        format_rule: The format in a few words (`Double elimination · Bo5 UB R1-R2, Bo7 after`).
+        format_rule: The format in a few words (`Double elimination · Bo5 to UB QF / LB R2, Bo7 after`).
         method_note: The model behind the series chances, for the footer.
         as_of: Date shown on the cards.
         organizers: The organizers, the data's source.

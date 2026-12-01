@@ -46,8 +46,8 @@ def _(mo):
     model and identity, and the file was frozen: `_data/predictions/kickoff_2027/frozen.json`. Nothing here forecasts
     again; this notebook reads that file, so what it shows is what the models said beforehand.
 
-    The Kick-Off is a 24-team double elimination. Upper Bracket rounds 1 and 2 are best of 5; the rest of the bracket
-    is assumed best of 7 here. The forecasts give the chance to win **a game**; a series' chance follows from it, games
+    The Kick-Off is a 24-team double elimination. Upper Bracket rounds 1 and 2, the Upper Bracket quarterfinals and
+    Lower Bracket rounds 1 and 2 are best of 5, the rest best of 7 (rulebook of December 1). The forecasts give the chance to win **a game**; a series' chance follows from it, games
     taken as independent. The power ranking rates each team against the whole field; the bracket, now seeded on
     Liquipedia, is then simulated at the end: who meets whom, round by round.
     """)
@@ -152,12 +152,12 @@ def _(best_of, mo, task):
     starting value more than on results. A **▲** marks a team that played RLCS 2027 series before the freeze (the
     number in brackets): the four Open winners, the only teams with results this season.
 
-    **Read the Open winners with care.** The 20 invited teams haven't played since the 2026 Worlds, so nothing this
+    **Read the Open winners with care.** The 20 partnered teams haven't played since the 2026 Worlds, so nothing this
     season connects them to the Opens' regional fields, and the models count each Open win at face value. With Elo on
     players and best of 5, the same rosters rated just before the Opens (September 21) ranked Geekay Esports 14th
     (49%), NOT 16th (44%), PCS Stride 21st (32%) and M80 11th (54%); their Open runs lifted them to 3rd, 6th, 11th
-    and 7th, while the invited teams kept their order. Whether that lift is earned or inflated is what the Kick-Off's
-    results will tell: the scoring compares the Open winners' forecasts with the invited teams'.
+    and 7th, while the partnered teams kept their order. Whether that lift is earned or inflated is what the Kick-Off's
+    results will tell: the scoring compares the Open winners' forecasts with the partnered teams'.
     """)
     return
 
@@ -318,8 +318,8 @@ def _(mo, task):
     ## The bracket, simulated
 
     The bracket is read live from Liquipedia (seeds and the winners' paths), then played 20,000 times with
-    {task.selected_key}: Upper Bracket rounds 1 and 2 in best of 5, every other match in best of 7. Each cell is a
-    team's chance of finishing in that place; teams are ordered by their average place.
+    {task.selected_key}: best of 5 up to the Upper Bracket quarterfinals and Lower Bracket round 2, best of 7 after.
+    Each cell is a team's chance of finishing in that place; teams are ordered by their average place.
 
     **An assumption:** neither Liquipedia nor the rulebook records where losers drop. They follow the usual reversed
     cross, which keeps teams that just met apart: in Lower Bracket round 1, the loser of Upper Bracket round 2's k-th
@@ -331,8 +331,11 @@ def _(mo, task):
 
 @app.cell
 def _(games, go, kickoff, layout, mo, round_of, series, simulate, theme):
+    # best of 5 (rulebook, Dec 1): Upper Bracket rounds 1-2 and quarterfinals, Lower Bracket rounds 1-2, as (lower, round)
+    _bo5 = {(False, 'R01'), (False, 'R02'), (False, 'R04'), (True, 'R02'), (True, 'R03')}
+
     def _series_chance(first, second, match):
-        best_of = 5 if not match.lower and round_of(match.match_id) in {'R01', 'R02'} else 7
+        best_of = 5 if (match.lower, round_of(match.match_id)) in _bo5 else 7
         return series.series_probability(games[first][second], best_of // 2 + 1)
 
     _shares = simulate(kickoff, _series_chance, samples=20_000)

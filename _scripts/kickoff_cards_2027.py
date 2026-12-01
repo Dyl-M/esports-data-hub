@@ -1,8 +1,8 @@
 """Draw the RLCS 2027 Kick-Off's cards: the placement card (every social format) and the predicted bracket.
 
 The bracket is read live from Liquipedia, its played matches kept; the rest is played with the frozen forecasts
-(`_data/predictions/kickoff_2027/frozen.json`): best of 5 for Upper Bracket rounds 1 and 2, best of 7 after. The model
-and identity default to the frozen pick with the lowest tuning log loss. Run as
+(`_data/predictions/kickoff_2027/frozen.json`): best of 5 up to the Upper Bracket quarterfinals and Lower Bracket
+round 2, best of 7 after. The model and identity default to the frozen pick with the lowest tuning log loss. Run as
 `uv run python -m _scripts.kickoff_cards_2027 [--model elo --identity players] [--samples 20000]`; writes
 `_data/predictions/kickoff_2027/cards/<day of the latest result>/` (gitignored), logos in `.../kickoff_2027/logos/`.
 """
@@ -45,7 +45,9 @@ THEME = Theme(  # the RLCS 2027 graphite and blue heat, gold accent from the Kic
     accent='#f0a238',
     glow='#f0a2382e',
 )
-BO5_ROUNDS = frozenset({'R01', 'R02'})  # Upper Bracket rounds 1 and 2 are best of 5, the rest best of 7
+# Best of 5 (rulebook, Dec 1, 2026): Upper Bracket rounds 1-2 and quarterfinals, Lower Bracket rounds 1-2, as
+# (lower, LPDB round); the rest best of 7
+BO5_ROUNDS = frozenset({(False, 'R01'), (False, 'R02'), (False, 'R04'), (True, 'R02'), (True, 'R03')})
 SAMPLES = 20_000
 MODEL_NAMES = {'uniform': 'Uniform', 'elo': 'Elo', 'glicko2': 'Glicko-2', 'bradley_terry': 'Bradley-Terry'}
 
@@ -64,7 +66,7 @@ def series_chance(games: dict[tuple[str, str], float]) -> SeriesChance:
 
     def chance(first: str, second: str, match: BracketMatch) -> float:
         """The first team's chance to win this match's series."""
-        best_of = 5 if not match.lower and round_of(match.match_id) in BO5_ROUNDS else 7
+        best_of = 5 if (match.lower, round_of(match.match_id)) in BO5_ROUNDS else 7
         return series_probability(games[first, second], best_of // 2 + 1)
 
     return chance
@@ -117,7 +119,7 @@ def _draw(model: str | None, identity: str | None, samples: int) -> list[Path]:
         event='Club Kick-Off',
         season='RLCS 2027',
         wiki=WIKI,
-        format_rule='Double elimination · Bo5 UB R1-R2, Bo7 after',
+        format_rule='Double elimination · Bo5 to UB QF / LB R2, Bo7 after',
         method_note=f'{MODEL_NAMES.get(model, model)} on {identity}, forecasts frozen {frozen["frozen_at"][:10]}',
         as_of=as_of,
         organizers=organizers,
