@@ -106,6 +106,55 @@ def from_lpdb(matches: Iterable[Match]) -> tuple[BracketMatch, ...]:
     return tuple(BracketMatch(match_id, match_id in lower, _filled(match_id, pair)) for match_id, pair in slots.items())
 
 
+def hybrid_from_lpdb(matches: Iterable[Match]) -> tuple[BracketMatch, ...]:
+    """Build an RLCS hybrid elimination bracket (the AFL Final Eight of the Opens and the Club Finale).
+
+    Eight teams, as the rulebook sets them: the upper group (1 v 4, 2 v 3) sends its winners to the semifinals and its
+    losers to the lower bracket quarterfinals; the lower group (5 v 8, 6 v 7) sends its winners to the quarterfinals and
+    its losers out; single elimination from there. LPDB links the lower group's path but not the upper group's, so only
+    the teams and the match ids come from it; the upper group's links follow the played Kick-Off Opens: upper match k's
+    loser joins quarterfinal k, its winner the other quarterfinal's semifinal.
+
+    Args:
+        matches: Every match of the hybrid bracket, with `match2bracketdata` and `match2opponents`.
+
+    Returns:
+        The bracket's matches, in id order (which is play order).
+
+    Raises:
+        DataSourceError: If the matches aren't shaped as a hybrid bracket, or a group match has a slot no team fills.
+    """
+    records = {_match_id(match): match for match in matches}
+    upper = sorted(
+        match_id for match_id, match in records.items() if _bracket_data(match).get('bracketsection') != LOWER
+    )
+    group = sorted(match_id for match_id in records if match_id not in upper and not _feeders(records[match_id]))
+    following = {match_id: str(_bracket_data(match).get('upperMatchId') or '') for match_id, match in records.items()}
+    quarterfinals = [following[match_id] for match_id in group]
+    semifinals = [following.get(match_id, '') for match_id in quarterfinals]
+    finals = list(dict.fromkeys(following.get(match_id, '') for match_id in semifinals))
+    shape = [len(group), len(upper), len(finals)]
+    if shape != [2, 2, 1] or sorted([*group, *upper, *quarterfinals, *semifinals, *finals]) != sorted(records):
+        raise DataSourceError(f'Not a hybrid elimination bracket: {", ".join(sorted(records))}')
+    slots = {match_id: _filled(match_id, _seeded(records[match_id])) for match_id in (*group, *upper)}
+    for index, quarterfinal in enumerate(quarterfinals):
+        slots[quarterfinal] = (Source('loser', upper[index]), Source('winner', group[index]))
+        slots[semifinals[index]] = (Source('winner', upper[1 - index]), Source('winner', quarterfinal))
+    slots[finals[0]] = (Source('winner', semifinals[0]), Source('winner', semifinals[1]))
+    return tuple(BracketMatch(match_id, match_id not in upper, slots[match_id]) for match_id in sorted(slots))
+
+
+def _feeders(match: Match) -> list[str]:
+    """The matches whose winners LPDB sends into this one."""
+    return _bracket_data(match).get('lowerMatchIds') or []
+
+
+def _seeded(match: Match) -> list[Source | None]:
+    """A match's two slots as the teams LPDB names in it; None where no team is named."""
+    names = [*_names(match), None, None][:2]
+    return [Source('seed', name) if name else None for name in names]
+
+
 def _match_id(match: Match) -> str:
     """A match's id."""
     return str(match.match2id)
@@ -119,7 +168,7 @@ def _bracket_data(match: Match) -> dict[str, Any]:
 def _known_slots(match: Match) -> list[Source | None]:
     """A match's slots known from LPDB: the winners its earlier matches send, then its seeded teams; None if open."""
     data = _bracket_data(match)
-    feeders: list[str] = data.get('lowerMatchIds') or []
+    feeders = _feeders(match)
     slots: list[Source | None] = [None, None]
     for edge in data.get('loweredges') or []:
         slots[edge['opponentIndex']] = Source('winner', feeders[edge['lowerMatchIndex']])
@@ -131,8 +180,11 @@ def _known_slots(match: Match) -> list[Source | None]:
 
 def _named(match: Match) -> list[str | None]:
     """The teams LPDB names in an upper bracket match (names in the lower bracket are teams that dropped there)."""
-    if _bracket_data(match).get('bracketsection') == LOWER:
-        return []
+    return [] if _bracket_data(match).get('bracketsection') == LOWER else _names(match)
+
+
+def _names(match: Match) -> list[str | None]:
+    """The teams LPDB names in a match's slots, in slot order."""
     return [
         opponent.get('name') if isinstance(opponent, dict) else None for opponent in (match.match2opponents or [])[:2]
     ]

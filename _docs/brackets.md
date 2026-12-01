@@ -1,12 +1,13 @@
 # Tournament brackets
 
-How a bracket is rebuilt from Liquipedia, how a Swiss stage is paired, and how both are played many times. How to run it:
-[`edh/brackets/README.md`](/edh/brackets/README.md).
+How a bracket is rebuilt from Liquipedia, how a Swiss stage is paired, and how both are played many times. How to run
+it: [`edh/brackets/README.md`](/edh/brackets/README.md).
 
 ## Contents
 
 - [Double elimination](#double-elimination)
 - [Where losers drop](#where-losers-drop)
+- [Hybrid elimination](#hybrid-elimination)
 - [Placements](#placements)
 - [Simulation](#simulation)
 - [Swiss stage](#swiss-stage)
@@ -41,6 +42,19 @@ filled as follows:
 The Kick-Off's rules are an assumption: an event may drop its losers otherwise. A different mapping changes who meets
 whom in the lower bracket, so the middle places move a little; the top places, mostly decided in the upper bracket,
 barely do.
+
+## Hybrid elimination
+
+The RLCS Opens and the Club Finale end with an 8-team hybrid elimination (the "AFL Final Eight"), as the rulebook sets
+it: an upper group (seed 1 against 4, 2 against 3) whose winners go to the semifinals and losers to the lower bracket
+quarterfinals, a lower group (5 against 8, 6 against 7) whose winners go to the quarterfinals and losers out, then
+single elimination. Liquipedia records the lower group's path but leaves the upper group unlinked, and its losers drop
+straight, unlike the rules above. So this bracket is built from the rulebook, taking only the teams and the match ids
+from Liquipedia: upper match $k$'s loser joins quarterfinal $k$, its winner the semifinal of the other quarterfinal,
+which keeps the two teams of an upper match apart until the final. All four played Kick-Off Opens (EU, NA, SAM, MENA)
+follow these links. Places: 1st and 2nd for the final, 3–4, 5–6 and 7–8 for the losers of the semifinals, the
+quarterfinals and the lower group, kept shared (a Club League Open settles a tie on its last qualifying spot with a
+tiebreaker match, not by seed).
 
 ## Placements
 

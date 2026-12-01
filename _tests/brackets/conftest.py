@@ -1,4 +1,4 @@
-"""Brackets in LPDB's shape, small enough to check by hand, and the played GSL groups of the Kick-Off Opens."""
+"""Brackets in LPDB's shape, small enough to check by hand, and the played brackets of the Kick-Off Opens."""
 
 # Standard library
 import json
@@ -10,10 +10,38 @@ from liquipydia import Match
 from ..conftest import FIXTURES_DIR
 
 
+def _played(name):
+    """A fixture of played brackets, as LPDB matches by bracket."""
+    played = json.loads((FIXTURES_DIR / 'lpdb' / name).read_text(encoding='utf-8'))
+    return {bracket: [Match.model_validate(row) for row in rows] for bracket, rows in played.items()}
+
+
 def gsl_groups():
     """The six played GSL groups of the RLCS 2027 Kick-Off Opens (EU, NA, SAM), by `<region>/<bracket id>`."""
-    played = json.loads((FIXTURES_DIR / 'lpdb' / 'rlcs_2027_kickoff_gsl.json').read_text(encoding='utf-8'))
-    return {group: [Match.model_validate(row) for row in rows] for group, rows in played.items()}
+    return _played('rlcs_2027_kickoff_gsl.json')
+
+
+def hybrid_brackets():
+    """The four played hybrid elimination brackets of the RLCS 2027 Kick-Off Opens, by region."""
+    return _played('rlcs_2027_kickoff_hybrid.json')
+
+
+def replay(bracket, matches):
+    """The bracket's slots filled with the winners and losers LPDB recorded; each match's teams, in slot order."""
+    recorded = {match.match2id: [(side['name'], side['score']) for side in match.match2opponents] for match in matches}
+    winners: dict[str, str] = {}
+    losers: dict[str, str] = {}
+    played: dict[str, list[str]] = {}
+    for match in bracket:
+        played[match.match_id] = [
+            slot.value if slot.kind == 'seed' else (winners if slot.kind == 'winner' else losers)[slot.value]
+            for slot in match.slots
+        ]
+        (first, first_score), (second, second_score) = recorded[match.match_id]
+        winners[match.match_id], losers[match.match_id] = (
+            (first, second) if first_score > second_score else (second, first)
+        )
+    return played, {match_id: [first, second] for match_id, [(first, _), (second, _)] in recorded.items()}
 
 
 def record(match_id, section='upper', upper='', feeders=(), names=('', '')):

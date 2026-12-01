@@ -5,11 +5,11 @@ import numpy as np
 import pytest
 
 # Local
-from edh.brackets.bracket import from_lpdb, layout_seeds
+from edh.brackets.bracket import from_lpdb, hybrid_from_lpdb, layout_seeds
 from edh.brackets.simulate import placements, simulate
 from edh.exceptions import DataSourceError
 
-from .conftest import four_teams, gsl_groups, six_teams
+from .conftest import four_teams, gsl_groups, hybrid_brackets, six_teams
 
 EU_GSL_A = from_lpdb(gsl_groups()['Europe/KUumUVuyjK'])
 
@@ -82,6 +82,24 @@ def test_placements_qualifiers():
         ('loser', 'R02-M004'): '5-6',
         ('loser', 'R01-M005'): '7-8',
         ('loser', 'R01-M006'): '7-8',
+    }
+
+
+def test_placements_hybrid():
+    """Test a hybrid bracket: the final's winner and loser, then the semifinal, quarterfinal and lower group losers."""
+    labels = {
+        (source.kind, source.value.rpartition('_')[2]): label
+        for source, label in placements(hybrid_from_lpdb(hybrid_brackets()['Europe'])).items()
+    }
+    assert labels == {
+        ('winner', 'R04-M001'): '1',
+        ('loser', 'R04-M001'): '2',
+        ('loser', 'R03-M001'): '3-4',
+        ('loser', 'R03-M002'): '3-4',
+        ('loser', 'R02-M003'): '5-6',
+        ('loser', 'R02-M004'): '5-6',
+        ('loser', 'R01-M001'): '7-8',
+        ('loser', 'R01-M002'): '7-8',
     }
 
 
