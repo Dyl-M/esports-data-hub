@@ -10,7 +10,7 @@ import pytest
 # Local
 from edh.exceptions import ConfigurationError
 from edh.scenarios.config import league_dir, league_path, load_league, parse_league
-from edh.scenarios.models import Theme
+from edh.visuals.models import Theme
 
 from ..conftest import make_league
 

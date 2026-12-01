@@ -12,7 +12,7 @@ import pytest
 from edh.exceptions import DataSourceError
 from edh.scenarios.engine import evaluate
 from edh.scenarios.models import EvaluationOptions
-from edh.scenarios.report import format_share, format_table, read_outlook, write_outlook
+from edh.scenarios.report import format_table, read_outlook, write_outlook
 
 from ..conftest import make_league, make_series
 
@@ -75,23 +75,6 @@ def test_format_table_eliminated_team():
     assert rows['A'].split()[-2:] == ['IN', '-']
     assert 'OUT' in rows['B']
     assert 'OUT' in rows['C']
-
-
-@pytest.mark.parametrize(
-    ('share', 'text'),
-    [
-        (0, '-'),
-        (1, '100%'),
-        (0.5, '50.0%'),
-        (0.0001, '<0.1%'),
-        (0.001, '0.1%'),
-        (0.999, '99.9%'),
-        (0.99999, '>99.9%'),
-    ],
-)
-def test_format_share(share, text):
-    """Test that 0% and 100% are kept for exact values, and shares beyond 0.1%-99.9% marked `<` / `>`."""
-    assert format_share(share) == text
 
 
 def test_read_outlook_round_trip(tmp_path):

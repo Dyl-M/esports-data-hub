@@ -1,4 +1,4 @@
-"""Tests for edh/scenarios/logos.py - logo downloads (mock HTTP transport, no live calls) and the local manifest."""
+"""Tests for edh/visuals/logos.py - logo downloads (mock HTTP transport, no live calls) and the local manifest."""
 
 # Standard library
 import json
@@ -11,14 +11,14 @@ import pytest
 from PIL import Image
 
 # Local
-from edh.scenarios import logos
-from edh.scenarios.constants import OPAQUE_ALPHA, WATERMARK_FLOOR
-from edh.scenarios.logos import TrimmedLogo, download_logos, logo_media_type, read_logos, trimmed_logo
-from edh.scenarios.models import EventInfo, Logos
+from edh.visuals import logos
+from edh.visuals.constants import OPAQUE_ALPHA, WATERMARK_FLOOR
+from edh.visuals.logos import TrimmedLogo, download_logos, logo_media_type, read_logos, trimmed_logo
+from edh.visuals.models import Logos
 
 EVENT_URL = 'https://liquipedia.net/commons/images/7/72/Cup_icon_darkmode.png'
 TEAM_URL = 'https://liquipedia.net/commons/images/thumb/4/42/Team_darkmode.png/400px-Team_darkmode.png'
-EVENT = EventInfo(organizers=('NEO',), logo_url=EVENT_URL, team_logo_urls={'Gentle Mates': TEAM_URL})
+TEAMS = {'Gentle Mates': TEAM_URL}
 
 
 class Server:
@@ -46,7 +46,7 @@ def test_download_logos(tmp_path):
     server = Server()
     folder = tmp_path / 'logos'
     with server.client() as client:
-        result = download_logos(EVENT, folder, client=client)
+        result = download_logos(EVENT_URL, TEAMS, folder, client=client)
     assert result == Logos(event=folder / 'event.png', teams={'Gentle Mates': folder / 'team_gentle-mates.png'})
     assert (folder / 'event.png').read_bytes() == b'/commons/images/7/72/Cup_icon_darkmode.png'
     manifest = json.loads((folder / 'logos.json').read_text(encoding='utf-8'))
@@ -62,7 +62,7 @@ def test_download_logos_new_folder_and_accented_names(tmp_path):
     """Test that the logos folder is created with its parents, and the manifest keeps team names readable."""
     folder = tmp_path / 'new_league' / 'logos'
     with Server().client() as client:
-        download_logos(EventInfo(team_logo_urls={'Équipe Rouge': TEAM_URL}), folder, client=client)
+        download_logos('', {'Équipe Rouge': TEAM_URL}, folder, client=client)
     assert 'Équipe Rouge' in (folder / 'logos.json').read_text(encoding='utf-8')
 
 
@@ -77,7 +77,7 @@ def test_download_logos_follows_redirects(tmp_path):
         return httpx2.Response(200, content=b'moved')
 
     with httpx2.Client(transport=httpx2.MockTransport(answer)) as client:
-        result = download_logos(EventInfo(team_logo_urls={'Gentle Mates': TEAM_URL}), tmp_path, client=client)
+        result = download_logos('', TEAMS, tmp_path, client=client)
     assert result.teams['Gentle Mates'].read_bytes() == b'moved'
 
 
@@ -86,9 +86,9 @@ def test_download_logos_shared_address_downloaded_once(tmp_path):
     default = 'https://liquipedia.net/commons/images/thumb/3/30/RL_default_darkmode.png/400px-RL_default_darkmode.png'
     server = Server()
     folder = tmp_path / 'logos'
-    event = EventInfo(team_logo_urls={'Ikkaku': default, 'DUMORNAY GOAT': default})
+    teams = {'Ikkaku': default, 'DUMORNAY GOAT': default}
     with server.client() as client:
-        result = download_logos(event, folder, client=client)
+        result = download_logos('', teams, folder, client=client)
     assert len(server.requests) == 1
     assert result.teams == {'Ikkaku': folder / 'team_ikkaku.png', 'DUMORNAY GOAT': folder / 'team_dumornay-goat.png'}
     assert (folder / 'team_ikkaku.png').read_bytes() == (folder / 'team_dumornay-goat.png').read_bytes()
@@ -98,12 +98,12 @@ def test_download_logos_skips_unchanged_addresses(tmp_path):
     """Test that a logo whose address did not change is not downloaded again, while a new address is."""
     folder = tmp_path / 'logos'
     with Server().client() as client:
-        download_logos(EVENT, folder, client=client)
+        download_logos(EVENT_URL, TEAMS, folder, client=client)
     server = Server()
     new_url = 'https://liquipedia.net/commons/images/1/12/Team_2027_darkmode.svg'
-    event = EventInfo(logo_url=EVENT_URL, team_logo_urls={'Gentle Mates': new_url})
+    teams = {'Gentle Mates': new_url}
     with server.client() as client:
-        result = download_logos(event, folder, client=client)
+        result = download_logos(EVENT_URL, teams, folder, client=client)
     assert [str(request.url) for request in server.requests] == [new_url]
     assert result.teams == {'Gentle Mates': folder / 'team_gentle-mates.svg'}
 
@@ -112,12 +112,12 @@ def test_download_logos_failure_keeps_previous_logo(tmp_path, caplog):
     """Test that a failed download is logged, keeps the previous file, and skips a logo never downloaded."""
     folder = tmp_path / 'logos'
     with Server().client() as client:
-        download_logos(EventInfo(logo_url=EVENT_URL), folder, client=client)
+        download_logos(EVENT_URL, {}, folder, client=client)
     new_event = 'https://liquipedia.net/commons/images/0/00/Cup_2027_darkmode.png'
     server = Server(failing={new_event, TEAM_URL})
-    event = EventInfo(logo_url=new_event, team_logo_urls={'Gentle Mates': TEAM_URL})
+
     with caplog.at_level(logging.WARNING), server.client() as client:
-        result = download_logos(event, folder, client=client)
+        result = download_logos(new_event, TEAMS, folder, client=client)
     assert result == Logos(event=folder / 'event.png')
     assert caplog.text.count('Logo download failed') == 2
 
@@ -126,23 +126,23 @@ def test_download_logos_first_run_failure_creates_folder(tmp_path):
     """Test that a first run whose downloads all fail still leaves a readable (empty) logos folder."""
     folder = tmp_path / 'logos'
     with Server(failing={EVENT_URL, TEAM_URL}).client() as client:
-        assert download_logos(EVENT, folder, client=client) == Logos()
+        assert download_logos(EVENT_URL, TEAMS, folder, client=client) == Logos()
     assert read_logos(folder) == Logos()
 
 
 def test_download_logos_without_addresses(tmp_path):
     """Test that an event without logo addresses downloads nothing and creates no folder."""
     folder = tmp_path / 'logos'
-    assert download_logos(EventInfo(organizers=('NEO',)), folder) == Logos()
+    assert download_logos('', {}, folder) == Logos()
     assert not folder.exists()
 
 
 def test_download_logos_ignores_unsupported_images(tmp_path):
     """Test that an address without an image extension is not downloaded."""
-    event = EventInfo(team_logo_urls={'A': 'https://liquipedia.net/commons/images/a/aa/Logo.gif'})
+    teams = {'A': 'https://liquipedia.net/commons/images/a/aa/Logo.gif'}
     server = Server()
     with server.client() as client:
-        assert download_logos(event, tmp_path / 'logos', client=client) == Logos()
+        assert download_logos('', teams, tmp_path / 'logos', client=client) == Logos()
     assert not server.requests
 
 
@@ -158,7 +158,7 @@ def test_download_logos_opens_its_own_client(tmp_path, monkeypatch):
         return real_client(transport=httpx2.MockTransport(server), **kwargs)
 
     monkeypatch.setattr(logos.httpx2, 'Client', open_client)
-    download_logos(EventInfo(logo_url=EVENT_URL), tmp_path / 'logos')
+    download_logos(EVENT_URL, {}, tmp_path / 'logos')
     assert opened[0]['headers']['User-Agent'].startswith('esports-data-hub (https://github.com/')
     assert server.requests[0].headers['User-Agent'] == opened[0]['headers']['User-Agent']
 

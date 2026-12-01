@@ -159,7 +159,7 @@ palette. Qualified / eliminated / tiebreak colors are fixed. Each color is `#rrg
 | `glow`       | Radial glow in the top right corner    |
 
 The card is a Jinja2 HTML template rendered by a headless Chromium through [Playwright](https://playwright.dev/python/).
-The template ([`visuals/templates/card.html.j2`](/edh/scenarios/visuals/templates/card.html.j2)) is public, so
+The template ([`card.html.j2`](/edh/visuals/outlook/templates/card.html.j2)) is public, so
 anyone can check how the card displays the results.
 
 ## Module map
@@ -167,7 +167,7 @@ anyone can check how the card displays the results.
 | Module         | Role                                                                                                                    |
 |----------------|-------------------------------------------------------------------------------------------------------------------------|
 | `config.py`    | `league.json` → `LeagueConfig`; paths under `_data/<league>/` (`league_path`)                                           |
-| `constants.py` | Methods, limits, tiebreaker ids, file names, card formats                                                               |
+| `constants.py` | Methods, limits, tiebreaker ids, file names, card labels                                                                |
 | `models.py`    | Frozen, validated dataclasses (`Series`, `Tiebreaker`, `RankGroup`, `TeamOutlook`, …)                                   |
 | `outcomes.py`  | Reachable final scores of a series                                                                                      |
 | `standings.py` | `tally`, `rank`, `Standings` (played series tallied once), `TieResolver`                                                |
@@ -175,9 +175,8 @@ anyone can check how the card displays the results.
 | `winners.py`   | Winners-first exact method                                                                                              |
 | `report.py`    | Console table, `outlook.csv` / `outlook.json`                                                                           |
 | `sources/`     | Liquipedia (through [`liquipydia`](https://github.com/Dyl-M/liquipydia)) and CSV result sources, event details snapshot |
-| `logos.py`     | Logo downloads and trimming                                                                                             |
-| `visuals/`     | Card context / HTML rendering (`card.py`) and PNG export (`export.py`)                                                  |
 | `run.py`       | Command line entry point                                                                                                |
 
 Liquipedia access shared with the other projects (API key, client, match parsing) lives in
-[`edh/lpdb.py`](/edh/lpdb.py).
+[`edh/lpdb.py`](/edh/lpdb.py); the outlook card (context, HTML, PNGs) in
+[`edh/visuals/outlook/`](/edh/visuals/outlook/), on the tools every card shares ([`edh/visuals/`](/edh/visuals/)).

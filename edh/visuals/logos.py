@@ -1,4 +1,4 @@
-"""Competition and team logos, downloaded from Liquipedia into `_data/<league>/logos/` (kept local, out of git).
+"""Competition and team logos, downloaded from Liquipedia into an event's `logos/` folder (kept local, out of git).
 
 The folder holds the image files and a manifest, `logos.json`: `{"event": {"url": ..., "file": "event.png"},
 "teams": {"Gentle Mates": {"url": ..., "file": "team_gentle-mates.png"}}}`.
@@ -13,6 +13,7 @@ actually drawn, and evens out the tone of watermarks (grayscale, dark logos ligh
 import json
 import logging
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 from io import BytesIO
 from pathlib import Path
@@ -34,7 +35,7 @@ from .constants import (
     OPAQUE_ALPHA,
     WATERMARK_FLOOR,
 )
-from .models import EventInfo, Logos
+from .models import Logos
 
 logger = logging.getLogger(__name__)
 
@@ -42,18 +43,21 @@ EVENT_KEY = 'event'
 TEAMS_KEY = 'teams'
 
 
-def download_logos(event: EventInfo, folder: Path, *, client: httpx2.Client | None = None) -> Logos:
-    """Download the competition and team logos of `event` into `folder`, then rewrite its manifest.
+def download_logos(
+    event_url: str, team_urls: Mapping[str, str], folder: Path, *, client: httpx2.Client | None = None
+) -> Logos:
+    """Download a competition logo and team logos into `folder`, then rewrite its manifest.
 
     Args:
-        event: Event details holding the logo addresses.
-        folder: Logos folder (created when the event has a logo address).
+        event_url: Address of the competition logo; empty when unknown.
+        team_urls: Team name -> address of its logo.
+        folder: Logos folder (created when there is a logo address).
         client: HTTP client (tests pass one with a mock transport); None to open one for the downloads.
 
     Returns:
         The logos available after the download: new ones, and previous ones whose download failed.
     """
-    wanted = _wanted(event)
+    wanted = _wanted(event_url, team_urls)
     if not wanted:
         return read_logos(folder)
     previous = _read_manifest(folder)
@@ -174,10 +178,10 @@ def _watermark_tone(image: Image.Image) -> Image.Image:
     return gray
 
 
-def _wanted(event: EventInfo) -> dict[tuple[str, str], str]:
+def _wanted(event_url: str, team_urls: Mapping[str, str]) -> dict[tuple[str, str], str]:
     """Logo addresses keyed by `(kind, team)`: `('event', '')` for the competition, `('teams', name)` per team."""
-    wanted = {(EVENT_KEY, ''): event.logo_url} if event.logo_url else {}
-    wanted.update({(TEAMS_KEY, team): url for team, url in event.team_logo_urls.items()})
+    wanted = {(EVENT_KEY, ''): event_url} if event_url else {}
+    wanted.update({(TEAMS_KEY, team): url for team, url in team_urls.items()})
     return {key: url for key, url in wanted.items() if logo_media_type(Path(urlsplit(url).path))}
 
 

@@ -25,6 +25,8 @@ from pathlib import Path
 # Local
 from .. import paths
 from ..exceptions import ConfigurationError, DataSourceError, EsportsDataHubError
+from ..visuals.logos import download_logos, read_logos
+from ..visuals.outlook.export import export_cards
 from .config import league_path, load_league
 from .constants import (
     DEFAULT_SAMPLES,
@@ -41,11 +43,9 @@ from .constants import (
     SOURCES,
 )
 from .engine import evaluate
-from .logos import download_logos, read_logos
 from .models import EvaluationOptions, EventInfo, LeagueConfig, ScenarioReport, Series
 from .report import format_table, read_outlook, write_outlook
 from .sources import CsvSource, LiquipediaSource, ResultSource, write_event, write_results
-from .visuals.export import export_cards
 
 logger = logging.getLogger(__name__)
 
@@ -223,7 +223,7 @@ def _evaluate(args: argparse.Namespace, config: LeagueConfig) -> tuple[ScenarioR
     if args.source == SOURCE_LIQUIPEDIA:
         write_results(series, league_path(config, RESULTS_CSV))
         write_event(event, league_path(config, EVENT_JSON))
-        download_logos(event, league_path(config, LOGOS_DIR))
+        download_logos(event.logo_url, event.team_logo_urls, league_path(config, LOGOS_DIR))
     options = EvaluationOptions(method=args.method, samples=args.samples, seed=args.seed, workers=args.workers)
     report = evaluate(config, series, options)
     sys.stdout.write(format_table(report))
