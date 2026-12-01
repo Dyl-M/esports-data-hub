@@ -140,7 +140,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         leagues = resolve_leagues(args.leagues)
     except EsportsDataHubError as error:
-        logger.critical('%s', error)
+        logger.error('%s', error)
         return 1
     failed = [league for league in leagues if not _run_league(league, args)]
     if len(leagues) > 1:
@@ -171,7 +171,7 @@ def _run_league(league: str, args: argparse.Namespace) -> bool:
             cards = export_cards(report, config, event, outlook_dir(config, as_of, report.method), as_of=as_of)
             logger.info('Outlook card saved to %s', ', '.join(str(path) for path in cards))
     except EsportsDataHubError as error:
-        logger.critical('%s: %s', league, error)
+        logger.error('%s: %s', league, error)
         return False
     return True
 
