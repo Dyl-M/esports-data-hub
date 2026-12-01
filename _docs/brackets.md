@@ -1,6 +1,6 @@
 # Tournament brackets
 
-How a bracket is rebuilt from Liquipedia and played many times. How to run it:
+How a bracket is rebuilt from Liquipedia, how a Swiss stage is paired, and how both are played many times. How to run it:
 [`edh/brackets/README.md`](/edh/brackets/README.md).
 
 ## Contents
@@ -9,6 +9,7 @@ How a bracket is rebuilt from Liquipedia and played many times. How to run it:
 - [Where losers drop](#where-losers-drop)
 - [Placements](#placements)
 - [Simulation](#simulation)
+- [Swiss stage](#swiss-stage)
 
 ## Double elimination
 
@@ -46,3 +47,30 @@ Each match's winner is drawn from the chance the caller gives for that series (f
 length, for the rating predictions), and the bracket is played $n$ times. A share $s$ of $n$ brackets has a standard
 error of $\sqrt{s (1 - s) / n}$: at most 0.35 points for $n = 20{,}000$. Series are drawn independently: a team's form
 doesn't carry from one match to the next, and the chances stay those known before the event.
+
+## Swiss stage
+
+Sixteen teams play best-of series until each has 3 wins (it advances) or 3 losses (it is out): five rounds, always
+33 series, since the pools of equal records keep the same sizes (8 series, 8, 8, then 6 and 3). The rules are the RLCS
+Club Championship's (§2.2.2 and §2.2.7 of its rulebook) for the pools and the final places; the rulebook doesn't say
+how teams are paired, so the pairing comes from the Kick-Off Opens' eight Swiss groups on Liquipedia (264 series), which
+it reproduces exactly:
+
+- **Round 1**: seed $k$ against seed $k + 8$
+- **Later rounds**: the teams with the same record are sorted by Buchholz score (highest first), then seed; the first
+  plays the last it hasn't met yet, and so on down the pool (the next-to-last when the last is a rematch). When every
+  pairing of a pool has a rematch, the pool is paired first against last regardless
+- **Buchholz score**: the sum of the opponents' match wins **minus losses**, at the time of the pairing. The rulebook's
+  definition (§2.1) counts the wins only, but that one fails to reproduce round 5 of two groups (EU and NA group A),
+  and Liquipedia's own Buchholz scores go negative: the stage is played on wins minus losses
+
+**Final places**: record, then game difference, then Buchholz score (with the final records), then seed, as in the
+rulebook and Liquipedia's standings. Game difference comes second, so a simulation needs each series' final score,
+not only its winner: the caller gives the chance of every final score (from the per-game chance, for the rating
+predictions), and the draw picks one. Places within a record matter later: they seed the next stage (the Opens' GSL
+groups cross the two Swiss groups' places, the Finale's hybrid elimination takes places 1 to 8).
+
+**Scope**: this is the RLCS 2027 Swiss format, not Swiss in general. Other events change the number of teams and the
+win and loss thresholds, the round 1 pairing (1 against 16, random or region-aware draws), later pairings (random draws
+within a pool, fixed priority tables), the Buchholz score, the series length (often longer only for the series that
+decide advancement or elimination) and the final tiebreakers. None of these is configurable yet.
