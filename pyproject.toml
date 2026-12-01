@@ -37,7 +37,7 @@ Repository = "https://github.com/Dyl-M/esports-data-hub"
 dev = [
     { include-group = "test" },
     "mypy==2.4.1",
-    "ruff==0.17.3",
+    "ruff==0.17.6",
     "scipy-stubs==1.18.1.1",
 ]
 test = [
@@ -45,8 +45,8 @@ test = [
     "pytest-cov==7.1.0",
 ]
 notebooks = [ # Marimo notebooks in _notebooks/: `uv sync --group notebooks` (not installed by default, nor in CI)
-    "marimo==0.25.2",
-    "plotly==7.1.0",
+    "marimo==0.26.0",
+    "plotly==7.2.0",
 ]
 
 [tool.marimo.display]
