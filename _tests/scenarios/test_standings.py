@@ -9,7 +9,7 @@ import pytest
 
 # Local
 from edh.scenarios.models import Tiebreaker
-from edh.scenarios.standings import Standings, TeamRecord, rank, tally
+from edh.scenarios.standings import Standings, TeamRecord, TieResolver, rank, tally
 
 from ..conftest import make_series
 
@@ -54,6 +54,12 @@ def test_tally_flags_unknown_goals():
     """Test that a counted series without goals makes the goal record unknown."""
     records = tally([make_series(1, 'A', 'B', 3, 0)], ['A', 'B'])
     assert not records['A'].rounds_known
+
+
+def test_tally_finished_draw_is_neither_win_nor_loss():
+    """Test that a finished series without a winner (closed unplayed, 0-0) counts for neither team."""
+    records = tally([make_series(1, 'A', 'B', 0, 0, finished=True, goals=())], ['A', 'B'])
+    assert [(item.match_wins, item.match_losses) for item in records.values()] == [(0, 0), (0, 0)]
 
 
 def test_tally_ignores_teams_outside_scope():
@@ -105,6 +111,20 @@ def test_rank_goal_tiebreaker_with_unknown_goals(three_way_tie):
     tiebreakers = _tiebreakers('matchscore', 'gamediff', 'ml.rounddiff', 'manual')
     groups = rank(without_goals, 'ABCD', tiebreakers, {'B': 1})
     assert _ranking(groups) == [(1, ('A', 'B')), (3, ('C',)), (4, ('D',))]
+
+
+def test_tie_resolver_leaves_a_lone_team_alone():
+    """Test that a team alone in its group is not sent to the tiebreakers: no mini-league records are read."""
+    asked = []
+
+    def mini(group):
+        """Note the group whose mini-league records are read."""
+        asked.append(group)
+        return {team: TeamRecord() for team in group}
+
+    resolver = TieResolver(_tiebreakers('ml.matchscore'), {}, {'A': TeamRecord()}, mini)
+    assert resolver.resolve(('A',), 0) == [('A',)]
+    assert asked == []
 
 
 def test_rank_manual_tiebreaker(three_way_tie):

@@ -83,7 +83,7 @@ def tally(
             (item.team_2, item.score_2, item.score_1, 1),
         ):
             record = records[team]
-            record.match_wins += won > lost
+            record.match_wins += won > lost  # a finished 0-0 (closed unplayed) is neither a win nor a loss
             record.match_losses += won < lost
             record.game_wins += won
             record.game_losses += lost

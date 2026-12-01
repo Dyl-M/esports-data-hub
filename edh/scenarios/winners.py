@@ -22,7 +22,7 @@ import math
 from collections import defaultdict
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
-from itertools import product
+from itertools import combinations, product
 
 # Third-party
 import numpy as np
@@ -39,6 +39,7 @@ WeightedGroup = tuple[RankGroup, float]
 Resolution = tuple[Group, ...]  # subgroups of a tied group, in ranking order
 State = tuple[int, ...]  # summed game statistics of the simulated series involving a tied group
 Move = tuple[tuple[int, int], ...]  # (state slot, increment) pairs added by one final score
+_NO_GAMES: State = (0, 0)  # games won / lost (as kept) before any series; all a state keeps when none is read
 
 # Game statistics a state keeps, from the game tiebreakers left to apply: none, the difference only, the games won
 # only, or both games won and lost
@@ -93,7 +94,7 @@ def _outcomes(series: Series, wins_needed: int) -> tuple[_Outcome, ...]:
     scores = reachable_scores(series, wins_needed)
     outcomes = []
     for winner, loser, side in ((series.team_1, series.team_2, 0), (series.team_2, series.team_1, 1)):
-        won = tuple((score[side], score[1 - side]) for score in scores if score[side] > score[1 - side])
+        won = tuple((score[side], score[1 - side]) for score in scores if score[side] == wins_needed)
         if won:
             outcomes.append(_Outcome(winner, loser, len(won) / len(scores), won))
     return tuple(outcomes)
@@ -123,19 +124,17 @@ def _keep(names: set[str]) -> int:
     return _KEEP_NONE
 
 
-def _project(keep: int, won: int, lost: int) -> tuple[int, int]:
+def _project(keep: int, won: int, lost: int) -> State:
     """Reduce games won / lost to what the tiebreakers read, as increments of a record's games won / lost.
 
     Only the difference (or the games won) is kept when that is all the tiebreakers read, so that scenarios with
     the same value merge into one state.
     """
+    if keep == _KEEP_NONE:
+        return _NO_GAMES
     if keep == _KEEP_BOTH:
         return won, lost
-    if keep == _KEEP_DIFF:
-        return won - lost, 0
-    if keep == _KEEP_WINS:
-        return won, 0
-    return 0, 0
+    return (won - lost if keep == _KEEP_DIFF else won), 0  # a single statistic, kept in the games won slot
 
 
 def _spread(states: Mapping[State, float], moves: Sequence[Move]) -> dict[State, float]:
@@ -173,7 +172,7 @@ class _ComparisonGrid:
         cells = np.indices(joint.shape).reshape(size, -1)
         self.won = np.stack([values[team][cells[team], 0] for team in range(size)])
         self.lost = np.stack([values[team][cells[team], 1] for team in range(size)])
-        self.first, self.second = np.triu_indices(size, 1)
+        self.first, self.second = np.array(list(combinations(range(size), 2)), dtype=np.int64).T
         self.compared = _COMPARED[keep]
         rows = [self._pairwise(stat, self.won, self.lost) for stat in self.compared]
         self.rows = np.concatenate(rows) if rows else np.zeros((0, self.joint.size), dtype=np.int64)
@@ -201,23 +200,25 @@ class _ComparisonGrid:
         won = np.array([base[0] for base in bases], dtype=np.int64)
         lost = np.array([base[1] for base in bases], dtype=np.int64)
         shifts = [self._pairwise(stat, won, lost) for stat in self.compared]
-        shift = np.concatenate(shifts) if shifts else np.zeros(0, dtype=np.int64)
+        shift = np.asarray(shifts, dtype=np.int64).ravel()
         signs = np.sign(self.rows + shift[:, np.newaxis])
         keys: Sequence[int | tuple[int, ...]]
         if self.powers is not None:
-            # One base-3 code per cell: a 1-D unique is much faster than a column-wise one
-            codes, firsts, inverse = np.unique((signs + 1).T @ self.powers, return_index=True, return_inverse=True)
+            # One balanced base-3 code per cell (signs as digits): a 1-D unique is much faster than a column-wise one
+            codes, firsts, inverse = np.unique(signs.T @ self.powers, return_index=True, return_inverse=True)
             keys = codes.tolist()
         else:
             patterns, firsts, inverse = np.unique(signs, axis=1, return_index=True, return_inverse=True)
             keys = [tuple(column) for column in patterns.T.tolist()]
-        shares = np.bincount(inverse.ravel(), weights=self.joint, minlength=len(keys))
-        for key, cell, share in zip(keys, firsts.tolist(), shares.tolist(), strict=True):
+        cells = firsts.tolist()
+        shares = np.bincount(inverse.ravel(), weights=self.joint, minlength=len(keys)).tolist()
+        for position, key in enumerate(keys):
+            cell = cells[position]
             totals = [
                 (base_won + int(self.won[team, cell]), base_lost + int(self.lost[team, cell]))
                 for team, (base_won, base_lost) in enumerate(bases)
             ]
-            yield key, totals, share
+            yield key, totals, shares[position]
 
 
 @dataclass(frozen=True)
@@ -317,16 +318,17 @@ class WinnersFirst:
         fixed = len(prefix)
         choices = [(pick,) for pick in prefix] + [range(len(options)) for options in self.outcomes[fixed:]]
         for picks in product(*choices):
-            chosen = [options[pick] for options, pick in zip(self.outcomes, picks, strict=True)]
+            chosen = [self.outcomes[index][pick] for index, pick in enumerate(picks)]
             probability = math.prod(outcome.probability for outcome in chosen)
             weighted: list[WeightedGroup] = []
             position = 1
             for group in self._split_by_winners(chosen):
-                if len(group) == 1:
-                    weighted.append((RankGroup(rank=position, teams=group), probability))
-                else:
-                    for resolution, share in self._resolve(group, picks, chosen):
-                        weighted.extend((item, probability * share) for item in rank_groups(resolution, position))
+                match group:
+                    case (_,):  # a team alone: nothing to resolve
+                        weighted.append((RankGroup(rank=position, teams=group), probability))
+                    case _:
+                        for resolution, share in self._resolve(group, picks, chosen):
+                            weighted.extend((item, probability * share) for item in rank_groups(resolution, position))
                 position += len(group)
             yield probability, weighted
 
@@ -448,8 +450,7 @@ class WinnersFirst:
 
     def _external(self, index: Mapping[str, int], involved: Sequence[_Outcome]) -> list[dict[State, float]]:
         """Return, per team of a tied group, the distribution of games won / lost (as kept) in its external series."""
-        start: State = (0, 0)  # no game won or lost yet
-        external = [{start: 1.0} for _ in index]
+        external = [{_NO_GAMES: 1.0} for _ in index]
         for outcome in involved:
             if (outcome.winner in index) == (outcome.loser in index):
                 continue  # internal series
@@ -524,7 +525,8 @@ class WinnersFirst:
     ) -> dict[str, TeamRecord]:
         """Build the full-league records of the group's teams from their games won / lost (as kept)."""
         records = {}
-        for team, (game_wins, game_losses) in zip(group, totals, strict=True):
+        for position, team in enumerate(group):
+            game_wins, game_losses = totals[position]
             base = self.base[team]
             records[team] = TeamRecord(
                 match_wins=matches[team][0],

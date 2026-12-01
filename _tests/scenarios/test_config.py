@@ -78,7 +78,7 @@ def test_parse_league_minimal():
     """Test that optional keys default to empty values, and the theme to the neutral palette."""
     required = {key: VALID[key] for key in ('name', 'wiki', 'pagename', 'best_of', 'tiebreakers')}
     league = parse_league('x', required)
-    assert (league.qualification, league.walkover_games, league.team_aliases) == ((), 0, {})
+    assert (league.qualification, league.walkover_games, league.team_aliases) == ((), None, {})
     assert league.theme == Theme()
 
 

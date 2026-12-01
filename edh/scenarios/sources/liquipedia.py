@@ -232,7 +232,7 @@ def to_series(match: Match, round_number: int, config: LeagueConfig) -> Series:
     finished, played_on = bool(match.finished), local_day(match)
     statuses = (first.get('status') or '', second.get('status') or '')
     if any(status in STATUS_WALKOVERS for status in statuses):
-        score_1, score_2 = _walkover_scores(statuses, config.walkover_games)
+        score_1, score_2 = _walkover_scores(statuses, config.walkover_score)
         return Series(round_number, first['name'], second['name'], score_1, score_2, finished, (), played_on)
 
     score_1, score_2 = _score(first), _score(second)

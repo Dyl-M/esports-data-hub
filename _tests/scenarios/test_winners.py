@@ -43,11 +43,14 @@ def assert_same_outlook(report, expected):
         assert item.unresolved == pytest.approx(other.unresolved, abs=1e-12)
 
 
-def random_league(rng, chain):
-    """Build a small random round robin: played series (goals mostly known) and a few pending ones."""
+def random_league(rng, chain, missing=0):
+    """Build a small random round robin: played series (goals mostly known) and a few pending ones.
+
+    `missing` pairs of teams never meet, so that teams play different numbers of series.
+    """
     teams = [chr(ord('A') + index) for index in range(int(rng.integers(4, 7)))]
     pairs = list(combinations(teams, 2))
-    pairs = [pairs[index] for index in rng.permutation(len(pairs))]
+    pairs = [pairs[index] for index in rng.permutation(len(pairs))[missing:]]
     best_of = 3 if rng.random() < 0.5 else 5
     needed = best_of // 2 + 1
     left = int(rng.integers(1, 6))
@@ -152,6 +155,35 @@ def test_matches_exhaustive_on_random_leagues(seed, chain):
             evaluate(league, series, EvaluationOptions(method='winnersfirst')),
             evaluate(league, series, EvaluationOptions(method='exhaustive')),
         )
+
+
+def test_matches_exhaustive_on_partial_schedules():
+    """Test winners-first when some teams never meet: a mini-league's losses no longer follow from its wins."""
+    rng = np.random.default_rng(0)
+    for _ in range(4):
+        league, series = random_league(rng, ('matchscore', 'gamediff', 'ml.matchscore'), missing=2)
+        assert_same_outlook(
+            evaluate(league, series, EvaluationOptions(method='winnersfirst')),
+            evaluate(league, series, EvaluationOptions(method='exhaustive')),
+        )
+
+
+def test_codes_patterns_up_to_the_limit(monkeypatch):
+    """Test that patterns exactly as long as the limit are still coded as integers, not compared column-wise."""
+    monkeypatch.setattr(winners, '_MAX_CODED_ROWS', 0)  # no full-league game tiebreaker left: patterns of 0 signs
+    unique = np.unique
+    axes = []
+
+    def spy(*args, **kwargs):
+        """Note the axis of each unique call."""
+        axes.append(kwargs.get('axis'))
+        return unique(*args, **kwargs)
+
+    monkeypatch.setattr(winners.np, 'unique', spy)
+    league, series = random_league(np.random.default_rng(0), ('matchscore', 'ml.gamediff'))
+    evaluate(league, series, EvaluationOptions(method='winnersfirst', workers=1))
+    assert axes
+    assert 1 not in axes
 
 
 def test_matches_exhaustive_without_coded_patterns(monkeypatch):
