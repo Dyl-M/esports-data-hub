@@ -1,23 +1,28 @@
 """Monte Carlo simulation of a double-elimination bracket: each team's chance of every final placement.
 
 Each match's winner is drawn from the series chance the caller gives (so the model and the series length of each match
-are the caller's). A team's placement follows from where it leaves the bracket: the winners of the matches whose winner
-goes nowhere first (the champion, or the qualifiers of a bracket that stops early, upper bracket first), then the
-losers eliminated, the latest round best. Teams leaving at the same stage share a range of places, or split it by seed
-when the caller gives the seed order.
+are the caller's); `with_results` keeps the matches already played. A team's placement follows from where it leaves the
+bracket: the winners of the matches whose winner goes nowhere first (the champion, or the qualifiers of a bracket that
+stops early, upper bracket first), then the losers eliminated, the latest round best. Teams leaving at the same stage
+share a range of places, or split it by seed when the caller gives the seed order.
+
+`predicted_path` plays the bracket once instead, every favorite winning: a single, consistent bracket to show, while
+the placement shares say how likely each outcome is.
 """
 
 # Standard library
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
 
 # Third-party
 import numpy as np
 
 # Local
 from ..exceptions import DataSourceError
-from .bracket import BracketMatch, Source, round_of, teams
+from .bracket import BracketMatch, Result, Source, round_of, teams
 
 SeriesChance = Callable[[str, str, BracketMatch], float]  # first team, second team, match → first team wins
+EVEN = 0.5  # the predicted path advances the first team from this chance on
 
 
 def placements(bracket: Sequence[BracketMatch]) -> dict[Source, str]:
@@ -94,6 +99,102 @@ def simulate(
         for team, label in _placed(labels, winners, losers, seed_order):
             counts[team][label] += 1
     return {team: {label: count / samples for label, count in shares.items()} for team, shares in counts.items()}
+
+
+def with_results(series_chance: SeriesChance, played: Mapping[str, Result]) -> SeriesChance:
+    """Return a series chance that keeps the played matches' real winners and asks `series_chance` for the others.
+
+    Args:
+        series_chance: The chance of the matches still to play.
+        played: The played matches' results, by match id (see `bracket.results`).
+
+    Returns:
+        A series chance of 1 or 0 for a played match, `series_chance`'s otherwise. It raises `DataSourceError` when a
+        played match's winner is not one of the two teams the bracket puts there (e.g. a drop that went elsewhere).
+    """
+
+    def chance(first: str, second: str, match: BracketMatch) -> float:
+        """The real outcome of a played match, else the given chance."""
+        result = played.get(match.match_id)
+        if result is None:
+            return series_chance(first, second, match)
+        if result.winner not in {first, second}:
+            raise DataSourceError(
+                f'{result.winner} won {match.match_id}, but the bracket puts {first} and {second} there'
+            )
+        return float(result.winner == first)
+
+    return chance
+
+
+@dataclass(frozen=True)
+class Meeting:
+    """A match of the predicted path: its two teams and the chance that the first one wins.
+
+    Attributes:
+        match: The bracket's match.
+        first: The team of its first slot.
+        second: The team of its second slot.
+        chance: The chance that `first` wins (1 or 0 once played, with `with_results`).
+    """
+
+    match: BracketMatch
+    first: str
+    second: str
+    chance: float
+
+    @property
+    def winner(self) -> str:
+        """The favorite, who advances on the predicted path (the first team on an even chance)."""
+        return self.first if self.chance >= EVEN else self.second
+
+    @property
+    def loser(self) -> str:
+        """The other team."""
+        return self.second if self.winner == self.first else self.first
+
+
+def predicted_path(bracket: Sequence[BracketMatch], series_chance: SeriesChance) -> list[Meeting]:
+    """Play the bracket once with every favorite winning: the most likely team in each match follows from the last.
+
+    Args:
+        bracket: The bracket's matches, in play order.
+        series_chance: The chance that a match's first team wins it (`with_results` keeps the played matches).
+
+    Returns:
+        Each match's meeting, in play order.
+
+    Raises:
+        DataSourceError: If a slot waits for a match not played before it.
+    """
+    _check_order(bracket)
+    winners: dict[str, str] = {}
+    losers: dict[str, str] = {}
+    path = []
+    for match in bracket:
+        first, second = (_team(slot, winners, losers) for slot in match.slots)
+        meeting = Meeting(match, first, second, series_chance(first, second, match))
+        winners[match.match_id], losers[match.match_id] = meeting.winner, meeting.loser
+        path.append(meeting)
+    return path
+
+
+def expected_places(shares: Mapping[str, Mapping[str, float]]) -> dict[str, float]:
+    """Return each team's average place, a shared range counting as its middle (`5-6` as 5.5).
+
+    Args:
+        shares: Each team's share of each placement (see `simulate`).
+
+    Returns:
+        Each team's expected place.
+    """
+    return {team: sum(share * _middle(label) for label, share in row.items()) for team, row in shares.items()}
+
+
+def _middle(label: str) -> float:
+    """The middle of a placement: `3` is 3, `5-6` is 5.5."""
+    first, _, last = label.partition('-')
+    return (int(first) + int(last or first)) / 2
 
 
 def _placed(

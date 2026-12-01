@@ -1,7 +1,7 @@
 # Tournament brackets
 
-How a bracket is rebuilt from Liquipedia, how a Swiss stage is paired, and how both are played many times. How to run
-it: [`edh/brackets/README.md`](/edh/brackets/README.md).
+How a bracket is rebuilt from Liquipedia, how a Swiss stage is paired, how both are played many times, and which single
+bracket the cards draw. How to run it: [`edh/brackets/README.md`](/edh/brackets/README.md).
 
 ## Contents
 
@@ -10,6 +10,7 @@ it: [`edh/brackets/README.md`](/edh/brackets/README.md).
 - [Hybrid elimination](#hybrid-elimination)
 - [Placements](#placements)
 - [Simulation](#simulation)
+- [Predicted bracket](#predicted-bracket)
 - [Swiss stage](#swiss-stage)
 
 ## Double elimination
@@ -77,6 +78,27 @@ Each match's winner is drawn from the chance the caller gives for that series (f
 length, for the rating predictions), and the bracket is played $n$ times. A share $s$ of $n$ brackets has a standard
 error of $\sqrt{s (1 - s) / n}$: at most 0.35 points for $n = 20{,}000$. Series are drawn independently: a team's form
 doesn't carry from one match to the next, and the chances stay those known before the event.
+
+Matches already played keep their real winner in every sample (a chance of 1 or 0), so the shares are conditional on
+the results so far; the remaining series are drawn as above. A played match whose winner is not one of the two teams
+the bracket puts there is an error: the drop rules above went another way than the event's.
+
+A team's **expected place** weighs each placement by its share, a shared range counting as its middle ($5$–$6$ as
+$5.5$); the placement card orders the teams by it.
+
+## Predicted bracket
+
+To draw a single bracket, the **predicted path** plays it once with every favorite winning: in each match, the team
+with a series chance of at least $\frac{1}{2}$ against the opponent the path brings there advances (the first team
+listed on an even chance), and the other goes where the bracket sends its loser. Each match then shows that pairing's
+series chance, so both sides add up to 100% and every team appears once per round.
+
+It is not the most likely final standing, nor a summary of the shares: the chance that every favorite wins is the
+product of their chances, small over 46 series, and one upset changes every match after it. A team can be the favorite
+of a match on the path and still lose it in most samples. The placement shares weigh every outcome; the predicted
+bracket shows one, the most natural to read. Showing each slot's most likely team instead was tried and dropped: slots
+taken separately mix alternative futures (a team both advancing and dropping from the same match), which reads as a
+contradiction.
 
 ## Swiss stage
 
