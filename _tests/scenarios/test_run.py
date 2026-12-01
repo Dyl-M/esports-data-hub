@@ -4,9 +4,7 @@
 import io
 import json
 import logging
-import runpy
 import shutil
-import sys
 from contextlib import redirect_stderr, redirect_stdout
 from dataclasses import replace
 from datetime import date, timedelta
@@ -21,7 +19,7 @@ from edh.scenarios.models import EventInfo, Logos
 from edh.scenarios.report import read_outlook, write_outlook
 from edh.scenarios.sources import CsvSource, LiquipediaSource, write_event
 
-from ..conftest import CDF_DAY2_CSV, make_series
+from ..conftest import CDF_DAY2_CSV, make_series, module_exit_code
 
 NEO = EventInfo(organizers=('NEO',))
 
@@ -382,8 +380,4 @@ def test_build_source_liquipedia():
 
 def test_module_entry_point(league_folder, monkeypatch):
     """Test that `python -m edh.scenarios.run` exits with main's code (1 for an unknown league)."""
-    monkeypatch.setattr(sys, 'argv', ['run', 'absent'])
-    monkeypatch.delitem(sys.modules, 'edh.scenarios.run')  # run a fresh copy as __main__, not the imported one
-    with pytest.raises(SystemExit) as exit_info:
-        runpy.run_module('edh.scenarios.run', run_name='__main__')
-    assert exit_info.value.code == 1
+    assert module_exit_code(monkeypatch, 'edh.scenarios.run', ['absent']) == 1
