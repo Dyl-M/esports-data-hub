@@ -291,17 +291,18 @@ def results(matches: Iterable[Match]) -> dict[str, Result]:
     Returns:
         Each played match's result, by match id.
     """
-    played = {}
-    for match in matches:
-        names = [name for name in _names(match) if name]
-        if match.finished == 1 and match.winner in {'1', '2'} and len(names) == len(WINNER_INDEX):
-            first, second = (match.match2opponents or [])[:2]
-            played[_match_id(match)] = Result(
-                winner=names[WINNER_INDEX[match.winner]],
-                scores=(_score(first), _score(second)),
-                played_on=match.date.date() if match.date else None,
-            )
-    return played
+    return {_match_id(match): result for match in matches if (result := _result(match)) is not None}
+
+
+def _result(match: Match) -> Result | None:
+    """A match's result once finished with a winner and both teams named; None otherwise."""
+    names = [name for name in _names(match) if name is not None and name]
+    index = WINNER_INDEX.get(match.winner or '')
+    if match.finished != 1 or index is None or len(names) != len(WINNER_INDEX):
+        return None
+    first, second = (match.match2opponents or [])[:2]
+    played_on = match.date.date() if match.date else None
+    return Result(winner=names[index], scores=(_score(first), _score(second)), played_on=played_on)
 
 
 def _score(opponent: dict[str, Any]) -> str:

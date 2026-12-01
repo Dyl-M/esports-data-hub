@@ -16,9 +16,9 @@ CANVAS = Canvas(
 )
 
 
-def _match(match_id, *slots, lower=False):
-    """A bracket match from `(kind, value)` slots."""
-    return BracketMatch(match_id, lower, tuple(Source(kind, value) for kind, value in slots))
+def _match(match_id, first, second, lower=False):
+    """A bracket match from its two `(kind, value)` slots."""
+    return BracketMatch(match_id, lower, (Source(*first), Source(*second)))
 
 
 def test_layout_four_teams():
@@ -61,7 +61,8 @@ def test_layout_rounds_before_the_widest():
     ]
     boxes = layout(bracket, CANVAS).boxes
     assert boxes['B_R03-M002'][1] == pytest.approx(50 + 20 + 210)  # one section: 300 - 20 = 280 px for 2 matches
-    assert boxes['B_R01-M001'][1] == boxes['B_R02-M001'][1] == boxes['B_R03-M002'][1]  # not spread from the top
+    assert boxes['B_R01-M001'][1] == boxes['B_R03-M002'][1]  # not spread from the top
+    assert boxes['B_R02-M001'][1] == boxes['B_R03-M002'][1]
     assert boxes['B_R04-M001'][1] == pytest.approx((boxes['B_R03-M001'][1] + boxes['B_R03-M002'][1]) / 2)
 
 
@@ -89,7 +90,7 @@ def test_layout_matches_without_winner_links():
         _match('B_R03-M001', ('loser', 'B_R02-M001'), ('loser', 'B_R02-M002')),  # fed by losers only
     ]
     boxes = layout(bracket, CANVAS).boxes
-    assert boxes['B_R01-M001'][1] == boxes['B_R02-M001'][1] == boxes['B_R03-M001'][1] == pytest.approx(140)
+    assert [boxes[match_id][1] for match_id in ('B_R01-M001', 'B_R02-M001', 'B_R03-M001')] == pytest.approx([140] * 3)
 
 
 def test_layout_single_round():

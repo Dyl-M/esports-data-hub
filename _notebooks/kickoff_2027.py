@@ -47,9 +47,10 @@ def _(mo):
     again; this notebook reads that file, so what it shows is what the models said beforehand.
 
     The Kick-Off is a 24-team double elimination. Upper Bracket rounds 1 and 2, the Upper Bracket quarterfinals and
-    Lower Bracket rounds 1 and 2 are best of 5, the rest best of 7 (rulebook of December 1). The forecasts give the chance to win **a game**; a series' chance follows from it, games
-    taken as independent. The power ranking rates each team against the whole field; the bracket, now seeded on
-    Liquipedia, is then simulated at the end: who meets whom, round by round.
+    Lower Bracket rounds 1 and 2 are best of 5, the rest best of 7 (rulebook of December 1). The forecasts give the
+    chance to win **a game**; a series' chance follows from it, games taken as independent. The power ranking rates each
+    team against the whole field; the bracket, now seeded on Liquipedia, is then simulated at the end: who meets whom,
+    round by round.
     """)
     return
 
@@ -331,7 +332,8 @@ def _(mo, task):
 
 @app.cell
 def _(games, go, kickoff, layout, mo, round_of, series, simulate, theme):
-    # best of 5 (rulebook, Dec 1): Upper Bracket rounds 1-2 and quarterfinals, Lower Bracket rounds 1-2, as (lower, round)
+    # best of 5 (rulebook, Dec 1): Upper Bracket rounds 1-2 and quarterfinals, Lower Bracket rounds 1-2
+    # as (lower, LPDB round)
     _bo5 = {(False, 'R01'), (False, 'R02'), (False, 'R04'), (True, 'R02'), (True, 'R03')}
 
     def _series_chance(first, second, match):

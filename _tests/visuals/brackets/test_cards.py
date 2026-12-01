@@ -65,15 +65,16 @@ def _logo(path, color):
 def test_placements_header():
     """Test the values around the card: size, game, circuit and date, series left, simulations, source."""
     context = placements_context(_outlook(), INFO, 'portrait')
-    assert (context['width'], context['height'], context['format']) == (1080, 1350, 'portrait')
-    assert context['eyebrow'] == 'Rocket League · Circuit 2027 · 10 Dec 2026'
-    assert (context['event'], context['remaining'], context['simulations']) == ('Cup', 5, '400')
-    assert (context['organizers'], context['credit'], context['method_note']) == (
+    header = context['header']
+    assert (header['width'], header['height'], context['format']) == (1080, 1350, 'portrait')
+    assert header['eyebrow'] == 'Rocket League · Circuit 2027 · 10 Dec 2026'
+    assert (header['event'], header['remaining'], context['simulations']) == ('Cup', 5, '400')
+    assert (header['organizers'], header['credit'], header['method_note']) == (
         'NEO',
         'Liquipedia API / LPDB v3',
         'Elo on players',
     )
-    assert context['event_logo'] is None
+    assert header['event_logo'] is None
 
 
 def test_placements_rows_by_expected_place():
@@ -162,7 +163,7 @@ def test_bracket_boxes():
         ('B', '25%', False),
     ]
     assert (played.x, played.y) == (56, pytest.approx(250 + 34 + context['row_height'] * 0 + _pitch() / 2 - 27))
-    assert (context['width'], context['height'], context['box_width']) == (2560, 1440, 250)
+    assert (context['header']['width'], context['header']['height'], context['box_width']) == (2560, 1440, 250)
     assert len(context['links']) == 5
     assert context['headings'][-1].text == 'Grand Final'
 
@@ -185,7 +186,7 @@ def _pitch():
 )
 def test_bracket_series_labels(chance, labels):
     """Test that only certain outcomes read 0% or 100%, near-certain ones `>99%` / `<1%`."""
-    context = bracket_context(_outlook(lambda *_: chance, played={}), INFO)
+    context = bracket_context(_outlook(lambda _first, _second, _match: chance, played={}), INFO)
     assert [side.label for side in context['boxes'][0].sides] == labels
 
 
@@ -202,7 +203,7 @@ def test_bracket_logos(tmp_path):
     [rows] = placements_context(_outlook(), info, 'portrait')['columns']
     assert rows[0].logo is not None
     assert rows[0].logo.uri != sides['A']  # grayscale watermark
-    assert bracket_context(_outlook(), info)['event_logo'] is not None
+    assert bracket_context(_outlook(), info)['header']['event_logo'] is not None
 
 
 def test_render_bracket():

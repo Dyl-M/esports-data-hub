@@ -25,7 +25,7 @@ from .models import CardLogo, Theme
 
 
 class BrandContext(TypedDict):
-    """Brand values every card shows (see `brand_context`); card contexts extend it."""
+    """Brand values every card shows (see `brand_context`), under a card context's `brand` key."""
 
     font_uri: str
     avatar_uri: str
@@ -33,13 +33,14 @@ class BrandContext(TypedDict):
     socials: list[tuple[str, str]]
 
 
-def render_template(folder: Path, name: str, context: Mapping[str, Any]) -> str:
+def render_template(folder: Path, name: str, *contexts: Mapping[str, Any]) -> str:
     """Render a card template (HTML-escaped, every value it uses required).
 
     Args:
         folder: Templates folder.
         name: Template file name.
-        context: Values the template displays.
+        *contexts: Values the template displays, merged in order (a card's context after the parts it nests, such as
+            its `brand`, so the template reads every value by its own name).
 
     Returns:
         The HTML page.
@@ -54,7 +55,10 @@ def render_template(folder: Path, name: str, context: Mapping[str, Any]) -> str:
         template = environment.get_template(name)
     except TemplateNotFound as error:
         raise VisualError(f'Missing card template {folder / name}') from error
-    return template.render(context)
+    merged: dict[str, Any] = {}
+    for context in contexts:
+        merged.update(context)
+    return template.render(merged)
 
 
 def brand_context(theme: Theme) -> BrandContext:

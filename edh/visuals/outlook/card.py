@@ -13,6 +13,7 @@ The template (`templates/card.html.j2`) is public, for transparency. Tests use p
 from dataclasses import dataclass, replace
 from datetime import date
 from pathlib import Path
+from typing import TypedDict
 
 # Local
 from ...exceptions import VisualError
@@ -81,9 +82,10 @@ class CardRow:
     logo: CardLogo | None = None
 
 
-class CardContext(BrandContext):
-    """Values the card template displays (see `card_context`)."""
+class CardContext(TypedDict):
+    """Values the card template displays (see `card_context`); the brand's are read by their own names."""
 
+    brand: BrandContext
     format: str
     width: int
     height: int
@@ -123,7 +125,8 @@ def render_card(report: ScenarioReport, config: LeagueConfig, event: EventInfo, 
         VisualError: If the format is unknown, the league has no qualification slot, or the template or a brand
             file (kept out of git) is missing.
     """
-    return render_template(TEMPLATES_DIR, CARD_TEMPLATE, card_context(report, config, event, fmt=fmt, as_of=as_of))
+    context = card_context(report, config, event, fmt=fmt, as_of=as_of)
+    return render_template(TEMPLATES_DIR, CARD_TEMPLATE, context['brand'], context)
 
 
 def card_context(
@@ -156,7 +159,7 @@ def card_context(
         'width': width,
         'height': height,
         'theme': theme,
-        **brand_context(theme),
+        'brand': brand_context(theme),
         'eyebrow': f'{GAME_NAMES.get(config.wiki, config.wiki)} · {STAGE_LABEL} · {as_of.day} {as_of:%b %Y}',
         'league': report.league,
         'slot': slot.label,

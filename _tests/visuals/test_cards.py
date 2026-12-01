@@ -79,6 +79,12 @@ def test_render_template_escapes_and_requires_values(tmp_path):
         render_template(tmp_path, 'page.html.j2', {})
 
 
+def test_render_template_merges_contexts_in_order(tmp_path):
+    """Test that several contexts are read together, a later one winning on a shared name."""
+    (tmp_path / 'page.html.j2').write_text('{{ brand }} {{ name }}', 'utf-8')
+    assert render_template(tmp_path, 'page.html.j2', {'brand': 'EDH', 'name': 'old'}, {'name': 'new'}) == 'EDH new'
+
+
 def test_render_template_missing(tmp_path):
     """Test that a missing template is a visual error naming the file."""
     with pytest.raises(VisualError, match=r'Missing card template .*absent\.html\.j2'):

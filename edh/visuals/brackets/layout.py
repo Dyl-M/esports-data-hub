@@ -143,13 +143,13 @@ def _section_centers(section: list[BracketMatch], top: float, pitch: float) -> d
     for match in section:
         by_round.setdefault(round_of(match.match_id), []).append(match)
     order = sorted(by_round)
-    widest = order.index(max(order, key=lambda name: len(by_round[name])))  # the first round with the most matches
+    widest = order.index(max(order, key=lambda each: len(by_round[each])))  # the first round with the most matches
     targets = {feeder: match.match_id for match in section for feeder in _winner_feeders(match)}
     y: dict[str, float] = {}
     for name in order[widest:]:  # the widest round (nothing placed yet), then later rounds between their feeders
         _place(y, by_round[name], _winner_feeders, (top, pitch))
     for name in reversed(order[:widest]):  # earlier rounds, from the widest back: level with where their winner goes
-        _place(y, by_round[name], lambda match: [targets.get(match.match_id, '')], (top, pitch))
+        _place(y, by_round[name], lambda earlier: [targets.get(earlier.match_id, '')], (top, pitch))
     return y
 
 

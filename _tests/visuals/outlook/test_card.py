@@ -157,7 +157,7 @@ def test_render_card_applies_theme_and_escapes_names():
 def test_context_icons_take_the_theme_text_color():
     """Test that the social icons are filled with the theme's text color."""
     league = replace(_league(), theme=Theme(text='#f0f4fa'))
-    icon_uri, handle = _context(league)['socials'][0]
+    icon_uri, handle = _context(league)['brand']['socials'][0]
     assert handle == 'Dyl-M'
     assert b'<svg fill="#f0f4fa" ' in base64.b64decode(icon_uri.removeprefix('data:image/svg+xml;base64,'))
 

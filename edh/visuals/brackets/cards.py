@@ -15,6 +15,7 @@ import datetime as dt
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import TypedDict
 
 # Local
 from ...brackets.bracket import Result
@@ -163,9 +164,10 @@ class MatchBox:
     sides: tuple[Side, Side]
 
 
-class HeaderContext(BrandContext):
+class HeaderContext(TypedDict):
     """Values both cards show around their body."""
 
+    brand: BrandContext
     width: int
     height: int
     theme: Theme
@@ -179,18 +181,20 @@ class HeaderContext(BrandContext):
     event_logo: CardLogo | None
 
 
-class PlacementsContext(HeaderContext):
-    """Values the placement card displays (see `placements_context`)."""
+class PlacementsContext(TypedDict):
+    """Values the placement card displays (see `placements_context`); its header's are read by their own names."""
 
+    header: HeaderContext
     format: str
     simulations: str
     labels: list[str]
     columns: list[list[PlacementRow]]
 
 
-class BracketContext(HeaderContext):
-    """Values the predicted bracket displays (see `bracket_context`)."""
+class BracketContext(TypedDict):
+    """Values the predicted bracket displays (see `bracket_context`); its header's are read by their own names."""
 
+    header: HeaderContext
     box_width: float
     row_height: float
     boxes: list[MatchBox]
@@ -224,7 +228,7 @@ def placements_context(outlook: BracketOutlook, info: CardInfo, fmt: str) -> Pla
     ]
     half = (len(rows) + 1) // 2  # the first column takes the odd row
     return {
-        **_header(info, outlook, CARD_FORMATS[fmt]),
+        'header': _header(info, outlook, CARD_FORMATS[fmt]),
         'format': fmt,
         'simulations': f'{outlook.samples:,}',
         'labels': list(outlook.shares[order[0]]),
@@ -260,7 +264,7 @@ def bracket_context(outlook: BracketOutlook, info: CardInfo) -> BracketContext:
         )
         boxes.append(MatchBox(left, center - BRACKET_CANVAS.row_height, (first, second)))
     return {
-        **_header(info, outlook, (BRACKET_CANVAS.width, BRACKET_CANVAS.height)),
+        'header': _header(info, outlook, (BRACKET_CANVAS.width, BRACKET_CANVAS.height)),
         'box_width': BRACKET_CANVAS.box_width,
         'row_height': BRACKET_CANVAS.row_height,
         'boxes': boxes,
@@ -283,7 +287,8 @@ def render_placements(outlook: BracketOutlook, info: CardInfo, fmt: str) -> str:
     Raises:
         VisualError: If the card cannot be built or its template is missing.
     """
-    return render_template(TEMPLATES_DIR, PLACEMENTS_TEMPLATE, placements_context(outlook, info, fmt))
+    context = placements_context(outlook, info, fmt)
+    return _render(PLACEMENTS_TEMPLATE, context['header'], context)
 
 
 def render_bracket(outlook: BracketOutlook, info: CardInfo) -> str:
@@ -299,7 +304,8 @@ def render_bracket(outlook: BracketOutlook, info: CardInfo) -> str:
     Raises:
         VisualError: If the bracket cannot be drawn or its template is missing.
     """
-    return render_template(TEMPLATES_DIR, BRACKET_TEMPLATE, bracket_context(outlook, info))
+    context = bracket_context(outlook, info)
+    return _render(BRACKET_TEMPLATE, context['header'], context)
 
 
 def export_bracket_cards(outlook: BracketOutlook, info: CardInfo, folder: Path) -> list[Path]:
@@ -323,11 +329,16 @@ def export_bracket_cards(outlook: BracketOutlook, info: CardInfo, folder: Path) 
     return export_pages(pages, folder)
 
 
+def _render(template: str, header: HeaderContext, context: PlacementsContext | BracketContext) -> str:
+    """Render a card, its header's and its brand's values read by their own names."""
+    return render_template(TEMPLATES_DIR, template, header['brand'], header, context)
+
+
 def _header(info: CardInfo, outlook: BracketOutlook, size: tuple[int, int]) -> HeaderContext:
     """The values both cards show around their body."""
     width, height = size
     return {
-        **brand_context(info.theme),
+        'brand': brand_context(info.theme),
         'width': width,
         'height': height,
         'theme': info.theme,
