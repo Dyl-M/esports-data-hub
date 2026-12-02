@@ -145,6 +145,7 @@ class Result:
         predictions: Predictions of the evaluation season.
         trials: Every run of the tuning, in the order run.
         at_bound: Hyperparameters picked on a bound of their search.
+        tuning_predictions: Predictions of the tuning season with those hyperparameters (what a blend is fitted on).
     """
 
     model: str
@@ -155,6 +156,7 @@ class Result:
     predictions: tuple[Prediction, ...]
     trials: tuple[Trial, ...]
     at_bound: tuple[str, ...]
+    tuning_predictions: tuple[Prediction, ...] = ()
 
 
 # === Tuning ===
@@ -222,9 +224,12 @@ def tune(
     if space.bounds:
         _refine(search)
     best = search.best
-    evaluated = tuple(prediction for prediction in best.predictions if prediction.season == seasons.evaluation)
+    evaluated, tuned = (
+        tuple(prediction for prediction in best.predictions if prediction.season == season)
+        for season in (seasons.evaluation, seasons.tuning)
+    )
     at_bound = _at_bound(best.params, space.bounds)
-    return Result(model, identity, seasons, best.params, best.tuning, evaluated, tuple(search.trials), at_bound)
+    return Result(model, identity, seasons, best.params, best.tuning, evaluated, tuple(search.trials), at_bound, tuned)
 
 
 def _simplex(start: np.ndarray) -> np.ndarray:

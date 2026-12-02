@@ -1,8 +1,8 @@
 """Evaluate the rating baselines on the cached match history.
 
 Each model is tuned for each identity on the tuning season (a grid, refined by a bounded search), then the evaluation
-season is scored once. The comparison is logged and saved to `_data/predictions/<last match day>/` (`evaluation.json`,
-`calibration.csv`).
+season is scored once; the three rating models of each identity are blended too (`blend.py`). The comparison is
+logged and saved to `_data/predictions/<last match day>/` (`evaluation.json`, `calibration.csv`).
 """
 
 # Standard library
@@ -20,7 +20,8 @@ from typing import Any
 # Local
 from .. import paths
 from ..exceptions import EsportsDataHubError
-from .constants import CALIBRATION_CSV, EVALUATION_JSON, IDENTITIES, PREDICTIONS_FOLDER, REPORT_DIGITS
+from .blend import blend_all
+from .constants import CALIBRATION_CSV, EVALUATION_JSON, IDENTITIES, MODEL_BLEND, PREDICTIONS_FOLDER, REPORT_DIGITS
 from .evaluation import CalibrationBin, breakdown, calibration, first_team_share, score
 from .history import read_history
 from .lineups import identify_lineups
@@ -79,6 +80,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         matches = read_history()
         tasks = list(product(args.models, args.identities))
         results = evaluate_all(matches, identify_lineups(matches), tasks, workers=args.workers)
+        results += blend_all(results)
     except EsportsDataHubError as error:
         logger.error('%s', error)
         return 1
@@ -157,28 +159,32 @@ def report(results: Sequence[Result]) -> dict[str, Any]:
     """Return a tuning's report: seasons, first team share, and per model and identity its picks and scores.
 
     Args:
-        results: Tuned models, all on the same seasons (at least one).
+        results: Tuned models, all on the same seasons (at least one), blends included.
 
     Returns:
-        The report, ready for JSON.
+        The report, ready for JSON: the blends apart from the tuned models (their weights as `params`), so that
+        whatever reads the picks reads rating models only.
     """
     seasons = results[0].seasons
     return {
         'tuning_season': seasons.tuning,
         'evaluation_season': seasons.evaluation,
         'first_team_share': first_team_share(results[0].predictions),
-        'results': [
-            {
-                'model': result.model,
-                'identity': result.identity,
-                'params': dict(result.params),
-                'at_bound': list(result.at_bound),
-                'tuning': asdict(result.tuning),
-                'evaluation': {group: asdict(scores) for group, scores in breakdown(result.predictions).items()},
-                'trials': [{'params': dict(trial.params), 'log_loss': trial.log_loss} for trial in result.trials],
-            }
-            for result in results
-        ],
+        'results': [_entry(result) for result in results if result.model != MODEL_BLEND],
+        'blends': [_entry(result) for result in results if result.model == MODEL_BLEND],
+    }
+
+
+def _entry(result: Result) -> dict[str, Any]:
+    """A model and identity in the report: picks, scores on both seasons and the tuning's runs."""
+    return {
+        'model': result.model,
+        'identity': result.identity,
+        'params': dict(result.params),
+        'at_bound': list(result.at_bound),
+        'tuning': asdict(result.tuning),
+        'evaluation': {group: asdict(scores) for group, scores in breakdown(result.predictions).items()},
+        'trials': [{'params': dict(trial.params), 'log_loss': trial.log_loss} for trial in result.trials],
     }
 
 

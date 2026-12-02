@@ -60,11 +60,27 @@ def test_main_writes_the_report(history, caplog):
     assert elo['trials'][0]['params'] == {'k': 16, 'shrink': 0, 'offset': 0} | neutral  # the grid's first point
     assert min(trial['log_loss'] for trial in elo['trials']) == elo['tuning']['log_loss']
     assert report['results'][0]['trials'] == [{'params': {}, 'log_loss': pytest.approx(math.log(2))}]
+    assert report['blends'] == []  # Glicko-2 and Bradley-Terry not run
     calibration = (folder / 'calibration.csv').read_text(encoding='utf-8').splitlines()
     assert calibration[0] == 'model,identity,low,high,matches,predicted,observed'
     assert calibration[1].startswith('uniform,name,0.5,0.6,')
     assert 'RLCS 2026 (tuned on RLCS 2025)' in caplog.text
     assert caplog.text.index('elo ') < caplog.text.index('uniform ')  # best log loss first
+
+
+def test_main_blends_the_rating_models(history, caplog):
+    """Test that the three rating models of an identity are blended: logged, saved apart, in the calibration."""
+    with caplog.at_level(logging.INFO):
+        assert evaluate.main(['--models', 'elo', 'glicko2', 'bradley_terry', '--identities', 'players']) == 0
+    folder = history / 'predictions' / (START + dt.timedelta(weeks=29)).date().isoformat()
+    report = json.loads((folder / 'evaluation.json').read_text(encoding='utf-8'))
+    assert [row['model'] for row in report['results']] == ['elo', 'glicko2', 'bradley_terry']
+    [blended] = report['blends']
+    assert (blended['model'], blended['identity'], blended['trials']) == ('blend', 'players', [])
+    assert sum(blended['params'].values()) == pytest.approx(1)
+    assert set(blended['evaluation']) == {'all', 'tier 1', 'experienced'}
+    assert 'blend          players' in caplog.text
+    assert '\nblend,players,' in (folder / 'calibration.csv').read_text(encoding='utf-8')
 
 
 def test_rerun_replaces_the_report(history):

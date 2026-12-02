@@ -103,6 +103,19 @@ def test_tune_keeps_the_other_picks_of_the_same_seasons(history):
     assert saved['first_team_share'] == 1.0  # the new tuning's report
 
 
+def test_tune_saves_the_blends(history):
+    """Test that the three rating models of an identity are blended apart, the other saved blends kept."""
+    blends = [{'model': 'blend', 'identity': identity, 'params': {'elo': 1}} for identity in ('lineup', 'name')]
+    content = {'tuning_season': 2026, 'evaluation_season': 2027, 'results': [], 'blends': blends}
+    predict.write_json(content, _path())
+    assert predict.main([*TUNE, '--models', 'elo', 'glicko2', 'bradley_terry', '--identities', 'name']) == 0
+    saved = _saved()
+    assert _tasks(saved) == [('elo', 'name'), ('glicko2', 'name'), ('bradley_terry', 'name')]
+    assert [blend['identity'] for blend in saved['blends']] == ['lineup', 'name']
+    assert saved['blends'][0]['params'] == {'elo': 1}
+    assert set(saved['blends'][1]['params']) == {'elo', 'glicko2', 'bradley_terry'}
+
+
 def test_tune_drops_picks_of_other_seasons(history):
     """Test that picks saved that day on other seasons are replaced, not merged."""
     _save(LAST_DAY, (2025, 2026), ('glicko2', 'name', 1))

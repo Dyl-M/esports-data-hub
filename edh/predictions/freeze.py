@@ -4,14 +4,14 @@ The teams and their rosters are read from the event's placements on Liquipedia (
 pair is forecast for the event's first day with every model and identity, as tuned by `predict --tune`, from the cached
 history (some events' matches can be left out of it, to compare the forecasts with and without them). A frozen file is
 never overwritten. Each event gets its own script in `_scripts/` (event page, day, file).
-`game_chances` and `best_pick` read a frozen file back.
+`game_chances`, `blend_weights`, `blend_chances` and `best_pick` read a frozen file back.
 """
 
 # Standard library
 import datetime as dt
 import logging
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from itertools import product
 from pathlib import Path
@@ -23,6 +23,7 @@ from liquipydia import LiquipediaError, Placement
 # Local
 from ..exceptions import ConfigurationError, DataSourceError
 from ..lpdb import LPDB_MAX_PAGE_SIZE, LpdbPlacementClient, page_condition
+from .blend import combine
 from .constants import IDENTITIES, IDENTITY_NAME, PLAYER_KEY, TBD_TEAM, WIKI
 from .evaluate import write_json
 from .forecast import Forecast
@@ -223,15 +224,59 @@ def game_chances(frozen: Mapping[str, Any], model: str, identity: str) -> dict[t
     """
     if not any(pick['model'] == model and pick['identity'] == identity for pick in frozen['picks']):
         raise DataSourceError(f'The frozen file holds no {model} / {identity} forecast')
+    return _chances(frozen, lambda probabilities: float(probabilities[model][identity]))
+
+
+def blend_weights(frozen: Mapping[str, Any], tunings: Sequence[Mapping[str, Any]]) -> dict[str, dict[str, float]]:
+    """Return the blends' weights of the tuning that set the frozen picks.
+
+    Args:
+        frozen: A frozen file's content.
+        tunings: Saved tunings (`forecast_params.json` contents); the first whose every pick is the frozen file's gives
+            the weights.
+
+    Returns:
+        Each blended identity's weights by model; none when no tuning holds the frozen picks or blends.
+    """
+    matching = _matching(frozen, tunings)
+    blends = matching[0].get('blends', []) if matching else []
+    return {blend['identity']: blend['params'] for blend in blends}
+
+
+def blend_chances(
+    frozen: Mapping[str, Any], identity: str, weights: Mapping[str, float]
+) -> dict[tuple[str, str], float]:
+    """Return the blend's per-game chance of every ordered pair of teams, from the frozen models' chances.
+
+    Args:
+        frozen: A frozen file's content.
+        identity: The identity blended.
+        weights: The blend's weights by model (`blend_weights`).
+
+    Returns:
+        The chance that the first team of the pair wins a game, both orders given.
+    """
+    return _chances(
+        frozen, lambda probabilities: combine({model: probabilities[model][identity] for model in weights}, weights)
+    )
+
+
+def _chances(
+    frozen: Mapping[str, Any], chance: Callable[[Mapping[str, Mapping[str, float]]], float]
+) -> dict[tuple[str, str], float]:
+    """Both orders of every frozen pair, with the chance read from its probabilities by model and identity."""
     chances = {}
     for pair in frozen['pairs']:
-        chance = float(pair['game_probability'][model][identity])
-        chances[pair['first'], pair['second']], chances[pair['second'], pair['first']] = chance, 1 - chance
+        first = chance(pair['game_probability'])
+        chances[pair['first'], pair['second']], chances[pair['second'], pair['first']] = first, 1 - first
     return chances
 
 
 def best_pick(frozen: Mapping[str, Any], tunings: Sequence[Mapping[str, Any]]) -> Task:
-    """Return the frozen model and identity with the lowest tuning log loss, from the tuning that set the frozen picks.
+    """Return the frozen model or blend, and identity, with the lowest tuning log loss, from the tuning of the picks.
+
+    A blend starts from its best model and only lowers the tuning log loss, so when the tuning holds blends the pick is
+    one of them (the blend on players for the RLCS 2027 Kick-Off).
 
     Args:
         frozen: A frozen file's content.
@@ -239,18 +284,24 @@ def best_pick(frozen: Mapping[str, Any], tunings: Sequence[Mapping[str, Any]]) -
             them.
 
     Returns:
-        The model and identity.
+        The model (`blend` for a blend, read with `blend_chances`) and identity.
 
     Raises:
         DataSourceError: If no tuning holds the frozen picks.
     """
+    matching = _matching(frozen, tunings)
+    if not matching:
+        raise DataSourceError('No saved tuning holds the frozen picks: pass the model and identity')
+    candidates = [*matching[0]['results'], *matching[0].get('blends', [])]
+    best = min(candidates, key=lambda result: result['tuning']['log_loss'])
+    return best['model'], best['identity']
+
+
+def _matching(frozen: Mapping[str, Any], tunings: Sequence[Mapping[str, Any]]) -> list[Mapping[str, Any]]:
+    """The saved tunings whose picks are exactly the frozen file's."""
     picks = {(pick['model'], pick['identity']): pick['params'] for pick in frozen['picks']}
-    matching = [
+    return [
         tuning
         for tuning in tunings
         if {(result['model'], result['identity']): result['params'] for result in tuning['results']} == picks
     ]
-    if not matching:
-        raise DataSourceError('No saved tuning holds the frozen picks: pass the model and identity')
-    best = min(matching[0]['results'], key=lambda result: result['tuning']['log_loss'])
-    return best['model'], best['identity']
