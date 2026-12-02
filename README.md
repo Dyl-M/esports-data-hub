@@ -46,8 +46,9 @@ uv run python -m edh.scenarios.run cdf_slash_2026 --source csv # offline, from t
 Per-game win probabilities learned from past results, to replace the equally likely scores of the league play scenarios.
 It holds the match history (Rocket League tiers 1 to 3 since September 2023, fetched from Liquipedia and cached
 locally), the lineups ratings follow (a core of players kept together, whatever the team is called), and four rating
-baselines (uniform, Elo, Glicko-2, Bradley–Terry) compared by a walk-forward evaluation, which also forecast matches
-not played yet, and freeze every pair of an event's teams before it starts.
+baselines (uniform, Elo, Glicko-2, Bradley–Terry) compared by a walk-forward evaluation, with adjustments against
+ratings inflated by weak opposition (regions' strength, roster continuity over the off-season, qualifiers' weight).
+They also forecast matches not played yet, and freeze every pair of an event's teams before it starts.
 
 ```bash
 uv run python -m edh.predictions.run        # update the local match history, then summarize it
@@ -72,8 +73,8 @@ uv run python -m _scripts.kickoff_cards_2027    # the Kick-Off's placement card 
 The project uses [uv](https://docs.astral.sh/uv/) and Python 3.13.
 
 ```bash
-uv sync                                   # install dependencies (dev tools included)
-uv run playwright install chromium        # once, only to render cards
+uv sync                                          # install dependencies (dev tools included)
+uv run playwright install --only-shell chromium  # once, only to render cards
 ```
 
 Liquipedia data needs an [LPDB API key](https://liquipedia.net/api), read from the `LPDB_API_KEY` environment variable,
