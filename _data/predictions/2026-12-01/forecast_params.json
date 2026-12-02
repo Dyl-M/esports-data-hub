@@ -8423,5 +8423,237 @@
         }
       ]
     }
+  ],
+  "blends": [
+    {
+      "model": "blend",
+      "identity": "name",
+      "params": {
+        "elo": 0.2768,
+        "glicko2": 0.4628,
+        "bradley_terry": 0.2604
+      },
+      "at_bound": [],
+      "tuning": {
+        "matches": 10518,
+        "log_loss": 0.5478342160325518,
+        "brier": 0.18716818497650678,
+        "accuracy": 0.6989922038410344,
+        "game_log_loss": 0.6237682321610709
+      },
+      "evaluation": {
+        "all": {
+          "matches": 1351,
+          "log_loss": 0.6078636476071796,
+          "brier": 0.2106397167278163,
+          "accuracy": 0.6539600296076981,
+          "game_log_loss": 0.6539351336195501
+        },
+        "cross-region": {
+          "matches": 44,
+          "log_loss": 0.41163897474755884,
+          "brier": 0.12502345047476862,
+          "accuracy": 0.8863636363636364,
+          "game_log_loss": 0.6087797124818384
+        },
+        "from last-chance qualifier": {
+          "matches": 976,
+          "log_loss": 0.6134760142732221,
+          "brier": 0.21322180734278884,
+          "accuracy": 0.6552254098360656,
+          "game_log_loss": 0.6573333234856538
+        },
+        "tier 2": {
+          "matches": 83,
+          "log_loss": 0.5022790718489174,
+          "brier": 0.166177409816793,
+          "accuracy": 0.8072289156626506,
+          "game_log_loss": 0.6464307867112397
+        },
+        "experienced": {
+          "matches": 242,
+          "log_loss": 0.5213925360807501,
+          "brier": 0.17385250699306748,
+          "accuracy": 0.743801652892562,
+          "game_log_loss": 0.6289368732042762
+        },
+        "tier 3": {
+          "matches": 620,
+          "log_loss": 0.6138201205869039,
+          "brier": 0.2127787510944161,
+          "accuracy": 0.6491935483870968,
+          "game_log_loss": 0.6496149983354597
+        },
+        "inexperienced": {
+          "matches": 1109,
+          "log_loss": 0.6267329072910353,
+          "brier": 0.21866722327047594,
+          "accuracy": 0.6343552750225429,
+          "game_log_loss": 0.6596276825014621
+        },
+        "tier 1": {
+          "matches": 648,
+          "log_loss": 0.6156885033795676,
+          "brier": 0.21428812747831472,
+          "accuracy": 0.6388888888888888,
+          "game_log_loss": 0.6586888194728244
+        }
+      },
+      "trials": []
+    },
+    {
+      "model": "blend",
+      "identity": "lineup",
+      "params": {
+        "elo": 0.0303,
+        "glicko2": 0.77,
+        "bradley_terry": 0.1997
+      },
+      "at_bound": [],
+      "tuning": {
+        "matches": 10518,
+        "log_loss": 0.5235733450804357,
+        "brier": 0.17724151105606048,
+        "accuracy": 0.7213823920897509,
+        "game_log_loss": 0.6113226054739753
+      },
+      "evaluation": {
+        "all": {
+          "matches": 1351,
+          "log_loss": 0.5848760680056824,
+          "brier": 0.2015309526739377,
+          "accuracy": 0.6632124352331606,
+          "game_log_loss": 0.6405190800478083
+        },
+        "cross-region": {
+          "matches": 44,
+          "log_loss": 0.39574020170172014,
+          "brier": 0.11662752669380973,
+          "accuracy": 0.8636363636363636,
+          "game_log_loss": 0.6048907571063071
+        },
+        "from last-chance qualifier": {
+          "matches": 976,
+          "log_loss": 0.576795039540654,
+          "brier": 0.1981484848972637,
+          "accuracy": 0.6782786885245902,
+          "game_log_loss": 0.6387113432828444
+        },
+        "tier 2": {
+          "matches": 83,
+          "log_loss": 0.5170629468471476,
+          "brier": 0.16921870768459932,
+          "accuracy": 0.7831325301204819,
+          "game_log_loss": 0.6504945087104959
+        },
+        "experienced": {
+          "matches": 242,
+          "log_loss": 0.518708656255867,
+          "brier": 0.173031477648037,
+          "accuracy": 0.7272727272727273,
+          "game_log_loss": 0.6268137274162886
+        },
+        "tier 3": {
+          "matches": 620,
+          "log_loss": 0.5940932632303966,
+          "brier": 0.20531249078018146,
+          "accuracy": 0.6451612903225806,
+          "game_log_loss": 0.6415958974278528
+        },
+        "inexperienced": {
+          "matches": 1109,
+          "log_loss": 0.599314763806815,
+          "brier": 0.20774995443793082,
+          "accuracy": 0.6492335437330928,
+          "game_log_loss": 0.6436400328062288
+        },
+        "tier 1": {
+          "matches": 648,
+          "log_loss": 0.5847430865501833,
+          "brier": 0.20205157413727792,
+          "accuracy": 0.6651234567901234,
+          "game_log_loss": 0.6381768231980124
+        }
+      },
+      "trials": []
+    },
+    {
+      "model": "blend",
+      "identity": "players",
+      "params": {
+        "elo": 0.574,
+        "glicko2": 0.0,
+        "bradley_terry": 0.426
+      },
+      "at_bound": [
+        "glicko2"
+      ],
+      "tuning": {
+        "matches": 10518,
+        "log_loss": 0.4689972323700834,
+        "brier": 0.15485817195686977,
+        "accuracy": 0.7722000380300438,
+        "game_log_loss": 0.5876377709102222
+      },
+      "evaluation": {
+        "all": {
+          "matches": 1351,
+          "log_loss": 0.5030681787819741,
+          "brier": 0.16755137606680354,
+          "accuracy": 0.7413027387120651,
+          "game_log_loss": 0.6067181968933338
+        },
+        "cross-region": {
+          "matches": 44,
+          "log_loss": 0.348514899759158,
+          "brier": 0.1036041787555341,
+          "accuracy": 0.9090909090909091,
+          "game_log_loss": 0.5922999344762686
+        },
+        "from last-chance qualifier": {
+          "matches": 976,
+          "log_loss": 0.494145327314175,
+          "brier": 0.1636941195607843,
+          "accuracy": 0.7551229508196722,
+          "game_log_loss": 0.6032523608475149
+        },
+        "tier 2": {
+          "matches": 83,
+          "log_loss": 0.4951207326948297,
+          "brier": 0.16303585978171153,
+          "accuracy": 0.8072289156626506,
+          "game_log_loss": 0.6443163159325773
+        },
+        "experienced": {
+          "matches": 242,
+          "log_loss": 0.5112579603624466,
+          "brier": 0.17058526949639105,
+          "accuracy": 0.7479338842975206,
+          "game_log_loss": 0.6245871847213077
+        },
+        "tier 3": {
+          "matches": 620,
+          "log_loss": 0.5174066537149552,
+          "brier": 0.17325304597741176,
+          "accuracy": 0.7217741935483871,
+          "game_log_loss": 0.6095617518070062
+        },
+        "inexperienced": {
+          "matches": 1109,
+          "log_loss": 0.5012810488067951,
+          "brier": 0.16688933620209634,
+          "accuracy": 0.7398557258791705,
+          "game_log_loss": 0.6026491102852549
+        },
+        "tier 1": {
+          "matches": 648,
+          "log_loss": 0.49036722749615047,
+          "brier": 0.1626744509234164,
+          "accuracy": 0.7515432098765432,
+          "game_log_loss": 0.5989256518593062
+        }
+      },
+      "trials": []
+    }
   ]
 }
