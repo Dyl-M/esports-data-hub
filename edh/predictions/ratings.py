@@ -123,18 +123,28 @@ class _RegionOffsets:
 
     def edge(self, regions: Regions) -> float:
         """The first side's advantage from the regions: its region's offset minus the other's."""
-        first, second = regions
-        if first is None or second is None or first == second:
+        crossing = _crossing(regions)
+        if crossing is None:
             return 0.0
+        first, second = crossing
         return self.offsets.get(first, 0.0) - self.offsets.get(second, 0.0)
 
     def learn(self, regions: Regions, surprise: float) -> None:
         """Move both regions' offsets after a cross-region series, by the first side's games won minus expected."""
-        first, second = regions
-        if first is None or second is None or first == second:
+        crossing = _crossing(regions)
+        if crossing is None:
             return
+        first, second = crossing
         self.offsets[first] = self.offsets.get(first, 0.0) + self.region_rate * surprise
         self.offsets[second] = self.offsets.get(second, 0.0) - self.region_rate * surprise
+
+
+def _crossing(regions: Regions) -> tuple[str, str] | None:
+    """Both regions of a cross-region series; None when one is unknown or both are the same."""
+    first, second = regions
+    if first is None or second is None or first == second:
+        return None
+    return first, second
 
 
 def _pull(shrink: float, keep: float, continuity: float) -> float:

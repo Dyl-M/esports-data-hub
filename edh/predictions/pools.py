@@ -17,7 +17,8 @@ from dataclasses import dataclass, field
 from .constants import LCQ_PAGE_PATTERNS, RLCS_REGIONS, RLCS_ROOT
 from .models import PlayedMatch
 
-REGION_SEGMENT = re.compile('/({})(/|$)'.format('|'.join(map(re.escape, RLCS_REGIONS))))
+_REGIONS = '|'.join(map(re.escape, RLCS_REGIONS))
+REGION_SEGMENT = re.compile(f'/({_REGIONS})(/|$)')
 LCQ_PAGE = re.compile('|'.join(LCQ_PAGE_PATTERNS))
 
 
