@@ -296,7 +296,7 @@ def results(matches: Iterable[Match]) -> dict[str, Result]:
 
 def _result(match: Match) -> Result | None:
     """A match's result once finished with a winner and both teams named; None otherwise."""
-    names = [name for name in _names(match) if name is not None and name]
+    names: list[str] = [str(name) for name in _names(match) if name]
     index = WINNER_INDEX.get(match.winner or '')
     if match.finished != 1 or index is None or len(names) != len(WINNER_INDEX):
         return None

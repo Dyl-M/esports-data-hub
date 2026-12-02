@@ -10,7 +10,7 @@ from PIL import Image
 
 # Local
 from edh.brackets.bracket import Result, from_lpdb
-from edh.brackets.simulate import predicted_path, simulate, with_results
+from edh.brackets.simulate import SeriesChance, predicted_path, simulate, with_results
 from edh.exceptions import VisualError
 from edh.visuals.brackets.cards import (
     BracketOutlook,
@@ -45,7 +45,7 @@ def _chance(first, second, _match):
     return 0.75 if STRENGTH[first] > STRENGTH[second] else 0.25
 
 
-def _outlook(chance=_chance, played=None):
+def _outlook(chance: SeriesChance = _chance, played=None):
     """The 4-team bracket's outlook, A's first match played unless other results are given."""
     played = PLAYED if played is None else played
     bracket = from_lpdb(four_teams())
