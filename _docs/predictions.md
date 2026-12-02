@@ -183,6 +183,27 @@ $q$.
   the edge it was played with. Tuned: $h$, $\lambda$, $\eta$ and $q$; no season shrinkage, the half-life already lets old
   results fade.
 
+### The blend
+
+The three models err differently: Elo reacts fast to recent form (and keeps the points won against opponents later
+found weak), Bradley–Terry refits every strength on all past games (steadier against a streak, slower to credit a real
+improvement), Glicko-2 tracks how sure each rating is. The **blend** of an identity pools its three models' per-game
+probabilities in log-odds:
+
+$$
+p = \sigma\left( \sum_{m} w_m \, \mathrm{logit}(p_m) \right), \quad w_m \geq 0, \quad \sum_m w_m = 1,
+$$
+
+with $\mathrm{logit}(p) = \ln(p / (1 - p))$, $\sigma$ its inverse, each $p_m$ clipped like the log losses. The weights
+are convex (a weighted mean of log-odds, no recalibration) and there is no intercept, since the ratings ignore which
+team is listed first. A weight of 0 drops a model; equal log-odds give back the same $p$.
+
+The blend is built from the models' predictions only: no replay of its own, no change to the models. Each model is
+tuned first; the weights are then fitted on the **tuning season** with each model's picked hyperparameters, by the
+same criterion, the series log loss (SLSQP under the simplex constraint, from the best single model, so the blend is
+never worse than it on that season), rounded to 4 decimals, and the evaluation season is scored once with them, like
+every model.
+
 ## Walk-forward evaluation
 
 Matches are taken in date order. Each one is predicted with the ratings built from the matches **before** it, then
@@ -209,6 +230,8 @@ identity on the tier 1 and 2 series too, so they are both learned from and score
   not depend on how many worker processes tune the models. A pick on a bound is reported: the optimum may lie beyond.
 - **Evaluation**: **RLCS 2026** is scored once, with the hyperparameters picked on 2025. The ratings keep learning
   through 2026 (each match still predicted before it is learned from).
+- **Blends**: once every model is tuned, each identity's blend is fitted on RLCS 2025 and scored on RLCS 2026 the same
+  way ([the blend](#the-blend)).
 
 For each series, with $y = 1$ when the first team won and $\hat{p}$ its predicted series probability:
 
@@ -258,7 +281,8 @@ the walk-forward evaluation would make** for that match, so the evaluation's sco
 - **Hyperparameters**: picked like the evaluation's, but on the **season before the forecast's** (RLCS 2026 for the
   Kick-Off), and scored on the matches of the forecast's season played so far as a check (on the tuning season itself,
   in-sample, before the first of them). The forecasts use these picks, not the evaluation's (picked on RLCS 2025): the
-  evaluation measures the method, the forecasts use its most recent fit.
+  evaluation measures the method, the forecasts use its most recent fit. The blends' weights are fitted on the same
+  season, from these picks.
 
 A forecast keeps the per-game probability $p$: a series' probability follows from it and the series length
 ([series](#rating-models)), so the length of a round needs not be known when the forecast is made.
@@ -273,6 +297,9 @@ under that name is a cold start there. An event can be frozen more than once bef
 models or a different history: the RLCS 2027 Kick-Off was frozen before the region, roster continuity and qualifier
 adjustments, then again with them, and with them but its regional Opens left out of the history. Its only 2027
 results being the Opens, the last two tell whether the Open winners' gains were real form or weak opposition.
+A frozen file holds every model's $p$ for every pair, so a blend needs no freeze of its own: it is computed from the
+file with the weights of the tuning whose picks the file used, those weights saved before the event starts so the
+event stays out of sample.
 
 ## Model limits
 
@@ -295,3 +322,8 @@ results being the Opens, the last two tell whether the Open winners' gains were 
 - **No LAN / online effect**, and every tier weighs the same (only qualifiers get their own weight). Region offsets are learned only from cross-region
   series, which are rare outside the international events: between two of them, an offset stays where the last one
   left it.
+- **The blend's weights see the tuning season twice**: the models' hyperparameters were picked on it too, so their
+  predictions there are slightly optimistic and the weights may lean toward the model that fits that season best. With
+  two free weights the room to overfit is small, and the evaluation season sees neither. One set of weights holds for
+  the whole season: a model better in some contexts (new rosters, cross-region series) is not weighted by context.
+  Models that agree add nothing: on players, Glicko-2 gets a weight of 0 next to Elo and Bradley–Terry.
