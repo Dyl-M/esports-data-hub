@@ -2,14 +2,17 @@
 
 The teams and their rosters are read from the event's placements on Liquipedia (every slot must be filled), then each
 pair is forecast for the event's first day with every model and identity, as tuned by `predict --tune`, from the cached
-history. A frozen file is never overwritten. Each event gets its own script in `_scripts/` (event page, day, file).
+history (some events' matches can be left out of it, to compare the forecasts with and without them). A frozen file is
+never overwritten. Each event gets its own script in `_scripts/` (event page, day, file).
 `game_chances` and `best_pick` read a frozen file back.
 """
 
 # Standard library
 import datetime as dt
 import logging
+import re
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from itertools import product
 from pathlib import Path
 from typing import Any
@@ -35,21 +38,33 @@ PLACEMENT_FIELDS = 'opponentname, opponentplayers, qualifier'
 # === Freezing ===
 
 
-def freeze(
-    client: LpdbPlacementClient, page: str, day: dt.date, path: Path, now: dt.datetime | None = None
-) -> dict[str, Any]:
+@dataclass(frozen=True)
+class Event:
+    """An event to freeze.
+
+    Attributes:
+        page: The event's page.
+        day: The event's first day: every forecast is for its start (UTC).
+        left_out: Patterns (regular expressions) of the pages whose matches are left out of the history.
+    """
+
+    page: str
+    day: dt.date
+    left_out: tuple[str, ...] = ()
+
+
+def freeze(client: LpdbPlacementClient, event: Event, path: Path, now: dt.datetime | None = None) -> dict[str, Any]:
     """Forecast every pair of an event's teams with each model and identity, and save the frozen file.
 
     Args:
         client: An open LPDB client.
-        page: The event's page.
-        day: The event's first day: every forecast is for its start (UTC).
+        event: The event, and the pages left out of the history.
         path: The frozen file to write.
         now: The time of the freeze, timezone-aware (None: the current time).
 
     Returns:
-        The frozen file's content: the event, the day forecast, when it was frozen, the day of the latest match before
-        the event, then the forecasts (`forecasts_content`).
+        The frozen file's content: the event, the day forecast, when it was frozen, the pages left out of the history,
+        the day of the latest match before the event, then the forecasts (`forecasts_content`).
 
     Raises:
         ConfigurationError: If the file is already frozen, or the event has started.
@@ -57,13 +72,19 @@ def freeze(
             event, or a model or identity was never tuned.
     """
     now = now or dt.datetime.now(dt.UTC)
+    page, day = event.page, event.day
     when = dt.datetime.combine(day, dt.time(), dt.UTC)
     if path.exists():
         raise ConfigurationError(f'Already frozen: {path} (delete it to freeze again)', file_path=str(path))
     if now >= when:
         raise ConfigurationError(f'Too late to freeze: the event started on {day}', file_path=str(path))
     teams = event_teams(client, page)
-    matches = [match for match in read_history() if match.played_at < when]
+    left_out = [re.compile(pattern) for pattern in event.left_out]
+    matches = [
+        match
+        for match in read_history()
+        if match.played_at < when and not any(pattern.search(match.page) for pattern in left_out)
+    ]
     if not matches:
         raise DataSourceError(f'No match cached before {day}: run `python -m edh.predictions.run`')
     picks = select_picks(latest_picks(), list(product(MODELS, IDENTITIES)))
@@ -72,6 +93,7 @@ def freeze(
         'event': page,
         'forecast_day': day.isoformat(),
         'frozen_at': now.isoformat(timespec='seconds'),
+        'left_out': list(event.left_out),
         'history_through': max(match.played_at for match in matches).date().isoformat(),
         **forecasts_content(teams, picks, pairs),
     }

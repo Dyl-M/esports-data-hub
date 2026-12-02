@@ -17,6 +17,7 @@ from .conftest import FakeMatches, make_match, make_opponent, use_history
 
 PAGE = 'Some/Event'
 DAY = dt.date(2026, 12, 9)
+EVENT = freeze.Event(PAGE, DAY)
 NOW = dt.datetime(2026, 12, 8, 23, 59, 59, 999_999, tzinfo=dt.UTC)  # the last moment to freeze
 START = dt.datetime(2026, 10, 1, 18, tzinfo=dt.UTC)  # RLCS 2027
 PARAMS = {
@@ -137,10 +138,10 @@ def test_event_teams_lpdb_error():
 def test_freeze_every_pair(history, caplog):
     """Test that every pair is forecast with each model and identity, saved with the event, picks and cold starts."""
     path = history / 'predictions' / 'event' / 'frozen.json'
-    content = freeze.freeze(FakePlacementClient(PLACEMENTS), PAGE, DAY, path, NOW)
+    content = freeze.freeze(FakePlacementClient(PLACEMENTS), EVENT, path, NOW)
     assert json.loads(path.read_text(encoding='utf-8')) == content
     assert (content['event'], content['forecast_day']) == (PAGE, '2026-12-09')
-    assert content['frozen_at'] == '2026-12-08T23:59:59+00:00'
+    assert (content['frozen_at'], content['left_out']) == ('2026-12-08T23:59:59+00:00', [])
     assert content['history_through'] == LAST_DAY_BEFORE  # the matches of the event's days are left out
     assert 'Never seen under their name (cold starts for the name and lineup identities): Team C' in caplog.text
     assert content['picks'][:2] == [
@@ -168,9 +169,18 @@ def test_freeze_every_pair(history, caplog):
 
 def test_freeze_known_teams_without_warning(history, caplog):
     """Test that no warning is logged when every team was seen under its name."""
-    content = freeze.freeze(FakePlacementClient(PLACEMENTS[:3]), PAGE, DAY, history / 'frozen.json', NOW)
+    content = freeze.freeze(FakePlacementClient(PLACEMENTS[:3]), EVENT, history / 'frozen.json', NOW)
     assert [team['team'] for team in content['teams']] == ['Team A', 'Team B']
     assert 'Never seen' not in caplog.text
+
+
+def test_freeze_leaves_pages_out(history):
+    """Test that the matches of the pages left out are not in the history the forecasts learn from."""
+    path = history / 'frozen.json'
+    content = freeze.freeze(FakePlacementClient(PLACEMENTS[:3]), freeze.Event(PAGE, DAY, ('^Other/',)), path, NOW)
+    assert content['left_out'] == ['^Other/']
+    with pytest.raises(DataSourceError, match='No match cached before 2026-12-09'):  # every match is on Some/Page
+        freeze.freeze(FakePlacementClient(PLACEMENTS), freeze.Event(PAGE, DAY, ('^Some/',)), history / 'x.json', NOW)
 
 
 def test_freeze_never_overwrites(history):
@@ -179,7 +189,7 @@ def test_freeze_never_overwrites(history):
     path.write_text('{}', encoding='utf-8')
     client = FakePlacementClient(PLACEMENTS)
     with pytest.raises(ConfigurationError, match='Already frozen') as error:
-        freeze.freeze(client, PAGE, DAY, path, NOW)
+        freeze.freeze(client, EVENT, path, NOW)
     assert error.value.file_path == str(path)
     assert path.read_text(encoding='utf-8') == '{}'
     assert client.placements.queries == []
@@ -190,7 +200,7 @@ def test_freeze_too_late(history):
     path = history / 'frozen.json'
     client = FakePlacementClient(PLACEMENTS)
     with pytest.raises(ConfigurationError, match='Too late to freeze: the event started on 2026-12-09') as error:
-        freeze.freeze(client, PAGE, DAY, path, dt.datetime(2026, 12, 9, tzinfo=dt.UTC))
+        freeze.freeze(client, EVENT, path, dt.datetime(2026, 12, 9, tzinfo=dt.UTC))
     assert error.value.file_path == str(path)
     assert not path.exists()
     assert client.placements.queries == []
@@ -198,8 +208,9 @@ def test_freeze_too_late(history):
 
 def test_freeze_now_by_default(history):
     """Test that the freeze's time is the current one when not given (too late for an event already started)."""
+    event = freeze.Event(PAGE, dt.datetime.now(dt.UTC).date())
     with pytest.raises(ConfigurationError, match='Too late'):
-        freeze.freeze(FakePlacementClient(PLACEMENTS), PAGE, dt.datetime.now(dt.UTC).date(), history / 'frozen.json')
+        freeze.freeze(FakePlacementClient(PLACEMENTS), event, history / 'frozen.json')
 
 
 def test_freeze_without_history_before_the_event(history):
@@ -208,7 +219,9 @@ def test_freeze_without_history_before_the_event(history):
     with pytest.raises(
         DataSourceError, match=r'No match cached before 2026-10-01: run `python -m edh.predictions.run`'
     ):
-        freeze.freeze(FakePlacementClient(PLACEMENTS), PAGE, START.date(), path, NOW - dt.timedelta(days=90))
+        freeze.freeze(
+            FakePlacementClient(PLACEMENTS), freeze.Event(PAGE, START.date()), path, NOW - dt.timedelta(days=90)
+        )
     assert not path.exists()
 
 

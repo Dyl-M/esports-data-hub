@@ -11,7 +11,7 @@ project's README. Nothing here runs on its own.
   (`logos.json`) so an unchanged address is not downloaded again; a failed download is logged and the card is drawn
   without it. On a card, logos are cropped to their drawn content and sized to cover the same area; team watermarks
   are grayscale
-- **PNG export** needs Playwright's Chromium (`uv run playwright install chromium`)
+- **PNG export** needs Playwright's Chromium (`uv run playwright install --only-shell chromium`)
 
 ## Module map
 

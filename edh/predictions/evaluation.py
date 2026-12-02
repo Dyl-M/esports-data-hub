@@ -16,16 +16,20 @@ from .constants import (
     CALIBRATION_BINS,
     EXPERIENCED_MATCHES,
     GROUP_ALL,
+    GROUP_CROSS_REGION,
     GROUP_EXPERIENCED,
+    GROUP_FROM_LCQ,
     GROUP_INEXPERIENCED,
     GROUP_TIER,
     IDENTITY_LINEUP,
     IDENTITY_PLAYERS,
     PROBABILITY_FLOOR,
+    QUALIFIER_TIER_TYPE,
 )
 from .lineups import season_of
 from .models import Lineups, PlayedMatch, start_order
-from .ratings import Members, RatingModel
+from .pools import Pools
+from .ratings import Context, Members, RatingModel, Regions
 from .series import series_probability
 
 # === Predictions ===
@@ -43,6 +47,8 @@ class Prediction:
         game_probability: Predicted probability that the first team wins a game.
         series_probability: Predicted probability that the first team wins the series.
         games: Games won by the first and second teams.
+        cross_region: Whether the two sides came from different RLCS regions (`pools.py`).
+        from_lcq: Whether a side came through a last-chance qualifier (`pools.py`).
     """
 
     match_id: str
@@ -52,6 +58,8 @@ class Prediction:
     game_probability: float
     series_probability: float
     games: tuple[int, int]
+    cross_region: bool = False
+    from_lcq: bool = False
 
     @property
     def first_won(self) -> bool:
@@ -96,8 +104,10 @@ class Replay:
         self.model = model
         self._lineups, self._identity = lineups, identity
         self._seasons: dict[str, int] = {}  # season of each member's latest match
+        self._rosters: dict[str, frozenset[str]] = {}  # roster of each member's latest match with a known roster
         self._played: Counter[int] = Counter()  # matches played by each lineup
         self._predecessors = _predecessors(identity, lineups)
+        self._pools = Pools()
 
     @property
     def members(self) -> frozenset[str]:
@@ -115,42 +125,76 @@ class Replay:
         """
         season = season_of(match.played_at.date())
         first, second = (_members(self._identity, match, index, self._lineups) for index in (0, 1))
-        for members in (first, second):
-            self.register(members, season)
+        rosters = self._lineups.rosters[match.match_id]
+        for members, roster in ((first, rosters[0]), (second, rosters[1])):
+            self.register(members, season, roster)
         lineup_ids = self._lineups.sides[match.match_id]
+        pools = [self._pools.side(roster) for roster in rosters]
+        regions = (pools[0].region, pools[1].region)
         prediction = None
         if not match.walkover:
             self.model.prepare(match.played_at)
-            p = self.model.game_probability(first, second)
+            p = self.model.game_probability(first, second, regions)
             games = (match.opponents[0].score, match.opponents[1].score)
             experienced = min(self._played[lineup_id] for lineup_id in lineup_ids) >= EXPERIENCED_MATCHES
             prediction = Prediction(
-                match.match_id, season, match.tier, experienced, p, series_probability(p, max(games)), games
+                match.match_id,
+                season,
+                match.tier,
+                experienced,
+                p,
+                series_probability(p, max(games)),
+                games,
+                cross_region=None not in regions and regions[0] != regions[1],
+                from_lcq=any(pool.from_lcq for pool in pools),
             )
-            self.model.update(first, second, games, match.played_at)
+            qualifier = match.tier_type == QUALIFIER_TIER_TYPE
+            self.model.update(first, second, games, Context(match.played_at, regions, qualifier))
         self._played.update(lineup_ids)
+        self._pools.record(match)
         return prediction
 
-    def register(self, members: Members, season: int) -> None:
+    def register(self, members: Members, season: int, roster: frozenset[str] = frozenset()) -> None:
         """Introduce new members, and start a new season for members last seen in an earlier one.
 
         A new member inheriting from a predecessor last seen in an earlier season starts the new season too, like the
         predecessor would have: a lineup renamed over the off-season is pulled toward the mean as if it had kept its
-        name.
+        name. A new season's pull is told how much of the roster stayed together since the member's (or its
+        predecessor's) latest match.
 
         Args:
             members: The members of a side about to play.
             season: RLCS season of the match.
+            roster: Player pages of the side's roster (empty when unknown).
         """
         for member in members:
             if member not in self._seasons:
                 inherited = self._predecessors.get(member)
                 self.model.introduce(member, inherited)
                 if inherited is not None and self._seasons.get(inherited, season) != season:
-                    self.model.new_season(member)
+                    self.model.new_season(member, self._continuity(inherited, roster))
             elif self._seasons[member] != season:
-                self.model.new_season(member)
+                self.model.new_season(member, self._continuity(member, roster))
             self._seasons[member] = season
+            if roster:
+                self._rosters[member] = roster
+
+    def regions(self, rosters: tuple[frozenset[str], frozenset[str]]) -> Regions:
+        """Return each side's region now, from its roster's players (`pools.py`).
+
+        Args:
+            rosters: Player pages of each side's roster.
+
+        Returns:
+            Each side's region; None when unknown.
+        """
+        first, second = (self._pools.side(roster) for roster in rosters)
+        return first.region, second.region
+
+    def _continuity(self, member: str, roster: frozenset[str]) -> float:
+        """Share of a roster that was with the member at its latest match (0 when either roster is unknown)."""
+        previous = self._rosters.get(member)
+        return len(roster & previous) / len(roster) if roster and previous else 0.0
 
 
 def _members(identity: str, match: PlayedMatch, index: int, lineups: Lineups) -> Members:
@@ -327,15 +371,20 @@ def _merge(first: CalibrationBin, second: CalibrationBin) -> CalibrationBin:
 
 
 def breakdown(predictions: Sequence[Prediction]) -> dict[str, Scores]:
-    """Score predictions overall, per tier, and for experienced / new lineups.
+    """Score predictions overall, per tier, for experienced / new lineups, across regions and after last-chance events.
 
     Args:
         predictions: Predictions to score.
 
     Returns:
-        Scores per group (`all`, `tier <n>`, `experienced`, `inexperienced`), empty groups left out.
+        Scores per group (`all`, `tier <n>`, `experienced`, `inexperienced`, `cross-region`, `from last-chance
+        qualifier`), empty groups left out.
     """
-    groups: dict[str, list[Prediction]] = {GROUP_ALL: list(predictions)}
+    groups: dict[str, list[Prediction]] = {
+        GROUP_ALL: list(predictions),
+        GROUP_CROSS_REGION: [prediction for prediction in predictions if prediction.cross_region],
+        GROUP_FROM_LCQ: [prediction for prediction in predictions if prediction.from_lcq],
+    }
     for prediction in predictions:
         groups.setdefault(GROUP_TIER.format(prediction.tier), []).append(prediction)
         groups.setdefault(GROUP_EXPERIENCED if prediction.experienced else GROUP_INEXPERIENCED, []).append(prediction)

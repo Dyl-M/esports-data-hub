@@ -20,7 +20,7 @@ from edh.predictions.evaluation import (
     walk_forward,
 )
 from edh.predictions.lineups import identify_lineups
-from edh.predictions.ratings import Elo, Uniform
+from edh.predictions.ratings import NO_REGIONS, Elo, Uniform
 
 from .conftest import make_match, make_opponent
 
@@ -32,23 +32,29 @@ class _Spy(Uniform):
 
     def __init__(self):
         self.calls = []
+        self.continuities = []
+        self.regions = []
+        self.qualifiers = []
 
     def introduce(self, member, predecessor):
         """Record a new member and its predecessor."""
         self.calls.append(('introduce', member, predecessor))
 
-    def new_season(self, member):
+    def new_season(self, member, continuity):
         """Record a member's new season."""
         self.calls.append(('new_season', member))
+        self.continuities.append(continuity)
 
-    def game_probability(self, first, second):
+    def game_probability(self, first, second, regions=NO_REGIONS):
         """Record a prediction, a coin flip."""
         self.calls.append(('predict', first, second))
+        self.regions.append(regions)
         return 0.5
 
-    def update(self, first, second, games, when):
+    def update(self, first, second, games, context):
         """Record what was learned."""
         self.calls.append(('update', first, second, games))
+        self.qualifiers.append(context.qualifier)
 
 
 def _match(day, first, second, games=(3, 1), **kwargs):
@@ -126,6 +132,41 @@ def test_heir_of_an_earlier_season_starts_the_new_season():
     start = model.calls.index(('introduce', '2', '0'))
     calls = model.calls[start:]
     assert calls[:2] == [('introduce', '2', '0'), ('new_season', '2')]
+
+
+def test_new_season_continuity_of_the_roster():
+    """Test that a new season is told the share of the roster kept since the member's latest match."""
+    matches = [_match(0, A, B), _match(140, ('A', 'a1 a2 x'), B), _match(141, ('D', ''), B)]
+    model, _ = _walk(matches, 'lineup')
+    assert model.continuities == [2 / 3, 1.0]  # A kept a1 and a2, B its whole roster; D has no roster at all
+
+
+def test_new_season_continuity_without_a_roster():
+    """Test that a roster missing now or at the member's latest match gives no continuity."""
+    model, _ = _walk([_match(0, A, ('E', '')), _match(140, ('A', ''), ('E', 'e1 e2 e3'))])
+    assert model.continuities == [0.0, 0.0]
+
+
+RLCS = 'Rocket_League_Championship_Series/2026'
+
+
+def test_regions_of_the_sides():
+    """Test that each side's region is passed to the model and marks cross-region and last-chance predictions."""
+    matches = [
+        _match(0, A, B, page=f'{RLCS}/Europe/Open_1'),
+        _match(1, C, ('D', 'd1 d2 d3'), page=f'{RLCS}/Last_Chance_Qualifier/North_America'),
+        _match(2, A, C, page=RLCS),
+        _match(3, A, B, page=RLCS),
+    ]
+    model, predictions = _walk(matches)
+    assert model.regions == [(None, None), (None, None), ('Europe', 'North_America'), ('Europe', 'Europe')]
+    assert [(p.cross_region, p.from_lcq) for p in predictions] == [(False, False)] * 2 + [(True, True), (False, False)]
+
+
+def test_qualifiers_marked_by_tier_type():
+    """Test that a series of a qualifier (Liquipedia tier type) is learned as one."""
+    model, _ = _walk([_match(0, A, B), replace(_match(1, A, B), tier_type='Qualifier')])
+    assert model.qualifiers == [False, True]
 
 
 def test_series_probability_uses_the_winning_score():
@@ -225,13 +266,17 @@ def _rounded(bins):
 
 def test_breakdown_groups():
     """Test the groups: all, each tier, experienced and inexperienced, empty groups left out."""
-    groups = breakdown([_prediction(0.6), _prediction(0.6, tier='2', experienced=False)])
+    groups = breakdown(
+        [_prediction(0.6, cross_region=True), _prediction(0.6, tier='2', experienced=False, from_lcq=True)]
+    )
     assert {name: scores.matches for name, scores in groups.items()} == {
         'all': 2,
         'tier 1': 1,
         'tier 2': 1,
         'experienced': 1,
         'inexperienced': 1,
+        'cross-region': 1,
+        'from last-chance qualifier': 1,
     }
 
 

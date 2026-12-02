@@ -121,22 +121,54 @@ member. Three identities are compared, with the same models:
 | Lineup   | its [lineup](#lineup-identity)                            | its predecessor's rating, else default |
 | Players  | its players (its lineup's latest roster if none recorded) | the default rating                     |
 
-A member's first match of a new season pulls its rating toward the mean by a share $s$ (tuned), since a team's level
-drifts more over an off-season than within a split. A new lineup whose predecessor last played in an earlier season is
-pulled too, as its predecessor would have been: renaming over the off-season doesn't spare a team the shrinkage.
+A member's first match of a new season pulls its rating toward the mean, since a team's level drifts more over an
+off-season than within a split. The pull is $s (1 - k c)$, with $s$ and $k$ tuned and $c$ the roster's **continuity**:
+the share of the side's current roster that was with the member at its latest match (0 when either roster is unknown).
+A team that kept its three players is pulled by $s (1 - k)$, one whose player came back with two new teammates (or
+with a stand-in) by nearly $s$: a rating earned by another roster says less about this one. A new lineup whose
+predecessor last played in an earlier season is pulled too, as its predecessor would have been (its continuity taken
+from the predecessor's latest roster): renaming over the off-season doesn't spare a team the shrinkage.
+
+### Regions
+
+Teams of an RLCS region mostly play each other, so a rating says how a team ranks within its region, and a region
+whose level differs from another's leaves its teams over- or underrated when they meet: in the history, European sides
+won more cross-region series than their ratings predicted in every season, while the smaller regions' sides won fewer.
+Each region $r$ therefore carries an **offset** $o_r$ on the model's rating scale, added to the first side's rating
+when the two sides come from different known regions (the **edge** $o_{r_1} - o_{r_2}$; 0 otherwise). After such a
+series, with $g_1 - (g_1 + g_2) p$ the first side's games won minus expected (the surprise),
+
+$$
+o_{r_1} \leftarrow o_{r_1} + \eta \cdot \text{surprise}, \quad o_{r_2} \leftarrow o_{r_2} - \eta \cdot \text{surprise},
+$$
+
+with the rate $\eta$ tuned: region strength moves over time, so the offsets follow the latest cross-region results
+instead of a fixed table. A side's region is the one most of its players (a strict majority) last played an RLCS
+regional event in (an Open, a regional qualifier: the region is a segment of the event's page); a side without a
+majority, or whose players never played one, has no region and no edge.
+
+### Qualifiers
+
+A qualifier (Liquipedia's tier type `Qualifier`) often lacks the best teams of its region: those already qualified or
+invited, as in the Worlds Last Chance Qualifiers and the Club Championship's Opens. Its winners gain rating against
+opponents rated mostly among themselves. Each game of a qualifier therefore counts $q$ times (tuned; 1 weighs it like
+any other): Elo's step is $q K$ times the surprise, Glicko-2's rating period counts each game $q$ times (its sums of
+expected-score variances and surprises are multiplied by $q$), and Bradley–Terry multiplies the series' time weight by
+$q$.
 
 ### The four models
 
 - **Uniform** (the baseline): $p = 1/2$ for every game, the probability model of the league play scenarios today.
 - **Elo**: ratings $R$, $p = 1 / (1 + 10^{(R_2 - R_1)/400})$. After a series with $g_1$ games won and $g_2$ lost, each
   member of the first side gains $K (g_1 - (g_1 + g_2) p)$ and each member of the second side loses as much: games won
-  minus games expected. Tuned: $K$, $s$, and the starting rating of a new member relative to the mean.
+  minus games expected. Tuned: $K$, $s$, $k$, $\eta$, $q$, and the starting rating of a new member relative to the mean.
 - **Glicko-2** (Glickman): each member carries a rating $\mu$, a deviation $\phi$ (how unsure the rating is) and a
   volatility $\sigma$. A series is one rating period, each game an outcome against the other side (its mean $\mu$ and
   root mean square $\phi$); a member's expected scores come from its own side's mean, so all members of a side get the
   same surprise, the less certain moving more. $p$ combines both deviations:
   $p = 1 / (1 + e^{-g(\phi) (\mu_1 - \mu_2)})$ with $\phi^2 = \phi_1^2 + \phi_2^2$ and
-  $g(\phi) = 1 / \sqrt{1 + 3 \phi^2 / \pi^2}$. Tuned: $\tau$ (how fast volatility moves), the starting deviation, $s$.
+  $g(\phi) = 1 / \sqrt{1 + 3 \phi^2 / \pi^2}$, the edge added to $\mu_1$ (in both sides' expected scores). Tuned: $\tau$
+  (how fast volatility moves), the starting deviation, $s$, $k$, $\eta$, $q$.
 - **Bradley–Terry**: strengths $\theta$ fitted before each match day on **all** past games,
   $p = \sigma(\theta_1 - \theta_2)$ with $\sigma$ the logistic function. The fit maximizes
 
@@ -147,8 +179,9 @@ pulled too, as its predecessor would have been: renaming over the off-season doe
   where $w = 2^{-\text{age} / h}$ fades old games with a half-life $h$ and the prior $\pi_m$ is the predecessor's
   strength when the member appeared (0 otherwise). It is refitted by majorize-minimize steps from the previous day's
   strengths: a side's gap is a weighted sum of strengths whose absolute weights add up to 2, which bounds the
-  curvature per member, so every step increases the objective. Tuned: $h$ and $\lambda$; no season shrinkage, the
-  half-life already lets old results fade.
+  curvature per member, so every step increases the objective. The edge is added to each gap, a past series keeping
+  the edge it was played with. Tuned: $h$, $\lambda$, $\eta$ and $q$; no season shrinkage, the half-life already lets old
+  results fade.
 
 ## Walk-forward evaluation
 
@@ -165,7 +198,7 @@ identity on the tier 1 and 2 series too, so they are both learned from and score
 - **Tuning**: each run is a pass over the whole history with one set of hyperparameters, scored by its series log loss
   on **RLCS 2025**; the lowest is kept. Every combination of a small grid is run first, then a bounded Nelder–Mead
   search starts from the best of them:
-    - each hyperparameter is mapped to $[0, 1]$ over its bounds. $K$, $\tau$, $h$ and $\lambda$ matter by ratio, so
+    - each hyperparameter is mapped to $[0, 1]$ over its bounds. $K$, $\tau$, $h$, $\lambda$ and $q$ matter by ratio, so
       they use a log scale, $x = \ln(v / v_{\min}) / \ln(v_{\max} / v_{\min})$; the others a linear one,
       $x = (v - v_{\min}) / (v_{\max} - v_{\min})$;
     - the first simplex steps $0.1$ along each axis (inward near the upper bound); the search stops when its points
@@ -186,7 +219,10 @@ For each series, with $y = 1$ when the first team won and $\hat{p}$ its predicte
 | Accuracy      | share of series whose winner was given more than $1/2$             | $0.5$                 |
 | Game log loss | the log loss of every game, from $p$                               | $\ln 2$               |
 
-Scores are also split by tier and by experience (both lineups with at least 10 matches before, or not), and series
+Scores are also split by tier, by experience (both lineups with at least 10 matches before, or not), across regions
+(both sides' regions known and different) and after a last-chance event (a side whose players' latest regional event
+was a Worlds Last Chance Qualifier or a Club Championship Open, whose field leaves out the region's best teams), and
+series
 predictions are grouped into 10 bins of predicted probability to check calibration: in a calibrated model, the series
 predicted around 70% are won about 70% of the time.
 
@@ -233,7 +269,10 @@ before its first day and never rewritten. Once the event is played, the series t
 the pairs and scored like the evaluation (log loss of the series from $p$ and the length actually played, uniform as
 the bar): a genuine out-of-sample test, since the file predates every result. Each team takes the roster the event
 lists for it (the players identity); the name and lineup identities follow the team's name, so a team never seen
-under that name is a cold start there.
+under that name is a cold start there. An event can be frozen more than once before it starts, under different
+models or a different history: the RLCS 2027 Kick-Off was frozen before the region, roster continuity and qualifier
+adjustments, then again with them, and with them but its regional Opens left out of the history. Its only 2027
+results being the Opens, the last two tell whether the Open winners' gains were real form or weak opposition.
 
 ## Model limits
 
@@ -249,5 +288,10 @@ under that name is a cold start there.
 - **Picks on a bound**: on players, Elo's starting offset goes as low as the search lets it (a new player is weaker than
   the average rated player); it stops at −400, 10:1 per game against an average side. Glicko-2's $\tau$ stops at 2,
   far above Glickman's suggested 0.3–1.2: much higher, ratings run away until expected scores round to 0 or 1, where
-  the rating period is undefined. Both are better answered by a cold-start prior (P5) than by wider bounds.
-- **No LAN / online or region effect**, and every tier weighs the same.
+  the rating period is undefined. Both are better answered by a cold-start prior (P5) than by wider bounds. The
+  qualifier weight $q$ stops at 1, a qualifier counting at most like a main event: most picks land on or near it (only
+  Elo on players reduces qualifiers clearly, $q \approx 0.75$), so the history doesn't want qualifier results counted
+  much less. Above 1, Glicko-2's ratings run away as at a high $\tau$.
+- **No LAN / online effect**, and every tier weighs the same (only qualifiers get their own weight). Region offsets are learned only from cross-region
+  series, which are rare outside the international events: between two of them, an offset stays where the last one
+  left it.

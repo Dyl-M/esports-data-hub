@@ -15,7 +15,7 @@ from edh.exceptions import DataSourceError
 from edh.predictions import tuning
 from edh.predictions.constants import LOG_SCALE
 from edh.predictions.lineups import identify_lineups
-from edh.predictions.ratings import Elo, Uniform
+from edh.predictions.ratings import NO_REGIONS, Elo, Uniform
 from edh.predictions.series import series_probability
 from edh.predictions.tuning import (
     MODELS,
@@ -40,7 +40,7 @@ class _Fixed(Uniform):
     def __init__(self, p):
         self.p = p
 
-    def game_probability(self, first, second):
+    def game_probability(self, first, second, regions=NO_REGIONS):
         """Return `p`, whoever plays."""
         return self.p
 

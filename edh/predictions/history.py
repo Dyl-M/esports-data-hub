@@ -331,6 +331,7 @@ def to_played_match(match: Match) -> PlayedMatch | None:
         opponents=(first, second),
         games=() if walkover else decided_goals(match),
         walkover=walkover,
+        tier_type=str(match.liquipediatiertype or ''),
     )
 
 

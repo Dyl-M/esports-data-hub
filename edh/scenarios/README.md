@@ -23,8 +23,8 @@ On top of the [shared setup](/README.md#setup):
 
 - **Liquipedia source** (the default): an LPDB API key, as described in the shared setup.
 - **Cards** (`--visual`, `--visual-only`): Playwright's Chromium, installed once with
-  `uv run playwright install chromium`, and the brand files in `edh/assets/` (profile picture, font, social icons),
-  which are kept out of git. Without them, rendering stops with an error naming the missing file.
+  `uv run playwright install --only-shell chromium`, and the brand files in `edh/assets/` (profile picture, font,
+  social icons), which are kept out of git. Without them, rendering stops with an error naming the missing file.
 
 ## Leagues
 

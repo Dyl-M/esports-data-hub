@@ -43,8 +43,10 @@ def _(mo):
     # RLCS 2027 Kick-Off: the frozen forecasts
 
     Before the Kick-Off started (London, December 9 to 13), every pair of its 24 teams was forecast with each rating
-    model and identity, and the file was frozen: `_data/predictions/kickoff_2027/frozen.json`. Nothing here forecasts
-    again; this notebook reads that file, so what it shows is what the models said beforehand.
+    model and identity, and frozen in `_data/predictions/kickoff_2027/`: `frozen.json` (November 23), then, with the
+    rating inflation adjustments (regions, roster continuity, qualifiers' weight), `frozen_adjusted.json` and
+    `frozen_adjusted_no_opens.json` (the regional Opens left out of the history). Nothing here forecasts again; this
+    notebook reads the file picked below, so what it shows is what the models said beforehand.
 
     The Kick-Off is a 24-team double elimination. Upper Bracket rounds 1 and 2, the Upper Bracket quarterfinals and
     Lower Bracket rounds 1 and 2 are best of 5, the rest best of 7 (rulebook of December 1). The forecasts give the
@@ -79,8 +81,23 @@ def _():
 
 
 @app.cell
-def _(constants, json, mo, paths):
-    _path = paths.DATA_DIR / constants.PREDICTIONS_FOLDER / 'kickoff_2027' / constants.FROZEN_JSON
+def _(mo):
+    frozen_file = mo.ui.dropdown(
+        options={
+            'First freeze (Nov 23)': 'frozen.json',
+            'Adjusted': 'frozen_adjusted.json',
+            'Adjusted, Opens left out': 'frozen_adjusted_no_opens.json',
+        },
+        value='Adjusted',
+        label='Frozen file',
+    )
+    mo.output.replace(frozen_file)
+    return (frozen_file,)
+
+
+@app.cell
+def _(constants, frozen_file, json, mo, paths):
+    _path = paths.DATA_DIR / constants.PREDICTIONS_FOLDER / 'kickoff_2027' / frozen_file.value
     mo.stop(not _path.exists(), mo.md(f'No frozen file at `{_path}`: run `python -m _scripts.freeze_kickoff_2027`.'))
     frozen = json.loads(_path.read_text(encoding='utf-8'))
     tasks = [(pick['model'], pick['identity']) for pick in frozen['picks'] if pick['model'] != 'uniform']

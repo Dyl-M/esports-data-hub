@@ -123,12 +123,12 @@ export_bracket_cards(outlook, info, Path('cards'))  # card_portrait / card_squar
   there (every favorite wins, the first team on an even chance) and each side's series chance; played matches show
   their score
 - `CardInfo` holds the theme, the organizers and the logos (`edh.visuals.logos.download_logos`), all optional. The
-  PNGs need Playwright's Chromium (`uv run playwright install chromium`). The templates are public:
+  PNGs need Playwright's Chromium (`uv run playwright install --only-shell chromium`). The templates are public:
   [`edh/visuals/brackets/templates/`](/edh/visuals/brackets/templates/)
 
-The Kick-Off's cards: `uv run python -m _scripts.kickoff_cards_2027` (frozen forecasts, model and identity of the
-lowest tuning log loss unless `--model` / `--identity` are given), into `_data/predictions/kickoff_2027/cards/<day>/`
-(gitignored).
+The Kick-Off's cards: `uv run python -m _scripts.kickoff_cards_2027` draws every frozen file with every model and
+identity (narrowed by `--frozen`, `--model`, `--identity`), into
+`_data/predictions/kickoff_2027/cards/<day>/<file>/<model>_<identity>/` (gitignored); the footer names the file.
 
 ## Module map
 

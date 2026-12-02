@@ -127,7 +127,7 @@ testpaths = ["_tests"]
 addopts = "-v --strict-markers --tb=short"
 markers = [
     "integration: opt-in tests that hit the live Liquipedia API (requires an LPDB API key)",
-    "browser: tests that render with Playwright's Chromium (requires `uv run playwright install chromium`)",
+    "browser: tests that render with Playwright's headless shell (`uv run playwright install --only-shell chromium`)",
 ]
 
 # --- Coverage ---

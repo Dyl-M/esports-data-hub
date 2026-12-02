@@ -124,7 +124,7 @@ team listed first, and writes `_data/predictions/<last match day>/` (committed, 
 
 - `evaluation.json`: the seasons, `first_team_share`, and per model and identity the hyperparameters picked, those
   picked on a bound (`at_bound`), the tuning season's scores, the evaluation season's scores by group (`all`,
-  `tier <n>`, `experienced`, `inexperienced`), and every run of the tuning in order (`trials`: `params`,
+  `tier <n>`, `experienced`, `inexperienced`, `cross-region`, `from last-chance qualifier`), and every run of the tuning in order (`trials`: `params`,
   `log_loss`). Scores: `log_loss` and `brier` (series winner), `accuracy`, `game_log_loss`, `matches`.
 - `calibration.csv`: per model and identity, the evaluation season's series predictions by bin of predicted
   probability: `low`, `high`, `matches`, `predicted` (mean), `observed` (share won by the first team).
@@ -142,7 +142,8 @@ uv run marimo edit _notebooks/rating_models.py     # to change it
 
 From Python, `edh.predictions.series` turns a per-game probability into a series' score distribution
 (`score_distribution(p, wins_needed, current)`) or win probability (`series_probability`), and the models of
-`edh.predictions.ratings` can be used directly (`introduce`, `prepare`, `game_probability`, `update`).
+`edh.predictions.ratings` can be used directly (`introduce`, `new_season`, `prepare`, `game_probability`, `update` with a `Context`: the series' time and each side's
+region).
 
 ## Forecasts
 
@@ -184,7 +185,9 @@ from edh.predictions.ratings import Elo
 import datetime as dt
 
 matches = read_history()
-model = Elo(k=18.24, shrink=0.2165, offset=-399.9)  # illustrative: take the picks from forecast_params.json
+model = Elo(  # the picks of forecast_params.json
+    k=17.4, shrink=0.3344, offset=-358.7, keep=0.2714, region_rate=8.527, qualifier_weight=0.7472
+)
 forecaster = Forecaster(matches, identify_lineups(matches), 'players', model, dt.datetime(2026, 12, 9, tzinfo=dt.UTC))
 vitality, falcons = forecaster.side('Team Vitality'), forecaster.side('Team Falcons')
 forecast = forecaster.forecast(vitality, falcons)  # game_probability, unseen, series_probability(wins_needed)
@@ -194,17 +197,19 @@ forecast = forecaster.forecast(vitality, falcons)  # game_probability, unseen, s
 
 An event whose pairings aren't known in advance (a bracket) is forecast **once, before it starts**: every pair of its
 teams, with every model and identity, saved to a file that is never overwritten and scored once the event is played.
-`freeze.freeze(client, page, day, path)` reads the teams and rosters from the event's placements on Liquipedia (the
+`freeze.freeze(client, Event(page, day), path)` reads the teams and rosters from the event's placements on Liquipedia (the
 placements with a qualifier; every slot must be filled, or the error names the slots still `TBD` or without roster),
 forecasts each pair for the event's first day with the latest picks of every model and identity (all must be tuned),
 the rosters given replacing those of the history, and writes the file. It refuses once the event's first day has begun
 (the cache may then hold its matches: only those before it are used), and warns about the teams never seen under their
-name (cold starts for the name and lineup identities; check the names before committing). Each event gets a script in
+name (cold starts for the name and lineup identities; check the names before committing). `Event(page, day, left_out)`
+leaves the matches of some pages out of the history (regular expressions on the page), to freeze the same event with
+and without them. Each event gets a script in
 [`_scripts/`](/_scripts/) holding its page, day and file:
 
 ```bash
 uv run python -m edh.predictions.run                  # refresh the cache first
-uv run python -m _scripts.freeze_kickoff_2027         # RLCS 2027 Kick-Off → _data/predictions/kickoff_2027/frozen.json
+uv run python -m _scripts.freeze_kickoff_2027         # RLCS 2027 Kick-Off → each file of _data/predictions/kickoff_2027/ not frozen yet
 ```
 
 | Field             | Content                                                                                       |
@@ -212,6 +217,7 @@ uv run python -m _scripts.freeze_kickoff_2027         # RLCS 2027 Kick-Off → _
 | `event`           | The event's page                                                                              |
 | `forecast_day`    | The day forecast (the event's first), as `YYYY-MM-DD`                                         |
 | `frozen_at`       | When the file was written (UTC, to the second)                                                |
+| `left_out`        | Patterns of the pages left out of the history (absent from files frozen before it)            |
 | `history_through` | Day of the history's latest match                                                             |
 | `picks`           | Each model and identity's hyperparameters                                                     |
 | `teams`           | Each team (sorted): its roster (player pages) and, per identity, its members never rated      |
@@ -219,16 +225,20 @@ uv run python -m _scripts.freeze_kickoff_2027         # RLCS 2027 Kick-Off → _
 
 Commit the file right away: the commit date shows it came before the event.
 
-The Kick-Off's file is explored in the [Kick-Off notebook](/_notebooks/kickoff_2027.py): a power ranking (each team's
-mean chance to win a best of 5 or 7 against the rest of the field), how the models and identities agree, a
-head-to-head grid, the cold starts, and the bracket played 20,000 times ([`edh.brackets`](/edh/brackets/README.md)):
-each team's chance of every final place (`uv run marimo run _notebooks/kickoff_2027.py`).
+The Kick-Off has three: `frozen.json` (Nov 23, before the rating inflation adjustments), `frozen_adjusted.json` (with
+them) and `frozen_adjusted_no_opens.json` (with them, the Kick-Off Opens left out of the history), all scored after the
+event.
+
+The Kick-Off's files are explored in the [Kick-Off notebook](/_notebooks/kickoff_2027.py), one picked from a list (the
+adjusted one by default): a power ranking (each team's mean chance to win a best of 5 or 7 against the rest of the
+field), how the models and identities agree, a head-to-head grid, the cold starts, and the bracket played 20,000 times
+([`edh.brackets`](/edh/brackets/README.md)): each team's chance of every final place (`uv run marimo run
+_notebooks/kickoff_2027.py`).
 
 Reading a frozen file back: `freeze.game_chances(frozen, model, identity)` gives the per-game chance of every ordered
-pair; `freeze.best_pick(frozen, tunings)` the model and identity with the lowest tuning log loss, read from the saved
-`forecast_params.json` whose picks are the frozen ones. The Kick-Off's cards
-([`_scripts/kickoff_cards_2027.py`](/_scripts/kickoff_cards_2027.py), see [`edh.brackets`](/edh/brackets/README.md))
-use both.
+pair (what the Kick-Off's cards use, [`_scripts/kickoff_cards_2027.py`](/_scripts/kickoff_cards_2027.py), see
+[`edh.brackets`](/edh/brackets/README.md)); `freeze.best_pick(frozen, tunings)` the model and identity with the lowest
+tuning log loss, read from the saved `forecast_params.json` whose picks are the frozen ones.
 
 ## Module map
 
@@ -239,7 +249,8 @@ use both.
 | `history.py`    | `HistoryScope`, `update_history` (fetch and cache), `read_history`, `to_played_match` |
 | `lineups.py`    | `identify_lineups`, `side_kind`, `season_of`                                          |
 | `series.py`     | Per-game probability → series score distribution and win probability                  |
-| `ratings.py`    | `Uniform`, `Elo`, `Glicko2`, `BradleyTerry` (the `RatingModel` protocol)              |
+| `ratings.py`    | `Uniform`, `Elo`, `Glicko2`, `BradleyTerry` (the `RatingModel` protocol), region offsets |
+| `pools.py`      | Each side's RLCS region and last-chance status, from its players' latest regional event |
 | `evaluation.py` | `walk_forward` (`Replay`), `score`, `calibration` (`favorite_calibration`), `breakdown` |
 | `tuning.py`     | `MODELS`, `Seasons`, `tune` (grid, then bounded search), `evaluate_all`, seasons      |
 | `evaluate.py`   | Evaluation command line entry point and report                                        |
