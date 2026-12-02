@@ -1,7 +1,7 @@
 """PNG export of cards with Playwright's headless Chromium.
 
-The browser is installed once with `uv run playwright install chromium`. Every page is rendered in one browser
-session, at its exact pixel size.
+The browser is installed once with `uv run playwright install --only-shell chromium`. Every page is rendered in one
+browser session, at its exact pixel size.
 """
 
 # Standard library
@@ -47,6 +47,7 @@ def export_pages(pages: Mapping[str, tuple[str, tuple[int, int]]], folder: Path)
                 browser.close()
     except PlaywrightError as error:
         raise VisualError(
-            f'Card rendering failed: {error.message} (install the browser with `uv run playwright install chromium`)'
+            f'Card rendering failed: {error.message} '
+            '(install the browser with `uv run playwright install --only-shell chromium`)'
         ) from error
     return written

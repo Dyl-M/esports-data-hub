@@ -29,6 +29,6 @@ def test_export_pages_at_their_size(tmp_path, fake_browser):
 def test_export_pages_browser_error(tmp_path, fake_browser):
     """Test that a Playwright failure is a visual error pointing at the browser install, browser closed."""
     fake_browser.error = PlaywrightError('Executable does not exist')
-    with pytest.raises(VisualError, match='playwright install chromium'):
+    with pytest.raises(VisualError, match='playwright install --only-shell chromium'):
         export_pages(PAGES, tmp_path)
     assert fake_browser.closed
