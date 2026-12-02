@@ -122,11 +122,14 @@ class Forecaster:
         sides = [side_members(self._identity, side.team, side.lineup_id, side.roster) for side in (first, second)]
         first_unseen, second_unseen = (self._unseen(members) for members in sides)
         season = season_of(self._when.date())
-        for members in sides:
-            self._replay.register(members, season)
+        for members, side in ((sides[0], first), (sides[1], second)):
+            self._replay.register(members, season, side.roster)
+        regions = self._replay.regions((first.roster, second.roster))
         model = self._replay.model
         model.prepare(self._when)
-        return Forecast(first, second, model.game_probability(*sides), (first_unseen, second_unseen))
+        return Forecast(
+            first, second, model.game_probability(sides[0], sides[1], regions), (first_unseen, second_unseen)
+        )
 
     def _unseen(self, members: Members) -> Members:
         """The members the history never rated, sorted."""

@@ -250,6 +250,13 @@ def test_to_played_match_fields():
     assert match.games == ((2, 1), (2, 1), (2, 1), (0, 1))
 
 
+@pytest.mark.parametrize(('tier_type', 'expected'), [('Qualifier', 'Qualifier'), (None, '')])
+def test_to_played_match_tier_type(tier_type, expected):
+    """Test that the tier type is kept, empty for a main event."""
+    record = make_record('m1', '2026-05-20', liquipediatiertype=tier_type)
+    assert to_played_match(Match.model_validate(record)).tier_type == expected
+
+
 @pytest.mark.parametrize(('match_type', 'lan'), [('Offline', True), ('Online', False), ('', None)])
 def test_to_played_match_lan(match_type, lan):
     """Test that `type` tells LAN from online, and nothing when empty."""

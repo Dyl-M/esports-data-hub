@@ -77,6 +77,7 @@ ELO_SCALE = 400.0  # rating gap giving 10:1 odds per game
 GLICKO2_SCALE = 173.7178  # Glicko-2 rating points per internal unit (400 / ln 10)
 GLICKO2_VOLATILITY = 0.06  # starting volatility (Glickman's suggestion)
 GLICKO2_TOLERANCE = 1e-6  # convergence of the volatility iteration
+QUALIFIER_TIER_TYPE = 'Qualifier'  # tier type of qualifiers: the Kick-Off Opens and the Last Chance Qualifiers
 BT_ITERATIONS = 5  # majorize-minimize steps per Bradley-Terry refit, warm-started from the previous day's fit
 SECONDS_PER_DAY = 86_400
 
@@ -89,6 +90,24 @@ PROBABILITY_FLOOR = 1e-6  # predictions are clipped to [floor, 1 - floor] in log
 CALIBRATION_BINS = 10
 GROUP_ALL, GROUP_TIER = 'all', 'tier {}'  # scores per group in the report: all series, each Liquipedia tier
 GROUP_EXPERIENCED, GROUP_INEXPERIENCED = 'experienced', 'inexperienced'  # both lineups with EXPERIENCED_MATCHES, or not
+GROUP_CROSS_REGION = 'cross-region'  # both sides' RLCS regions known and different
+GROUP_FROM_LCQ = 'from last-chance qualifier'  # a side whose latest regional RLCS event was a last-chance qualifier
+
+# === Pools ===
+
+RLCS_ROOT = 'Rocket_League_Championship_Series/'  # RLCS pages: the region, when there is one, is a segment of the name
+RLCS_REGIONS = (  # page segment of each RLCS region
+    'Europe',
+    'North_America',
+    'South_America',
+    'Middle_East_and_North_Africa',
+    'Oceania',
+    'Asia-Pacific',
+    'Sub-Saharan_Africa',
+)
+# Regional events whose field leaves out the region's best teams (already qualified or invited), the user's account:
+# the Worlds Last Chance Qualifiers, and the Club Championship's Opens
+LCQ_PAGE_PATTERNS = (r'/Last_Chance_Qualifier/', r'/Club_Championship/\d+/Kick-Off/')
 REPORT_DIGITS = 4  # decimals of the calibration table
 IDENTITY_NAME, IDENTITY_LINEUP, IDENTITY_PLAYERS = 'name', 'lineup', 'players'
 IDENTITIES = (IDENTITY_NAME, IDENTITY_LINEUP, IDENTITY_PLAYERS)
@@ -111,16 +130,61 @@ PLAYER_KEY = re.compile(r'p\d+')  # `opponentplayers` keys holding a player page
 # === Tuning ===
 
 # Small hyperparameter grids, every combination run on the tuning season; the best one starts the bounded search
-ELO_GRID: dict[str, tuple[float, ...]] = {'k': (16, 24, 32, 48), 'shrink': (0, 0.25, 0.5), 'offset': (0, -50, -100)}
-GLICKO2_GRID: dict[str, tuple[float, ...]] = {'tau': (0.3, 0.6, 0.9), 'start_rd': (200, 350), 'shrink': (0, 0.25, 0.5)}
-BT_GRID: dict[str, tuple[float, ...]] = {'half_life': (90, 180, 365), 'l2': (0.1, 1, 10)}
+# keep, region_rate and qualifier_weight stay neutral on the grid (#75: as tuned before them), then move in the search
+ELO_GRID: dict[str, tuple[float, ...]] = {
+    'k': (16, 24, 32, 48),
+    'shrink': (0, 0.25, 0.5),
+    'offset': (0, -50, -100),
+    'keep': (0,),
+    'region_rate': (0,),
+    'qualifier_weight': (1,),
+}
+GLICKO2_GRID: dict[str, tuple[float, ...]] = {
+    'tau': (0.3, 0.6, 0.9),
+    'start_rd': (200, 350),
+    'shrink': (0, 0.25, 0.5),
+    'keep': (0,),
+    'region_rate': (0,),
+    'qualifier_weight': (1,),
+}
+BT_GRID: dict[str, tuple[float, ...]] = {
+    'half_life': (90, 180, 365),
+    'l2': (0.1, 1, 10),
+    'region_rate': (0,),
+    'qualifier_weight': (1,),
+}
 # Lowest and highest value of each hyperparameter in the search (its grid's values included)
 # offset stops at -400 (10:1 per game against an average side): on players, the search goes as low as it is let
-ELO_BOUNDS: dict[str, tuple[float, float]] = {'k': (4, 128), 'shrink': (0, 1), 'offset': (-400, 100)}
+# qualifier_weight stops at 1: a qualifier counts at most like a main event (a pick on 1 says the history doesn't
+# want them reduced); above it, Glicko-2's ratings run away like at a high tau
+# region_rate in each model's rating units: Elo points, Glicko-2's internal scale (173.7 points), Bradley-Terry's
+# log-odds strengths
+ELO_BOUNDS: dict[str, tuple[float, float]] = {
+    'k': (4, 128),
+    'shrink': (0, 1),
+    'offset': (-400, 100),
+    'keep': (0, 1),
+    'region_rate': (0, 50),
+    'qualifier_weight': (0.1, 1),
+}
 # tau stops at 2: far above Glickman's 0.3-1.2, and near 5 ratings run away (expected scores of exactly 0 or 1)
-GLICKO2_BOUNDS: dict[str, tuple[float, float]] = {'tau': (0.1, 2), 'start_rd': (50, 500), 'shrink': (0, 1)}
-BT_BOUNDS: dict[str, tuple[float, float]] = {'half_life': (30, 1500), 'l2': (0.01, 100)}
-LOG_SCALE = frozenset({'k', 'tau', 'half_life', 'l2'})  # searched on a log scale: their ratios matter, not differences
+GLICKO2_BOUNDS: dict[str, tuple[float, float]] = {
+    'tau': (0.1, 2),
+    'start_rd': (50, 500),
+    'shrink': (0, 1),
+    'keep': (0, 1),
+    'region_rate': (0, 0.3),
+    'qualifier_weight': (0.1, 1),
+}
+BT_BOUNDS: dict[str, tuple[float, float]] = {
+    'half_life': (30, 1500),
+    'l2': (0.01, 100),
+    'region_rate': (0, 0.3),
+    'qualifier_weight': (0.1, 1),
+}
+LOG_SCALE = frozenset(
+    {'k', 'tau', 'half_life', 'l2', 'qualifier_weight'}
+)  # searched on a log scale: their ratios matter, not differences
 TUNING_STEP = 0.1  # first moves of the search, as a share of each hyperparameter's (scaled) range
 TUNING_MAX_EVALUATIONS = 60  # cap on the search's evaluations after the grid
 TUNING_TOLERANCE = 0.01  # the search stops when its points are this close (share of the range), and

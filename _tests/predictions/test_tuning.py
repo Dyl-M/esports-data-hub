@@ -40,7 +40,7 @@ class _Fixed(Uniform):
     def __init__(self, p):
         self.p = p
 
-    def game_probability(self, first, second):
+    def game_probability(self, first, second, regions=None):
         """Return `p`, whoever plays."""
         return self.p
 

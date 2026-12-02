@@ -53,10 +53,11 @@ def test_main_writes_the_report(history, caplog):
         ('elo', 'players'),
     ]
     elo = report['results'][2]
-    assert set(elo['params']) == {'k', 'shrink', 'offset'}
+    neutral = {'keep': 0, 'region_rate': 0, 'qualifier_weight': 1}
+    assert set(elo['params']) == {'k', 'shrink', 'offset', *neutral}
     assert set(elo['evaluation']) == {'all', 'tier 1', 'experienced'}  # 10+ matches by RLCS 2026
     assert set(elo['at_bound']) <= set(elo['params'])
-    assert elo['trials'][0]['params'] == {'k': 16, 'shrink': 0, 'offset': 0}  # the grid's first point
+    assert elo['trials'][0]['params'] == {'k': 16, 'shrink': 0, 'offset': 0} | neutral  # the grid's first point
     assert min(trial['log_loss'] for trial in elo['trials']) == elo['tuning']['log_loss']
     assert report['results'][0]['trials'] == [{'params': {}, 'log_loss': pytest.approx(math.log(2))}]
     calibration = (folder / 'calibration.csv').read_text(encoding='utf-8').splitlines()

@@ -66,6 +66,7 @@ class PlayedMatch:
         page: Liquipedia page holding the match (a tournament page or one of its subpages).
         played_at: Start time, in UTC.
         tier: Liquipedia tier of the tournament (`1`, `2`, ...).
+        tier_type: Liquipedia tier type (`Qualifier`, `School`, ...); empty for a main event.
         lan: Whether it was played on LAN; None when LPDB does not say.
         opponents: The two teams.
         games: Goals of each decided game, `(opponent_1, opponent_2)`; empty for a walkover or unrecorded games.
@@ -80,6 +81,7 @@ class PlayedMatch:
     opponents: tuple[Opponent, Opponent]
     games: tuple[tuple[int, int], ...] = ()
     walkover: bool = False
+    tier_type: str = ''
 
     def __post_init__(self) -> None:
         """Validate the match."""
