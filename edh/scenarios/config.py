@@ -8,8 +8,9 @@ from pathlib import Path
 # Local
 from .. import paths
 from ..exceptions import ConfigurationError
+from ..visuals.models import Theme
 from .constants import LEAGUE_JSON
-from .models import LeagueConfig, QualificationSlot, Theme, Tiebreaker
+from .models import LeagueConfig, QualificationSlot, Tiebreaker
 
 REQUIRED_KEYS = ('name', 'wiki', 'pagename', 'best_of', 'tiebreakers')
 

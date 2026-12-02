@@ -1,17 +1,22 @@
 """Tests for edh/brackets/bracket.py - double-elimination brackets built from LPDB's bracket data."""
 
+# Standard library
+import datetime as dt
+
 # Third-party
 import pytest
-from liquipydia import LiquipediaError
+from liquipydia import LiquipediaError, Match
 
 # Local
 from edh.brackets.bracket import (
     BracketMatch,
+    Result,
     Source,
     fetch_bracket,
     from_lpdb,
     hybrid_from_lpdb,
     layout_seeds,
+    results,
     round_of,
     teams,
 )
@@ -217,6 +222,54 @@ def test_teams():
     assert list(teams([match, *from_lpdb(four_teams())])) == ['A', 'A', 'D', 'B', 'C']
 
 
+# === Results ===
+
+
+def _match(match_id, opponents, **fields):
+    """An LPDB match with its opponents and result fields (`winner`, `finished`, `date`)."""
+    return Match.model_validate({'match2id': match_id, 'match2opponents': opponents, **fields})
+
+
+def test_results():
+    """Test that finished matches with a winner give their winner, both scores and their day; walkovers their status."""
+    played = results(
+        [
+            _match(
+                'B_R01',
+                [{'name': 'A', 'score': 1}, {'name': 'B', 'score': 3}],
+                winner='2',
+                finished=1,
+                date='2026-12-09 15:00:00',
+            ),
+            _match(
+                'B_R02',
+                [{'name': 'C', 'score': -1, 'status': 'W'}, {'name': 'D', 'score': -1, 'status': 'FF'}],
+                winner='1',
+                finished=1,
+            ),
+        ]
+    )
+    assert played == {
+        'B_R01': Result('B', ('1', '3'), dt.date(2026, 12, 9)),
+        'B_R02': Result('C', ('W', 'FF')),
+    }
+
+
+@pytest.mark.parametrize(
+    ('opponents', 'fields'),
+    [
+        ([{'name': 'A', 'score': 2}, {'name': 'B', 'score': 1}], {'winner': '1', 'finished': 0}),  # in progress
+        ([{'name': 'A', 'score': 0}, {'name': 'B', 'score': 0}], {'winner': '', 'finished': 1}),  # no winner
+        ([{'name': 'A', 'score': 0}, {'name': 'B', 'score': 0}], {'winner': '0', 'finished': 1}),  # a draw
+        ([{'name': 'A', 'score': 3}, {'name': '', 'score': 0}], {'winner': '1', 'finished': 1}),  # a team unknown
+        ([{'name': 'A', 'score': 3}], {'winner': '1', 'finished': 1}),  # one opponent
+    ],
+)
+def test_results_skip_unplayed(opponents, fields):
+    """Test that unfinished matches, matches without a winner and matches missing a team are not results."""
+    assert results([_match('B_R01', opponents, **fields)]) == {}
+
+
 # === LPDB ===
 
 
@@ -229,7 +282,7 @@ def test_fetch_bracket():
         {
             'wiki': 'rocketleague',
             'conditions': '[[pagename::Some/Event]]',
-            'query': 'match2id, match2opponents, match2bracketdata',
+            'query': 'match2id, match2opponents, match2bracketdata, winner, finished, date',
             'order': None,
             'size': 1000,
         }

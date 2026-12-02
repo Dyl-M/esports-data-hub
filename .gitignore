@@ -231,6 +231,8 @@ _archive/
 _drafts/
 _data/*/outlook/
 _data/*/logos/
+_data/predictions/*/logos/
+_data/predictions/*/cards/
 
 # Local caches of remote data (LPDB match history)
 .cache/

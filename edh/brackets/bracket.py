@@ -12,6 +12,7 @@ matches are read from LPDB's match ids (`<bracket>_R02-M009`).
 """
 
 # Standard library
+import datetime as dt
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from itertools import chain
@@ -22,10 +23,11 @@ from liquipydia import LiquipediaError, Match
 
 # Local
 from ..exceptions import DataSourceError
-from ..lpdb import LPDB_MAX_PAGE_SIZE, LpdbMatchClient, page_condition
+from ..lpdb import LPDB_MAX_PAGE_SIZE, STATUS_WALKOVERS, LpdbMatchClient, page_condition
 
-BRACKET_FIELDS = 'match2id, match2opponents, match2bracketdata'
+BRACKET_FIELDS = 'match2id, match2opponents, match2bracketdata, winner, finished, date'
 LOWER = 'lower'  # `bracketsection` of a lower bracket match
+WINNER_INDEX = {'1': 0, '2': 1}  # LPDB `winner` -> index of the winning opponent
 
 # === Model ===
 
@@ -56,6 +58,21 @@ class BracketMatch:
     match_id: str
     lower: bool
     slots: tuple[Source, Source]
+
+
+@dataclass(frozen=True)
+class Result:
+    """A played match, as Liquipedia records it.
+
+    Attributes:
+        winner: The winning team.
+        scores: Each team's score in slot order: games won, or its walkover status (`W`, `FF`...).
+        played_on: The match's day (UTC), None when unknown.
+    """
+
+    winner: str
+    scores: tuple[str, str]
+    played_on: dt.date | None = None
 
 
 # === From LPDB ===
@@ -263,6 +280,35 @@ def _filled(match_id: str, pair: list[Source | None]) -> tuple[Source, Source]:
     if first is None or second is None:
         raise DataSourceError(f'Match {match_id} has a slot no team fills')
     return first, second
+
+
+def results(matches: Iterable[Match]) -> dict[str, Result]:
+    """Return the played matches' results: finished, with a winner and both teams named.
+
+    Args:
+        matches: The bracket's matches, with `winner`, `finished`, `date` and `match2opponents`.
+
+    Returns:
+        Each played match's result, by match id.
+    """
+    return {_match_id(match): result for match in matches if (result := _result(match)) is not None}
+
+
+def _result(match: Match) -> Result | None:
+    """A match's result once finished with a winner and both teams named; None otherwise."""
+    names: list[str] = [str(name) for name in _names(match) if name]
+    index = WINNER_INDEX.get(match.winner or '')
+    if match.finished != 1 or index is None or len(names) != len(WINNER_INDEX):
+        return None
+    first, second = (match.match2opponents or [])[:2]
+    played_on = match.date.date() if match.date else None
+    return Result(winner=names[index], scores=(_score(first), _score(second)), played_on=played_on)
+
+
+def _score(opponent: dict[str, Any]) -> str:
+    """An opponent's score as Liquipedia shows it: games won, or its walkover status."""
+    status = opponent.get('status')
+    return str(status) if status in STATUS_WALKOVERS else str(opponent.get('score'))
 
 
 def teams(bracket: Iterable[BracketMatch]) -> Iterator[str]:

@@ -15,4 +15,5 @@ __all__ = [
     'paths',
     'predictions',
     'scenarios',
+    'visuals',
 ]

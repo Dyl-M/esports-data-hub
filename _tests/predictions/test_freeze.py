@@ -210,3 +210,49 @@ def test_freeze_without_history_before_the_event(history):
     ):
         freeze.freeze(FakePlacementClient(PLACEMENTS), PAGE, START.date(), path, NOW - dt.timedelta(days=90))
     assert not path.exists()
+
+
+# === Reading a frozen file ===
+
+FROZEN = {
+    'picks': [
+        {'model': 'elo', 'identity': 'players', 'params': {'k': 20}},
+        {'model': 'uniform', 'identity': 'name', 'params': {}},
+    ],
+    'pairs': [{'first': 'A', 'second': 'B', 'game_probability': {'elo': {'players': 0.75}, 'uniform': {'name': 0.5}}}],
+}
+
+
+def _tuning(elo_params, elo_loss):
+    """A saved tuning: Elo on players with its params and tuning log loss, uniform on names."""
+    return {
+        'results': [
+            {'model': 'elo', 'identity': 'players', 'params': elo_params, 'tuning': {'log_loss': elo_loss}},
+            {'model': 'uniform', 'identity': 'name', 'params': {}, 'tuning': {'log_loss': 0.6931}},
+        ]
+    }
+
+
+def test_game_chances():
+    """Test that both orders of a pair get their chance, for the model and identity asked."""
+    assert freeze.game_chances(FROZEN, 'elo', 'players') == {('A', 'B'): 0.75, ('B', 'A'): 0.25}
+
+
+def test_game_chances_unknown_pick():
+    """Test that a model and identity the file doesn't hold is an error naming them."""
+    with pytest.raises(DataSourceError, match='no elo / name forecast'):
+        freeze.game_chances(FROZEN, 'elo', 'name')
+
+
+def test_best_pick_from_the_matching_tuning():
+    """Test that the lowest tuning log loss is read from the tuning whose picks are the frozen ones."""
+    tunings = [_tuning({'k': 30}, 0.9), _tuning({'k': 20}, 0.48)]  # the first one tuned other params
+    assert freeze.best_pick(FROZEN, tunings) == ('elo', 'players')
+    worse = _tuning({'k': 20}, 0.8)
+    assert freeze.best_pick(FROZEN, [worse]) == ('uniform', 'name')
+
+
+def test_best_pick_without_matching_tuning():
+    """Test that no tuning holding the frozen picks is an error asking for the model."""
+    with pytest.raises(DataSourceError, match='pass the model and identity'):
+        freeze.best_pick(FROZEN, [_tuning({'k': 30}, 0.4)])

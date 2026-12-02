@@ -13,7 +13,6 @@ from edh.scenarios.models import (
     ScenarioReport,
     Series,
     TeamOutlook,
-    Theme,
     Tiebreaker,
 )
 
@@ -140,25 +139,12 @@ def test_scenario_report_without_teams_has_no_slot_labels():
     assert ScenarioReport('League', 'exhaustive', 1, 0, ()).slot_labels == []
 
 
-# === Event and theme ===
+# === Event ===
 
 
 def test_event_info_defaults_to_unknown_organizers():
     """Test that event details default to no organizers."""
     assert EventInfo().organizers == ()
-
-
-@pytest.mark.parametrize('color', ['#0443c8', '#0443C861', '#ABCDEF'])
-def test_theme_accepts_hex_colors(color):
-    """Test that themes take #rrggbb and #rrggbbaa colors."""
-    assert Theme(background=color).background == color
-
-
-@pytest.mark.parametrize('color', ['blue', '#fff', '#0443c8a', 'rgb(4, 67, 200)', '#0443c8 '])
-def test_theme_rejects_other_colors(color):
-    """Test that themes reject named, short and functional colors."""
-    with pytest.raises(ValueError, match='theme color glow'):
-        Theme(glow=color)
 
 
 @pytest.mark.parametrize(('kwargs', 'message'), [({'samples': 0}, 'samples'), ({'workers': 0}, 'workers')])

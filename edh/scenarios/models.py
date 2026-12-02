@@ -1,15 +1,14 @@
 """Data models for league play scenarios."""
 
 # Standard library
-import re
 from collections.abc import Mapping
-from dataclasses import asdict, dataclass, field, replace
+from dataclasses import dataclass, field, replace
 from datetime import date
-from pathlib import Path
 from typing import Self
 
 # Local
 from ..exceptions import ScenarioError
+from ..visuals.models import Logos, Theme
 from .constants import (
     CONTEXT_FULL,
     CONTEXT_MINI_LEAGUE,
@@ -20,8 +19,6 @@ from .constants import (
     TIEBREAKER_MANUAL,
     TIEBREAKERS,
 )
-
-HEX_COLOR = re.compile(r'#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})')
 
 # === Results ===
 
@@ -82,19 +79,6 @@ class Series:
 
 
 @dataclass(frozen=True)
-class Logos:
-    """Logo files downloaded for a league (kept local: `_data/<league>/logos/` is out of git).
-
-    Attributes:
-        event: The competition logo, None when unknown.
-        teams: Team name -> its logo file.
-    """
-
-    event: Path | None = None
-    teams: dict[str, Path] = field(default_factory=dict)
-
-
-@dataclass(frozen=True)
 class EventInfo:
     """Event details shown on visuals, beyond the league format.
 
@@ -111,40 +95,6 @@ class EventInfo:
     logo_url: str = ''
     team_logo_urls: dict[str, str] = field(default_factory=dict)
     logos: Logos = field(default_factory=Logos)
-
-
-@dataclass(frozen=True)
-class Theme:
-    """Colors of the outlook card, tuned per competition (league.json `theme`); the neutral palette by default.
-
-    Qualified / eliminated / tiebreak colors are fixed across themes. Every color is `#rrggbb`, or `#rrggbbaa` for
-    a translucent one.
-
-    Attributes:
-        background: Card background.
-        surface: Empty rank cells and bar tracks.
-        line: Row separators.
-        text: Main text.
-        muted: Labels and secondary text.
-        heat: Rank strip color (probability of a rank).
-        accent: Title highlight.
-        glow: Radial glow in the top right corner (usually translucent).
-    """
-
-    background: str = '#11141b'
-    surface: str = '#1a1e28'
-    line: str = '#2a3040'
-    text: str = '#eceff5'
-    muted: str = '#8a93a6'
-    heat: str = '#6f8cff'
-    accent: str = '#6f8cff'
-    glow: str = '#6f8cff1a'
-
-    def __post_init__(self) -> None:
-        """Validate the colors."""
-        for name, value in asdict(self).items():
-            if not HEX_COLOR.fullmatch(value):
-                raise ValueError(f'theme color {name} must be #rrggbb or #rrggbbaa, got {value!r}')
 
 
 # === League format ===

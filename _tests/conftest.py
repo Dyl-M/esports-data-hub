@@ -7,11 +7,13 @@ from pathlib import Path
 
 # Third-party
 import pytest
+from PIL import Image
 
 # Local
 from edh import paths
 from edh.scenarios.models import LeagueConfig, QualificationSlot, Series, Tiebreaker
-from edh.scenarios.visuals import card
+from edh.visuals import export
+from edh.visuals.outlook import card
 
 # Test data directory
 FIXTURES_DIR = Path(__file__).parent / 'fixtures'
@@ -32,6 +34,15 @@ def make_series(round_, team_1, team_2, score_1=0, score_2=0, **kwargs):
     """Build a series; `finished` (keyword) defaults to True when a score is given, `goals` / `played_on` to None."""
     finished = kwargs.get('finished', score_1 > 0 or score_2 > 0)
     return Series(round_, team_1, team_2, score_1, score_2, finished, kwargs.get('goals'), kwargs.get('played_on'))
+
+
+def write_png(path, size, box=None):
+    """Write a transparent PNG of `size`, opaque white inside `box` (the whole image by default); return its path."""
+    width, height = size
+    image = Image.new('RGBA', size, (0, 0, 0, 0))
+    image.paste((255, 255, 255, 255), box or (0, 0, width, height))
+    image.save(path)
+    return path
 
 
 def make_league(tiebreakers=('matchscore', 'gamediff'), *, best_of=5, qualification=None, **kwargs):
@@ -62,6 +73,88 @@ def visual_files(monkeypatch):
     monkeypatch.setattr(paths, 'ASSETS_DIR', VISUALS_DIR / 'assets')
     monkeypatch.setattr(card, 'TEMPLATES_DIR', VISUALS_DIR / 'templates')
     return VISUALS_DIR
+
+
+class FakePage:
+    """Records what is loaded and where the screenshot goes."""
+
+    def __init__(self, browser, viewport):
+        """Remember the viewport; register on the browser."""
+        self.viewport = viewport
+        self.html = None
+        self.wait_until = None
+        self.evaluated = []
+        self.closed = False
+        browser.pages.append(self)
+
+    def set_content(self, html, wait_until):
+        """Record the page HTML and what it waits for."""
+        self.html, self.wait_until = html, wait_until
+
+    def evaluate(self, script):
+        """Record scripts run in the page."""
+        self.evaluated.append(script)
+
+    @staticmethod
+    def screenshot(path):
+        """Write a placeholder file where the PNG would go."""
+        path.write_bytes(b'png')
+
+    def close(self):
+        """Record the page closing."""
+        self.closed = True
+
+
+class FakeBrowser:
+    """Hands out fake pages, or fails on new_page when `error` is set."""
+
+    def __init__(self):
+        """Start with no page and no error."""
+        self.error = None
+        self.pages = []
+        self.closed = False
+
+    def new_page(self, viewport):
+        """Open a fake page with the given viewport."""
+        if self.error:
+            raise self.error
+        return FakePage(self, viewport)
+
+    def close(self):
+        """Record the browser closing."""
+        self.closed = True
+
+
+class FakePlaywright:
+    """Stand-in for `sync_playwright()`: a context manager exposing `chromium.launch()`."""
+
+    def __init__(self, browser):
+        """Launch `browser` on `chromium.launch()`."""
+        self.browser = browser
+        self.chromium = self
+
+    def __call__(self):
+        """Mimic `sync_playwright()` returning the context manager."""
+        return self
+
+    def __enter__(self):
+        """Enter the Playwright session."""
+        return self
+
+    def __exit__(self, *exc_info):
+        """Leave the Playwright session."""
+
+    def launch(self):
+        """Return the fake browser."""
+        return self.browser
+
+
+@pytest.fixture
+def fake_browser(monkeypatch):
+    """Replace Playwright in the PNG export by a fake browser (set its `error` to make new pages fail)."""
+    browser = FakeBrowser()
+    monkeypatch.setattr(export, 'sync_playwright', FakePlaywright(browser))
+    return browser
 
 
 @pytest.fixture

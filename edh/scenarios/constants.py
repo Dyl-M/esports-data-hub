@@ -1,7 +1,6 @@
 """Constants for league play scenarios."""
 
 # Local
-from ..lpdb import LPDB_APP_NAME
 
 # === Methods ===
 
@@ -46,27 +45,6 @@ SOURCE_CSV = 'csv'
 SOURCES = (SOURCE_LIQUIPEDIA, SOURCE_CSV)
 
 LPDB_PAGE_SIZE = 100
-# Logo downloads (liquipedia.net/commons): Liquipedia asks for a User-Agent naming the tool and a contact
-LOGO_USER_AGENT = f'{LPDB_APP_NAME} (https://github.com/Dyl-M/esports-data-hub)'
-LOGO_TIMEOUT = 20.0  # seconds per logo download
-# Team logos on the card cover the same area whatever their shape; aspect ratios beyond this are clamped, so a very wide
-# or very tall logo does not turn into a thin line
-MAX_LOGO_ASPECT = 2.5
-# Team logo watermarks are drawn in grayscale, their tones stretched from this gray (darkest drawn tone, 0-255) to
-# white (lightest): a dark fill (Geekay's navy triangle) stays visible on the dark card without being bleached, and the
-# logo keeps its full inner contrast
-WATERMARK_FLOOR = 100
-OPAQUE_ALPHA = 128  # pixels more opaque than this count as drawn when measuring a logo's tones
-MEDIA_TYPE_PNG = 'image/png'
-MEDIA_TYPE_SVG = 'image/svg+xml'
-LOGO_MEDIA_TYPES = {
-    '.png': MEDIA_TYPE_PNG,
-    '.svg': MEDIA_TYPE_SVG,
-    '.jpg': 'image/jpeg',
-    '.jpeg': 'image/jpeg',
-    '.webp': 'image/webp',
-}
-
 
 # === Files ===
 
@@ -81,24 +59,3 @@ RESULTS_COLUMNS = ('round', 'team_1', 'team_2', 'score_1', 'score_2', 'finished'
 RESULTS_OPTIONAL_COLUMNS = frozenset({'date'})  # snapshots written before the column existed still read
 NO_GOALS = '-'  # `goals` cell of a series known to have no goals (a walkover); empty means unknown
 LOGOS_DIR = 'logos'  # downloaded logos, in _data/<league>/logos/ (gitignored, like outlook/)
-LOGOS_JSON = 'logos.json'  # logos manifest: address and file of each logo, in the logos folder
-CARD_PNG = 'card_{format}.png'  # outlook card per format, in _data/<league>/outlook/
-
-# === Visuals ===
-
-# Social media formats of the outlook card: name -> (width, height) in pixels
-CARD_FORMATS: dict[str, tuple[int, int]] = {
-    'portrait': (1080, 1350),  # Instagram / LinkedIn feed
-    'square': (1080, 1080),
-    'landscape': (1200, 675),  # X / Bluesky timeline
-}
-HEAT_FULL_SHARE = 0.6  # rank share drawn with the full heat color in the rank strip (lower shares fade out)
-STAGE_LABEL = 'League Play'
-# Method shown in the card footer: name, short description
-METHOD_LABELS = {
-    METHOD_EXHAUSTIVE: ('Exhaustive', 'every combination of the remaining results'),
-    METHOD_WINNERS_FIRST: ('Semi-exhaustive', 'every series winner, scores only where teams tie (exact)'),
-    METHOD_MONTE_CARLO: ('Monte Carlo', 'random samples, every remaining score equally likely'),
-}
-DATA_CREDIT = 'Liquipedia API / LPDB v3'
-GAME_NAMES = {'rocketleague': 'Rocket League'}  # Liquipedia wiki -> game name (the wiki itself otherwise)

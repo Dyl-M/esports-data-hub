@@ -224,6 +224,12 @@ mean chance to win a best of 5 or 7 against the rest of the field), how the mode
 head-to-head grid, the cold starts, and the bracket played 20,000 times ([`edh.brackets`](/edh/brackets/README.md)):
 each team's chance of every final place (`uv run marimo run _notebooks/kickoff_2027.py`).
 
+Reading a frozen file back: `freeze.game_chances(frozen, model, identity)` gives the per-game chance of every ordered
+pair; `freeze.best_pick(frozen, tunings)` the model and identity with the lowest tuning log loss, read from the saved
+`forecast_params.json` whose picks are the frozen ones. The Kick-Off's cards
+([`_scripts/kickoff_cards_2027.py`](/_scripts/kickoff_cards_2027.py), see [`edh.brackets`](/edh/brackets/README.md))
+use both.
+
 ## Module map
 
 | Module          | Role                                                                                  |
@@ -239,7 +245,7 @@ each team's chance of every final place (`uv run marimo run _notebooks/kickoff_2
 | `evaluate.py`   | Evaluation command line entry point and report                                        |
 | `forecast.py`   | `Forecaster` (replay, then any pair), `Side`, `Forecast`                              |
 | `predict.py`    | Forecasts command line entry point (`--tune`, then forecasts of given teams)          |
-| `freeze.py`     | `freeze` (every pair of an event's teams, saved once), `event_teams`                  |
+| `freeze.py`     | `freeze` (every pair, saved once), `event_teams`, `game_chances`, `best_pick`         |
 | `run.py`        | History command line entry point                                                      |
 
 Liquipedia access shared with the other projects (API key, client, match parsing) lives in

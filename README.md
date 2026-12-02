@@ -56,14 +56,16 @@ uv run python -m edh.predictions.predict "Team Vitality" "Team Falcons"   # fore
 uv run python -m _scripts.freeze_kickoff_2027   # freeze the RLCS 2027 Kick-Off's forecasts, once
 uv run marimo run _notebooks/rating_models.py   # compare the rating models (after `uv sync --group notebooks`)
 uv run marimo run _notebooks/kickoff_2027.py    # the Kick-Off's frozen forecasts: power ranking, bracket simulated
+uv run python -m _scripts.kickoff_cards_2027    # the Kick-Off's placement card and predicted bracket (PNG)
 ```
 
 - **[Running it](edh/predictions/README.md)**: history scope, cache, updates, reading the matches and lineups from
   Python, the evaluation, its report and notebook, forecasts, frozen forecasts
 - **[How it works](_docs/predictions.md)**: lineup identity (renames, roster changes, national teams), seasons, the
   rating models, the walk-forward evaluation and its scores, forecasts
-- **Brackets** ([running](edh/brackets/README.md), [how it works](_docs/brackets.md)): tournament brackets rebuilt from
-  Liquipedia and played many times with the forecasts (double elimination, the Kick-Off first)
+- **Brackets** ([running](edh/brackets/README.md), [how it works](_docs/brackets.md)): tournament stages rebuilt from
+  Liquipedia and played many times with the forecasts (double elimination, Swiss, GSL groups, hybrid elimination),
+  drawn as a placement card and a predicted bracket
 
 ## Setup
 
@@ -71,7 +73,7 @@ The project uses [uv](https://docs.astral.sh/uv/) and Python 3.13.
 
 ```bash
 uv sync                                   # install dependencies (dev tools included)
-uv run playwright install chromium        # once, only to render outlook cards
+uv run playwright install chromium        # once, only to render cards
 ```
 
 Liquipedia data needs an [LPDB API key](https://liquipedia.net/api), read from the `LPDB_API_KEY` environment variable,
@@ -93,14 +95,16 @@ esports-data-hub/
 ├── _data            # One folder per league (league.json, results.csv, event.json), predictions/ reports, frozen files
 ├── _docs            # How each project works: models and math, independent of the code
 ├── _notebooks       # Marimo notebooks (Plotly charts with their context): rating models, Kick-Off forecasts
-├── _scripts         # One-off scripts for given events (e.g. freezing the RLCS 2027 Kick-Off's forecasts)
+├── _scripts         # One-off scripts for given events (the RLCS 2027 Kick-Off's frozen forecasts and cards)
 ├── _tests           # Pytest test suite, CSV / recorded Liquipedia / placeholder visual fixtures, shared configuration
 └── edh              # Main application package: exceptions, paths, brand, lpdb (shared Liquipedia access)
-    ├── brackets     # Tournament brackets played many times (double elimination): each team's chance of every place
+    ├── brackets     # Tournament stages played many times: each team's chance of every place, the predicted path
     ├── predictions  # Rating predictions: match history (.cache/lpdb/), lineups, rating models, evaluation, forecasts, CLIs
-    └── scenarios    # League play scenarios: config, standings / tiebreakers, engine, winners-first, report, logos, CLI
-        ├── sources  # Result sources: Liquipedia (through liquipydia) and CSV, event details snapshot
-        └── visuals  # Outlook card: HTML rendering (Jinja2) and PNG export (Playwright)
+    ├── scenarios    # League play scenarios: config, standings / tiebreakers, engine, winners-first, report, CLI
+    │   └── sources  # Result sources: Liquipedia (through liquipydia) and CSV, event details snapshot
+    └── visuals      # Every card on shared tools: theme, logos, brand, Jinja2 rendering, PNG export (Playwright)
+        ├── brackets # Placement card and predicted bracket, laid out as on Liquipedia
+        └── outlook  # League play scenarios' outlook card
 ```
 
 ## Development

@@ -15,9 +15,10 @@ import pytest
 # Local
 from edh.exceptions import ConfigurationError, VisualError
 from edh.scenarios import run
-from edh.scenarios.models import EventInfo, Logos
+from edh.scenarios.models import EventInfo
 from edh.scenarios.report import read_outlook, write_outlook
 from edh.scenarios.sources import CsvSource, LiquipediaSource, write_event
+from edh.visuals.models import Logos
 
 from ..conftest import CDF_DAY2_CSV, make_series, module_exit_code
 
@@ -231,12 +232,12 @@ def test_main_liquipedia_source_downloads_logos(league_folder, monkeypatch):
     event = EventInfo(organizers=('NEO',), logo_url='https://x/cup.png')
     downloads = []
 
-    def download(fetched, folder):
+    def download(event_url, team_urls, folder):
         """Stand in for download_logos: write the logo and its manifest as a real download would."""
-        downloads.append((fetched, folder))
+        downloads.append((event_url, team_urls, folder))
         folder.mkdir()
         (folder / 'event.png').write_bytes(b'cup')
-        manifest = {'event': {'url': fetched.logo_url, 'file': 'event.png'}, 'teams': {}}
+        manifest = {'event': {'url': event_url, 'file': 'event.png'}, 'teams': {}}
         (folder / 'logos.json').write_text(json.dumps(manifest), encoding='utf-8')
 
     recorder = CardRecorder()
@@ -244,7 +245,7 @@ def test_main_liquipedia_source_downloads_logos(league_folder, monkeypatch):
     monkeypatch.setattr(run, 'download_logos', download)
     monkeypatch.setattr(run, 'export_cards', recorder)
     assert run.main(['test_league', '--visual']) == 0
-    assert downloads == [(event, league_folder / 'logos')]
+    assert downloads == [('https://x/cup.png', {}, league_folder / 'logos')]
     assert recorder.calls[0]['event'].logos == Logos(event=league_folder / 'logos' / 'event.png')
     assert CsvSource.fetch_event(run.load_league('test_league')) == NEO  # addresses are not saved in event.json
 
