@@ -141,10 +141,10 @@ class _RegionOffsets:
 
 def _crossing(regions: Regions) -> tuple[str, str] | None:
     """Both regions of a cross-region series; None when one is unknown or both are the same."""
-    first, second = regions
-    if first is None or second is None or first == second:
-        return None
-    return first, second
+    known = [region for region in regions if region is not None]
+    if len(known) == len(regions) and known[0] != known[1]:
+        return known[0], known[1]
+    return None
 
 
 def _pull(shrink: float, keep: float, continuity: float) -> float:
