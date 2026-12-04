@@ -2,7 +2,8 @@
 
 The bracket is read live from Liquipedia, its played matches kept; the rest is played with the frozen forecasts
 (`_data/predictions/kickoff_2027/`, `FILES` of `freeze_kickoff_2027`): best of 5 up to the Upper Bracket quarterfinals
-and Lower Bracket round 2, best of 7 after. Draws every frozen file with every model and identity, unless narrowed:
+and Lower Bracket round 2, best of 7 after. Draws every frozen file with every model and identity (and the blend of each
+identity, its weights from the saved tuning of the file's picks), unless narrowed:
 `uv run python -m _scripts.kickoff_cards_2027 [--frozen frozen_adjusted.json] [--model elo] [--identity players]
 [--samples 20000]`. Writes `_data/predictions/kickoff_2027/cards/<day of the latest result>/<file>/<model>_<identity>/`
 (gitignored), logos in `.../kickoff_2027/logos/`.
@@ -29,8 +30,8 @@ from edh.brackets.bracket import BracketMatch, fetch_bracket, from_lpdb, results
 from edh.brackets.simulate import SeriesChance, predicted_path, simulate, with_results
 from edh.exceptions import DataSourceError, EsportsDataHubError
 from edh.lpdb import open_client
-from edh.predictions.constants import PREDICTIONS_FOLDER, WIKI
-from edh.predictions.freeze import game_chances
+from edh.predictions.constants import FORECAST_JSON, MODEL_BLEND, PREDICTIONS_FOLDER, WIKI
+from edh.predictions.freeze import blend_chances, blend_weights, game_chances
 from edh.predictions.series import series_probability
 from edh.scenarios.sources.liquipedia import parse_organizers, team_logo_url
 from edh.visuals.brackets.cards import BracketOutlook, CardInfo, export_bracket_cards
@@ -52,7 +53,13 @@ THEME = Theme(  # the RLCS 2027 graphite and blue heat, gold accent from the Kic
 # (lower, LPDB round); the rest best of 7
 BO5_ROUNDS = frozenset({(False, 'R01'), (False, 'R02'), (False, 'R04'), (True, 'R02'), (True, 'R03')})
 SAMPLES = 20_000
-MODEL_NAMES = {'uniform': 'Uniform', 'elo': 'Elo', 'glicko2': 'Glicko-2', 'bradley_terry': 'Bradley-Terry'}
+MODEL_NAMES = {
+    'uniform': 'Uniform',
+    'elo': 'Elo',
+    'glicko2': 'Glicko-2',
+    'bradley_terry': 'Bradley-Terry',
+    'blend': 'Blend (Elo, Glicko-2, Bradley-Terry)',
+}
 FILE_NOTES = {  # how a card's footer names its frozen file
     'frozen.json': 'forecasts frozen',
     'frozen_adjusted.json': 'adjusted forecasts frozen',
@@ -115,14 +122,16 @@ class Selection:
     model: str | None = None
     identity: str | None = None
 
-    def picks(self, name: str, frozen: dict[str, Any]) -> list[tuple[str, str]]:
-        """The (model, identity) pairs of a frozen file to draw; none when the file isn't selected."""
+    def picks(self, name: str, frozen: dict[str, Any], blends: Sequence[str] = ()) -> list[tuple[str, str]]:
+        """The (model, identity) pairs of a frozen file to draw, its blended identities last; none when not selected."""
         if self.frozen not in {None, name}:
             return []
+        tasks = [(pick['model'], pick['identity']) for pick in frozen['picks']]
+        tasks += [(MODEL_BLEND, identity) for identity in blends]
         return [
-            (pick['model'], pick['identity'])
-            for pick in frozen['picks']
-            if self.model in {None, pick['model']} and self.identity in {None, pick['identity']}
+            (model, identity)
+            for model, identity in tasks
+            if self.model in {None, model} and self.identity in {None, identity}
         ]
 
 
@@ -136,12 +145,22 @@ def _draw(selection: Selection, samples: int) -> list[Path]:
     folder = paths.DATA_DIR / PREDICTIONS_FOLDER / FOLDER
     as_of = max((result.played_on for result in played.values() if result.played_on), default=dt.date.today())
     logos = download_logos(EVENT_LOGO, team_urls, folder / 'logos')
+    tunings = [
+        json.loads(saved.read_text(encoding='utf-8'))
+        for saved in sorted((paths.DATA_DIR / PREDICTIONS_FOLDER).glob(f'*/{FORECAST_JSON}'))
+    ]
     written: list[Path] = []
     for name in FILES:
         path = frozen_path(name)
         frozen: dict[str, Any] = json.loads(path.read_text(encoding='utf-8')) if path.exists() else {'picks': []}
-        for model, identity in selection.picks(name, frozen):
-            chance = with_results(series_chance(game_chances(frozen, model, identity)), played)
+        weights = blend_weights(frozen, tunings)
+        for model, identity in selection.picks(name, frozen, list(weights)):
+            games = (
+                blend_chances(frozen, identity, weights[identity])
+                if model == MODEL_BLEND
+                else game_chances(frozen, model, identity)
+            )
+            chance = with_results(series_chance(games), played)
             outlook = BracketOutlook(
                 simulate(bracket, chance, samples=samples), predicted_path(bracket, chance), played, samples
             )

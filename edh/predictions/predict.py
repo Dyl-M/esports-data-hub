@@ -2,9 +2,9 @@
 
 Each pair gets a per-game and a series win probability. `--tune` picks the forecasts' hyperparameters on the season
 before the forecast's day (every model and identity asked for) and saves them to
-`_data/predictions/<last match day>/forecast_params.json`, merged with the picks already saved there; forecasts take the
-latest picks of each model and identity. Every pair of the teams given is then predicted, for each model and identity,
-with the history before the forecast's day.
+`_data/predictions/<last match day>/forecast_params.json` with the blends' weights (`blend.py`), merged with the picks
+already saved there; forecasts take the latest picks of each model and identity. Every pair of the teams given is then
+predicted, for each model and identity, with the history before the forecast's day.
 """
 
 # Standard library
@@ -20,7 +20,9 @@ from typing import Any
 
 # Local
 from .. import paths
+from ..cli import command_parser
 from ..exceptions import DataSourceError, EsportsDataHubError
+from .blend import blend_all
 from .constants import FORECAST_BEST_OF, FORECAST_JSON, IDENTITIES, PREDICTIONS_FOLDER
 from .evaluate import positive_int, report, report_folder, summary, write_json
 from .forecast import Forecast, Forecaster, Side
@@ -47,7 +49,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     Returns:
         The parsed arguments.
     """
-    parser = argparse.ArgumentParser(prog='python -m edh.predictions.predict', description=__doc__.splitlines()[0])
+    parser = command_parser('edh.predictions.predict', __doc__)
     parser.add_argument(
         'teams', nargs='*', help='teams to forecast, as Liquipedia names them (every pair is predicted)'
     )
@@ -165,6 +167,7 @@ def tune(
         )
         seasons = Seasons(seasons.tuning, seasons.tuning)
     results = evaluate_all(matches, lineups, tasks, seasons, workers)
+    results += blend_all(results)
     for line in summary(results):
         logger.info('%s', line)
     path = report_folder(matches) / FORECAST_JSON
@@ -173,15 +176,18 @@ def tune(
 
 
 def _merged(content: dict[str, Any], path: Path) -> dict[str, Any]:
-    """A tuning's report with the other models and identities already saved at path on the same seasons kept."""
+    """A tuning's report with the other models, identities and blends already saved at path on the same seasons kept."""
     if not path.exists():
         return content
     saved: dict[str, Any] = json.loads(path.read_text(encoding='utf-8'))
     if (saved['tuning_season'], saved['evaluation_season']) != (content['tuning_season'], content['evaluation_season']):
         return content
-    results = {_task(result): result for result in saved['results']}
-    results.update({_task(result): result for result in content['results']})
-    return content | {'results': list(results.values())}
+    merged = {}
+    for key in ('results', 'blends'):
+        entries = {_task(result): result for result in saved.get(key, [])}
+        entries.update({_task(result): result for result in content[key]})
+        merged[key] = list(entries.values())
+    return content | merged
 
 
 def _task(result: Mapping[str, Any]) -> Task:

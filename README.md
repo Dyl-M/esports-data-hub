@@ -47,7 +47,8 @@ Per-game win probabilities learned from past results, to replace the equally lik
 It holds the match history (Rocket League tiers 1 to 3 since September 2023, fetched from Liquipedia and cached
 locally), the lineups ratings follow (a core of players kept together, whatever the team is called), and four rating
 baselines (uniform, Elo, Glicko-2, Bradley–Terry) compared by a walk-forward evaluation, with adjustments against
-ratings inflated by weak opposition (regions' strength, roster continuity over the off-season, qualifiers' weight).
+ratings inflated by weak opposition (regions' strength, roster continuity over the off-season, qualifiers' weight) and
+a blend of Elo, Glicko-2 and Bradley–Terry, the best of them.
 They also forecast matches not played yet, and freeze every pair of an event's teams before it starts.
 
 ```bash

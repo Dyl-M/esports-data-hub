@@ -14,6 +14,7 @@ import pytest
 from edh.exceptions import DataSourceError
 from edh.predictions import tuning
 from edh.predictions.constants import LOG_SCALE
+from edh.predictions.evaluation import score
 from edh.predictions.lineups import identify_lineups
 from edh.predictions.ratings import NO_REGIONS, Elo, Uniform
 from edh.predictions.series import series_probability
@@ -76,6 +77,7 @@ def test_grid_keeps_the_best_tuning_log_loss(monkeypatch):
     assert result.trials[0].log_loss == pytest.approx(math.log(2))
     assert result.tuning.matches == len([day for day in range(0, 200, 10) if day < 135])
     assert {prediction.season for prediction in result.predictions} == {2026}
+    assert result.tuning == score(result.tuning_predictions)  # the best run's predictions of the tuning season
 
 
 def test_ties_keep_the_first_run(monkeypatch):

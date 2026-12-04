@@ -15,13 +15,14 @@ def _():
     from edh import exceptions, lpdb, paths
     from edh.brackets.bracket import fetch_bracket, from_lpdb, round_of, teams
     from edh.brackets.simulate import simulate
-    from edh.predictions import constants, history, lineups, series
+    from edh.predictions import constants, freeze, history, lineups, series
 
     return (
         constants,
         dt,
         exceptions,
         fetch_bracket,
+        freeze,
         from_lpdb,
         go,
         history,
@@ -46,7 +47,10 @@ def _(mo):
     model and identity, and frozen in `_data/predictions/kickoff_2027/`: `frozen.json` (November 23), then, with the
     rating inflation adjustments (regions, roster continuity, qualifiers' weight), `frozen_adjusted.json` and
     `frozen_adjusted_no_opens.json` (the regional Opens left out of the history). Nothing here forecasts again; this
-    notebook reads the file picked below, so what it shows is what the models said beforehand.
+    notebook reads the file picked below, so what it shows is what the models said beforehand. The adjusted files
+    also give each identity's **blend** of Elo, Glicko-2 and Bradley–Terry (their log-odds weighed, the weights
+    fitted on RLCS 2026 and committed before the Kick-Off): the blend on players, the lowest log loss, is shown by
+    default.
 
     The Kick-Off is a 24-team double elimination. Upper Bracket rounds 1 and 2, the Upper Bracket quarterfinals and
     Lower Bracket rounds 1 and 2 are best of 5, the rest best of 7 (rulebook of December 1). The forecasts give the
@@ -69,7 +73,13 @@ def _():
         'heat': '#1f7fbf',
         'cold': '#c9a646',
     }
-    model_names = {'uniform': 'Uniform', 'elo': 'Elo', 'glicko2': 'Glicko-2', 'bradley_terry': 'Bradley–Terry'}
+    model_names = {
+        'uniform': 'Uniform',
+        'elo': 'Elo',
+        'glicko2': 'Glicko-2',
+        'bradley_terry': 'Bradley–Terry',
+        'blend': 'Blend',
+    }
     layout = {
         'template': 'plotly_dark',
         'paper_bgcolor': theme['background'],
@@ -96,16 +106,24 @@ def _(mo):
 
 
 @app.cell
-def _(constants, frozen_file, json, mo, paths):
-    _path = paths.DATA_DIR / constants.PREDICTIONS_FOLDER / 'kickoff_2027' / frozen_file.value
+def _(constants, freeze, frozen_file, json, mo, paths):
+    _folder = paths.DATA_DIR / constants.PREDICTIONS_FOLDER
+    _path = _folder / 'kickoff_2027' / frozen_file.value
     mo.stop(not _path.exists(), mo.md(f'No frozen file at `{_path}`: run `python -m _scripts.freeze_kickoff_2027`.'))
     frozen = json.loads(_path.read_text(encoding='utf-8'))
+    # Blend weights from the saved tuning of the file's picks (none for the first freeze: its tuning had no blend)
+    _tunings = [
+        json.loads(_saved.read_text(encoding='utf-8'))
+        for _saved in sorted(_folder.glob(f'*/{constants.FORECAST_JSON}'))
+    ]
+    weights = freeze.blend_weights(frozen, _tunings)
     tasks = [(pick['model'], pick['identity']) for pick in frozen['picks'] if pick['model'] != 'uniform']
+    tasks += [(constants.MODEL_BLEND, identity) for identity in weights]
     mo.md(
         f"Frozen at **{frozen['frozen_at']}**, history through **{frozen['history_through']}**, forecast for "
         f"**{frozen['forecast_day']}**: {len(frozen['teams'])} teams, {len(frozen['pairs'])} pairs."
     )
-    return frozen, tasks
+    return frozen, tasks, weights
 
 
 @app.cell
@@ -127,9 +145,10 @@ def _(dt, frozen, history, lineups):
 
 @app.cell
 def _(mo, model_names, tasks):
+    _options = {f'{model_names[model]} · {identity}': (model, identity) for model, identity in tasks}
     task = mo.ui.dropdown(
-        options={f'{model_names[model]} · {identity}': (model, identity) for model, identity in tasks},
-        value='Elo · players',
+        options=_options,
+        value='Blend · players' if 'Blend · players' in _options else 'Elo · players',  # the best tuning log loss
         label='Model',
     )
     best_of = mo.ui.radio(options={'Best of 5': 5, 'Best of 7': 7}, value='Best of 5', label='Series', inline=True)
@@ -138,18 +157,19 @@ def _(mo, model_names, tasks):
 
 
 @app.cell
-def _(best_of, frozen, series, task):
+def _(best_of, constants, freeze, frozen, series, task, weights):
     def series_chances(model, identity, length):
         """Each team's series chance against every other team, and its per-game chances, for a model and identity."""
         wins_needed = length // 2 + 1
+        if model == constants.MODEL_BLEND:
+            pair_chances = freeze.blend_chances(frozen, identity, weights[identity])
+        else:
+            pair_chances = freeze.game_chances(frozen, model, identity)
         by_series = {team['team']: {} for team in frozen['teams']}
         by_game = {team['team']: {} for team in frozen['teams']}
-        for pair in frozen['pairs']:
-            p = pair['game_probability'][model][identity]
-            first, second = pair['first'], pair['second']
-            chance = series.series_probability(p, wins_needed)
-            by_series[first][second], by_series[second][first] = chance, 1 - chance
-            by_game[first][second], by_game[second][first] = p, 1 - p
+        for (first, second), p in pair_chances.items():
+            by_series[first][second] = series.series_probability(p, wins_needed)
+            by_game[first][second] = p
         return by_series, by_game
 
     chances, games = series_chances(*task.value, best_of.value)

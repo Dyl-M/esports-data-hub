@@ -291,12 +291,12 @@ def score(predictions: Sequence[Prediction]) -> Scores:
     log_loss = brier = correct = game_loss = 0.0
     games = 0
     for prediction in predictions:
-        p, outcome = _clip(prediction.series_probability), float(prediction.first_won)
+        p, outcome = clip(prediction.series_probability), float(prediction.first_won)
         log_loss -= outcome * math.log(p) + (1 - outcome) * math.log(1 - p)
         brier += (prediction.series_probability - outcome) ** 2
         favorite = ((prediction.series_probability > 0.5) + (prediction.series_probability >= 0.5)) / 2  # 1, 1/2 or 0
         correct += 1 - abs(outcome - favorite)
-        q = _clip(prediction.game_probability)
+        q = clip(prediction.game_probability)
         won, lost = prediction.games
         game_loss -= won * math.log(q) + lost * math.log(1 - q)
         games += won + lost
@@ -403,6 +403,6 @@ def first_team_share(predictions: Sequence[Prediction]) -> float:
     return sum(prediction.first_won for prediction in predictions) / len(predictions)
 
 
-def _clip(p: float) -> float:
+def clip(p: float) -> float:
     """Keep a probability away from 0 and 1 so its log stays finite."""
     return min(max(p, PROBABILITY_FLOOR), 1 - PROBABILITY_FLOOR)

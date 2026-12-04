@@ -24,6 +24,7 @@ from pathlib import Path
 
 # Local
 from .. import paths
+from ..cli import command_parser
 from ..exceptions import ConfigurationError, DataSourceError, EsportsDataHubError
 from ..visuals.logos import download_logos, read_logos
 from ..visuals.outlook.export import export_cards
@@ -61,7 +62,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     Returns:
         The parsed arguments.
     """
-    parser = argparse.ArgumentParser(prog='python -m edh.scenarios.run', description=__doc__.splitlines()[0])
+    parser = command_parser('edh.scenarios.run', __doc__)
     parser.add_argument(
         'leagues',
         nargs='+',

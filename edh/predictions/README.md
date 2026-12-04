@@ -120,14 +120,19 @@ matches in the tuning or evaluation season is an error). How models are tuned an
 *Evaluation* and *Tuning* (`TUNING_SEASON`, `EVALUATION_SEASON`, the grids `ELO_GRID`, `GLICKO2_GRID`, `BT_GRID`, the
 search's `*_BOUNDS`, `LOG_SCALE` and `TUNING_*`). Results don't depend on `--workers`. It logs a table, best first,
 with the runs of each tuning and a star on the hyperparameters picked on a bound, then the share of series won by the
-team listed first, and writes `_data/predictions/<last match day>/` (committed, to compare evaluations over time):
+team listed first, and writes `_data/predictions/<last match day>/` (committed, to compare evaluations over time).
+Every identity whose Elo, Glicko-2 and Bradley–Terry were all run also gets a **blend** of the three (`blend.py`: their
+log-odds weighed, weights fitted on the tuning season; [the blend](/_docs/predictions.md#the-blend)), a `blend` row of
+the table, its weights as parameters (a star on those at 0):
 
 - `evaluation.json`: the seasons, `first_team_share`, and per model and identity the hyperparameters picked, those
   picked on a bound (`at_bound`), the tuning season's scores, the evaluation season's scores by group (`all`,
   `tier <n>`, `experienced`, `inexperienced`, `cross-region`, `from last-chance qualifier`), and every run of the tuning in order (`trials`: `params`,
-  `log_loss`). Scores: `log_loss` and `brier` (series winner), `accuracy`, `game_log_loss`, `matches`.
+  `log_loss`). Scores: `log_loss` and `brier` (series winner), `accuracy`, `game_log_loss`, `matches`. The blends are
+  under `blends`, with the same fields (`model` = `blend`, `params` = the weights by model, `trials` empty), apart from
+  `results` so that whatever reads the picks reads rating models only.
 - `calibration.csv`: per model and identity, the evaluation season's series predictions by bin of predicted
-  probability: `low`, `high`, `matches`, `predicted` (mean), `observed` (share won by the first team).
+  probability: `low`, `high`, `matches`, `predicted` (mean), `observed` (share won by the first team); blends included.
 
 A saved report is explored in the [rating models notebook](/_notebooks/rating_models.py) (Marimo, Plotly, dark): a
 reminder of each model, the comparison per group, the calibration from the favorite's side and the tuning's picks and
@@ -169,9 +174,9 @@ uv run python -m edh.predictions.predict "Team A" "Team B" --roster "Team B=Play
 | `--workers`    | all CPUs   | Tuning worker processes; 1 tunes in the main one                                        |
 
 `--tune` logs the same table as the evaluation (a warning when `--when`'s season has no played match yet: the picks are
-then checked on the tuning season itself) and writes `forecast_params.json` (same fields as `evaluation.json`) into
-`_data/predictions/<last match day>/` (committed), keeping the models and identities already saved there on the same
-seasons. Forecasts take each model and identity's latest picks and fail when one asked for was never tuned. A forecast
+then checked on the tuning season itself) and writes `forecast_params.json` (same fields as `evaluation.json`, blends
+included) into `_data/predictions/<last match day>/` (committed), keeping the models, identities and blends already
+saved there on the same seasons. Forecasts take each model and identity's latest picks and fail when one asked for was never tuned. A forecast
 logs, per pair, one line per model and identity: the probability that the first team
 wins a game, then the series, and the members never rated (a new team, a player without history: cold starts).
 
@@ -230,15 +235,19 @@ them) and `frozen_adjusted_no_opens.json` (with them, the Kick-Off Opens left ou
 event.
 
 The Kick-Off's files are explored in the [Kick-Off notebook](/_notebooks/kickoff_2027.py), one picked from a list (the
-adjusted one by default): a power ranking (each team's mean chance to win a best of 5 or 7 against the rest of the
+adjusted one by default, read with the blend on players when the file has blends): a power ranking (each team's mean chance to win a best of 5 or 7 against the rest of the
 field), how the models and identities agree, a head-to-head grid, the cold starts, and the bracket played 20,000 times
 ([`edh.brackets`](/edh/brackets/README.md)): each team's chance of every final place (`uv run marimo run
 _notebooks/kickoff_2027.py`).
 
 Reading a frozen file back: `freeze.game_chances(frozen, model, identity)` gives the per-game chance of every ordered
 pair (what the Kick-Off's cards use, [`_scripts/kickoff_cards_2027.py`](/_scripts/kickoff_cards_2027.py), see
-[`edh.brackets`](/edh/brackets/README.md)); `freeze.best_pick(frozen, tunings)` the model and identity with the lowest
-tuning log loss, read from the saved `forecast_params.json` whose picks are the frozen ones.
+[`edh.brackets`](/edh/brackets/README.md)). A blend needs no freeze of its own: `freeze.blend_weights(frozen, tunings)`
+reads each identity's weights from the saved `forecast_params.json` whose picks are the frozen ones (none when that
+tuning has no blend, as for `frozen.json`), and `freeze.blend_chances(frozen, identity, weights)` pools the file's
+chances with them; the cards script draws the blends too. `freeze.best_pick(frozen, tunings)` gives the model (or
+`blend`) and identity with the lowest tuning log loss in that tuning: the blend on players for the Kick-Off's adjusted
+files.
 
 ## Module map
 
@@ -253,10 +262,11 @@ tuning log loss, read from the saved `forecast_params.json` whose picks are the 
 | `pools.py`      | Each side's RLCS region and last-chance status, from its players' latest regional event |
 | `evaluation.py` | `walk_forward` (`Replay`), `score`, `calibration` (`favorite_calibration`), `breakdown` |
 | `tuning.py`     | `MODELS`, `Seasons`, `tune` (grid, then bounded search), `evaluate_all`, seasons      |
+| `blend.py`      | `combine` (log-odds pooling), `fit` (weights on the tuning season), `blend_all`       |
 | `evaluate.py`   | Evaluation command line entry point and report                                        |
 | `forecast.py`   | `Forecaster` (replay, then any pair), `Side`, `Forecast`                              |
 | `predict.py`    | Forecasts command line entry point (`--tune`, then forecasts of given teams)          |
-| `freeze.py`     | `freeze` (every pair, saved once), `event_teams`, `game_chances`, `best_pick`         |
+| `freeze.py`     | `freeze` (every pair, saved once), `event_teams`, `game_chances`, blend reading, `best_pick` |
 | `run.py`        | History command line entry point                                                      |
 
 Liquipedia access shared with the other projects (API key, client, match parsing) lives in

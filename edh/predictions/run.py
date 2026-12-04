@@ -13,6 +13,7 @@ from collections import Counter
 from collections.abc import Sequence
 
 # Local
+from ..cli import command_parser
 from ..exceptions import EsportsDataHubError
 from ..lpdb import open_client
 from .constants import HISTORY_MAX_RETRIES, HISTORY_RETRY_BACKOFF, TEAM_KINDS
@@ -31,7 +32,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     Returns:
         The parsed arguments.
     """
-    parser = argparse.ArgumentParser(prog='python -m edh.predictions.run', description=__doc__.splitlines()[0])
+    parser = command_parser('edh.predictions.run', __doc__)
     parser.add_argument('--refetch', action='store_true', help='fetch the whole history again')
     parser.add_argument('--offline', action='store_true', help='only summarize the cached history, fetch nothing')
     return parser.parse_args(argv)

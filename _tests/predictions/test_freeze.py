@@ -263,6 +263,47 @@ def test_best_pick_from_the_matching_tuning():
     assert freeze.best_pick(FROZEN, tunings) == ('elo', 'players')
     worse = _tuning({'k': 20}, 0.8)
     assert freeze.best_pick(FROZEN, [worse]) == ('uniform', 'name')
+    blended = worse | {'blends': [{'model': 'blend', 'identity': 'players', 'tuning': {'log_loss': 0.47}}]}
+    assert freeze.best_pick(FROZEN, [blended]) == ('blend', 'players')
+
+
+BLENDED_FROZEN = {
+    'picks': [{'model': model, 'identity': 'players', 'params': {}} for model in ('elo', 'glicko2', 'bradley_terry')],
+    'pairs': [
+        {
+            'first': 'A',
+            'second': 'B',
+            'game_probability': {
+                'elo': {'players': 0.8},
+                'glicko2': {'players': 0.5},
+                'bradley_terry': {'players': 0.2},
+            },
+        }
+    ],
+}
+
+
+WEIGHTS = {'elo': 0.5, 'glicko2': 0.5, 'bradley_terry': 0}  # Elo and Glicko-2 alone
+
+
+def test_blend_weights_of_the_frozen_tuning():
+    """Test that the weights come from the first tuning holding the frozen picks, by blended identity."""
+    other = {'results': [{'model': 'elo', 'identity': 'players', 'params': {'k': 1}}], 'blends': []}
+    blended = {'results': BLENDED_FROZEN['picks'], 'blends': [{'identity': 'players', 'params': WEIGHTS}]}
+    later = blended | {'blends': []}
+    assert freeze.blend_weights(BLENDED_FROZEN, [other, blended, later]) == {'players': WEIGHTS}
+
+
+@pytest.mark.parametrize('tunings', [[], [{'results': BLENDED_FROZEN['picks']}]])
+def test_blend_weights_without_blends(tunings):
+    """Test that no tuning holding the frozen picks, or one saved without blends, gives no weights."""
+    assert freeze.blend_weights(BLENDED_FROZEN, tunings) == {}
+
+
+def test_blend_chances():
+    """Test that both orders of a pair get the blend of its frozen chances."""
+    chances = freeze.blend_chances(BLENDED_FROZEN, 'players', WEIGHTS)
+    assert chances == {('A', 'B'): pytest.approx(2 / 3), ('B', 'A'): pytest.approx(1 / 3)}  # sqrt(4) / (1 + sqrt(4))
 
 
 def test_best_pick_without_matching_tuning():
