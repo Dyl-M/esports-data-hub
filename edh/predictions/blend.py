@@ -14,7 +14,7 @@ from dataclasses import replace
 
 # Third-party
 import numpy as np
-from scipy.optimize import minimize
+from scipy.optimize import LinearConstraint, minimize
 
 # Local
 from .constants import BLEND_DIGITS, BLENDED, MODEL_BLEND
@@ -81,17 +81,13 @@ def fit(models: Mapping[str, Result]) -> Result:
         """Series log loss of the tuning season with these weights."""
         return score(_blended(tuning, _weights(point))).log_loss
 
-    def total(point: np.ndarray) -> float:
-        """How far the weights are from adding up to 1."""
-        return float(point.sum()) - 1
-
-    vertices = np.eye(len(BLENDED))  # each model alone
+    start: np.ndarray = min(np.eye(len(BLENDED)), key=loss)  # from the best single model (each vertex: one model)
     found = minimize(
         loss,
-        min(vertices, key=loss),  # from the best single model
+        start,
         method='SLSQP',
         bounds=[(0.0, 1.0)] * len(BLENDED),
-        constraints=[{'type': 'eq', 'fun': total}],
+        constraints=LinearConstraint(np.ones(len(BLENDED)), 1.0, 1.0),  # the weights add up to 1
     )
     weights = {model: round(weight, BLEND_DIGITS) for model, weight in _weights(found.x).items()}
     blended = _blended(tuning, weights)
@@ -111,7 +107,7 @@ def fit(models: Mapping[str, Result]) -> Result:
 
 def _weights(point: np.ndarray) -> Params:
     """The weights of a point, by blended model."""
-    return {model: float(point[index]) for index, model in enumerate(BLENDED)}
+    return {model: point.item(index) for index, model in enumerate(BLENDED)}
 
 
 def _joined(predictions: Mapping[str, Sequence[Prediction]]) -> list[tuple[Prediction, dict[str, float]]]:

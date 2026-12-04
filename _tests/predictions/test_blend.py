@@ -12,7 +12,7 @@ from edh.predictions.tuning import EVALUATION, Result
 SURE, UNSURE = 0.8, 0.5  # a model's chance for the winner when it knows, when it doesn't
 
 
-def _prediction(index, season, winner_chance):
+def _prediction(index: int, season, winner_chance):
     """Match `index` of a season, won by the first team on even indexes; the model gives its winner this chance."""
     first_won = index % 2 == 0
     p = winner_chance if first_won else 1 - winner_chance

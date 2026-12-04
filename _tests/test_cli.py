@@ -11,3 +11,8 @@ def test_command_parser():
     assert parser.prog == 'python -m edh.example.run'
     assert parser.description == 'Do the thing.'
     assert parser.parse_args([]).__dict__ == {}
+
+
+def test_command_parser_without_docstring():
+    """A module without docstring gets no description."""
+    assert command_parser('edh.example.run', None).description is None
