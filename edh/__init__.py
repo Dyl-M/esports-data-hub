@@ -10,6 +10,7 @@ __author__ = 'Dylan "dyl-m" Monfret'
 __all__ = [
     'brackets',
     'brand',
+    'cli',
     'exceptions',
     'lpdb',
     'paths',

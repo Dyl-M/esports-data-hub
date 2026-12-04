@@ -20,6 +20,7 @@ from typing import Any
 
 # Local
 from .. import paths
+from ..cli import command_parser
 from ..exceptions import DataSourceError, EsportsDataHubError
 from .blend import blend_all
 from .constants import FORECAST_BEST_OF, FORECAST_JSON, IDENTITIES, PREDICTIONS_FOLDER
@@ -48,7 +49,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     Returns:
         The parsed arguments.
     """
-    parser = argparse.ArgumentParser(prog='python -m edh.predictions.predict', description=__doc__.splitlines()[0])
+    parser = command_parser('edh.predictions.predict', __doc__)
     parser.add_argument(
         'teams', nargs='*', help='teams to forecast, as Liquipedia names them (every pair is predicted)'
     )

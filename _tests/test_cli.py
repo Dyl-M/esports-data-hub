@@ -1,0 +1,12 @@
+"""Tests for the command line helpers."""
+
+# Local
+from edh.cli import command_parser
+
+
+def test_command_parser_names_the_module_and_describes_with_the_first_line():
+    parser = command_parser('edh.example.run', 'Do the thing.\n\nMore details.')
+
+    assert parser.prog == 'python -m edh.example.run'
+    assert parser.description == 'Do the thing.'
+    assert parser.parse_args([]).__dict__ == {}

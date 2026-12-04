@@ -19,6 +19,7 @@ from typing import Any
 
 # Local
 from .. import paths
+from ..cli import command_parser
 from ..exceptions import EsportsDataHubError
 from .blend import blend_all
 from .constants import CALIBRATION_CSV, EVALUATION_JSON, IDENTITIES, MODEL_BLEND, PREDICTIONS_FOLDER, REPORT_DIGITS
@@ -40,7 +41,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     Returns:
         The parsed arguments.
     """
-    parser = argparse.ArgumentParser(prog='python -m edh.predictions.evaluate', description=__doc__.splitlines()[0])
+    parser = command_parser('edh.predictions.evaluate', __doc__)
     parser.add_argument('--models', nargs='+', choices=list(MODELS), default=list(MODELS), help='models to evaluate')
     parser.add_argument('--identities', nargs='+', choices=IDENTITIES, default=list(IDENTITIES), help='identities')
     parser.add_argument('--workers', type=positive_int, default=None, help='worker processes (default: one per CPU)')
