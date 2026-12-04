@@ -4,7 +4,8 @@
 from edh.cli import command_parser
 
 
-def test_command_parser_names_the_module_and_describes_with_the_first_line():
+def test_command_parser():
+    """The parser names the command after its module and describes it with the docstring's first line."""
     parser = command_parser('edh.example.run', 'Do the thing.\n\nMore details.')
 
     assert parser.prog == 'python -m edh.example.run'
