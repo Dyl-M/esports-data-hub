@@ -28,7 +28,7 @@ def test_format_table_exact():
     """Test the exact table: header, one row per team, IN / OUT for settled outcomes."""
     table = format_table(_report())
     lines = table.splitlines()
-    assert lines[0] == 'Test League: 1 series left, 6 scenarios (exact)'
+    assert lines[0] == 'Test League: 1 series left, 6 scenarios (exact), uniform odds'
     assert lines[2].split()[:7] == ['Team', 'Avg', 'Proj', '#1', '#2', '#3', 'Top']  # one column per rank
     rows = {line.split()[0]: line for line in lines[3:6]}
     assert set(rows) == {'A', 'B', 'C'}
@@ -79,9 +79,18 @@ def test_format_table_eliminated_team():
 
 def test_read_outlook_round_trip(tmp_path):
     """Test that an exported outlook reads back as the same report."""
-    report = _report('montecarlo')
+    report = replace(_report('montecarlo'), odds='elo_players')
     _, json_path = write_outlook(report, tmp_path)
     assert read_outlook(json_path) == report
+
+
+def test_read_outlook_before_odds(tmp_path):
+    """Test that an outlook saved before odds existed reads back as uniform."""
+    _, json_path = write_outlook(replace(_report(), odds='elo_players'), tmp_path)
+    data = json.loads(json_path.read_text(encoding='utf-8'))
+    del data['odds']
+    json_path.write_text(json.dumps(data), encoding='utf-8')
+    assert read_outlook(json_path).odds == 'uniform'
 
 
 def test_read_outlook_missing_file(tmp_path):

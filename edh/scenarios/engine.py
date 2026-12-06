@@ -1,8 +1,10 @@
 """Scenario evaluation: exhaustive enumeration, winners-first enumeration or Monte Carlo sampling.
 
-Every reachable final score of a remaining series is equally likely (a Bo5 at 0-0 ends 3-0, 3-1, 3-2, 0-3, 1-3 or
-2-3 with probability 1/6 each), so exact shares are plain shares of scenarios and Monte Carlo estimates them. The
-winners-first method (`winners.py`) gives the exhaustive shares without enumerating every scenario.
+By default every reachable final score of a remaining series is equally likely (a Bo5 at 0-0 ends 3-0, 3-1, 3-2,
+0-3, 1-3 or 2-3 with probability 1/6 each), so exact shares are plain shares of scenarios. With `Odds`, each series'
+scores take their own probabilities, independent from series to series: a scenario weighs the product of its scores'
+probabilities. Monte Carlo estimates the same shares; the winners-first method (`winners.py`) gives the exhaustive
+shares without enumerating every scenario.
 """
 
 # Standard library
@@ -27,13 +29,24 @@ from .constants import (
     METHOD_MONTE_CARLO,
     METHOD_WINNERS_FIRST,
     METHODS,
+    ODDS_TOLERANCE,
+    ODDS_UNIFORM,
     PARALLEL_CHUNKS,
     PARALLEL_MIN_WORK,
     PARALLEL_WINNERS_COST,
     PROJECTION_DIGITS,
     SAMPLE_BATCH,
 )
-from .models import EvaluationOptions, LeagueConfig, QualificationSlot, RankGroup, ScenarioReport, Series, TeamOutlook
+from .models import (
+    EvaluationOptions,
+    LeagueConfig,
+    Odds,
+    QualificationSlot,
+    RankGroup,
+    ScenarioReport,
+    Series,
+    TeamOutlook,
+)
 from .outcomes import reachable_scores
 from .standings import Standings
 from .winners import WeightedGroup, WinnersFirst, count_winner_combinations, margin_free_prefix
@@ -136,11 +149,11 @@ class _Accumulator:
                 self.undecided[team][label] += other.undecided[team][label]
                 self.missed[team][label] += other.missed[team][label]
 
-    def add(self, groups: Sequence[RankGroup]) -> None:
-        """Count one scenario's ranking."""
-        self.total += 1
+    def add(self, groups: Sequence[RankGroup], weight: float = 1) -> None:
+        """Count one scenario's ranking, with its probability weight."""
+        self.total += weight
         for group in groups:
-            self._add_group(group, 1)
+            self._add_group(group, weight)
 
     def add_weighted(self, probability: float, groups: Sequence[WeightedGroup]) -> None:
         """Count a set of scenarios of total `probability`, each rank group weighted by its own probability."""
@@ -251,7 +264,10 @@ def project_ranks(outlooks: Sequence[TeamOutlook]) -> dict[str, int]:
 
 
 def evaluate(
-    config: LeagueConfig, series: Sequence[Series], options: EvaluationOptions | None = None
+    config: LeagueConfig,
+    series: Sequence[Series],
+    options: EvaluationOptions | None = None,
+    odds: Odds | None = None,
 ) -> ScenarioReport:
     """Evaluate every scenario (or a sample of them) of the remaining series and aggregate the rankings.
 
@@ -262,17 +278,19 @@ def evaluate(
         config: League format.
         series: League series, played and remaining; team aliases are applied here (manual tiebreakers included).
         options: Method, Monte Carlo samples / seed and worker count (defaults: `EvaluationOptions()`).
+        odds: Probability of each final score of the remaining series; None when every reachable score is equally
+            likely.
 
     Returns:
         The per-team outlook.
 
     Raises:
-        ScenarioError: If there are no series, a score is impossible, or the method is invalid.
+        ScenarioError: If there are no series, a score is impossible, the odds are invalid or the method is invalid.
     """
     options = options or EvaluationOptions()
     if not series:
         raise ScenarioError('No series to evaluate')
-    job = _prepare(config, series, options.method)
+    job = _prepare(config, series, options.method, odds)
     chunks, workers = _plan(job, options)
     accumulator = _Accumulator(job.teams, config.qualification)
     for result in _run_chunks(chunks, workers):
@@ -284,11 +302,15 @@ def evaluate(
         scenarios=options.samples if job.method == METHOD_MONTE_CARLO else job.scenarios,
         remaining=len(job.pending),
         teams=accumulator.outlooks(),
+        odds=ODDS_UNIFORM if odds is None else odds.label,
     )
 
 
-def _prepare(config: LeagueConfig, series: Sequence[Series], method: str) -> '_Job':
-    """Apply the team aliases (manual tiebreakers included), split played / pending series and resolve the method."""
+def _prepare(config: LeagueConfig, series: Sequence[Series], method: str, odds: Odds | None) -> '_Job':
+    """Apply the team aliases (manual tiebreakers included), split played / pending series and resolve the method.
+
+    The odds are read here, once per pending series, so that worker processes only receive numbers.
+    """
     aliases = config.team_aliases
     current = [item.renamed(aliases) for item in series]
     pending = tuple(item for item in current if not item.finished)
@@ -304,7 +326,28 @@ def _prepare(config: LeagueConfig, series: Sequence[Series], method: str) -> '_J
         manual={aliases.get(team, team): points for team, points in config.manual_tiebreakers.items()},
         method=choose_method(method, scenarios, combinations),
         scenarios=scenarios,
+        odds=None if odds is None else tuple(_score_odds(item, config.wins_needed, odds) for item in pending),
     )
+
+
+def _score_odds(series: Series, wins_needed: int, odds: Odds) -> tuple[float, ...]:
+    """Return the probability of each reachable final score of a pending series, in `reachable_scores` order.
+
+    Raises:
+        ScenarioError: If a score given is not reachable, a probability is negative, or they don't add up to 1 (NaN
+            included).
+    """
+    scores = reachable_scores(series, wins_needed)
+    chances = odds.chances(series)
+    probabilities = tuple(float(chances.get(score, 0)) for score in scores)
+    stray = sorted(set(chances) - set(scores))
+    total = sum(probabilities)  # NaN when any probability is: never close to 1
+    if stray or min(probabilities) < 0 or not math.isclose(total, 1, rel_tol=0, abs_tol=ODDS_TOLERANCE):
+        raise ScenarioError(
+            f'{series.team_1} vs {series.team_2}: invalid {odds.label} odds {dict(chances)} '
+            f'(reachable scores: {list(scores)}, probabilities >= 0 adding up to 1)'
+        )
+    return probabilities
 
 
 def _plan(job: '_Job', options: EvaluationOptions) -> tuple[list['_Chunk'], int]:
@@ -334,6 +377,7 @@ class _Job:
     manual: dict[str, int]
     method: str
     scenarios: int = 0  # scenarios left
+    odds: tuple[tuple[float, ...], ...] | None = None  # per pending series, its reachable scores' probabilities
 
 
 @dataclass(frozen=True)
@@ -392,30 +436,57 @@ def _run_chunk(chunk: _Chunk) -> _Accumulator:
     config = job.config
     accumulator = _Accumulator(job.teams, config.qualification)
     if job.method == METHOD_WINNERS_FIRST:
-        winners = WinnersFirst(job.played, job.pending, config, job.manual)
+        winners = WinnersFirst(job.played, job.pending, config, job.manual, job.odds)
         for probability, groups in winners.combinations(chunk.prefix):
             accumulator.add_weighted(probability, groups)
         return accumulator
     # Every way each pending series can end, built once: scenarios only pick among them
     endings = [[_complete(item, score) for score in reachable_scores(item, config.wins_needed)] for item in job.pending]
     if job.method == METHOD_EXHAUSTIVE:
-        fixed = len(chunk.prefix)
-        decided = [[endings[position][index]] for position, index in enumerate(chunk.prefix)]
-        scenarios: Iterable[Sequence[Series]] = product(*decided, *endings[fixed:])
+        scenarios = _enumerate(endings, chunk.prefix, job.odds)
     else:
-        scenarios = _samples(endings, chunk.samples, np.random.default_rng(chunk.seed))
+        scenarios = _samples(endings, chunk.samples, np.random.default_rng(chunk.seed), job.odds)
     standings = Standings(job.played, job.teams, config.tiebreakers, job.manual)  # played series tallied once
-    for completed in scenarios:
-        accumulator.add(standings.rank(completed))
+    for completed, weight in scenarios:
+        accumulator.add(standings.rank(completed), weight)
     return accumulator
 
 
-def _samples(endings: Sequence[Sequence[Series]], samples: int, rng: np.random.Generator) -> Iterator[list[Series]]:
-    """Yield `samples` random scenarios: one equally likely ending drawn per pending series."""
-    counts = np.array([len(options) for options in endings], dtype=np.int64)
-    picks = rng.integers(0, counts, size=(samples, len(endings)))
+def _enumerate(
+    endings: Sequence[Sequence[Series]], prefix: Sequence[int], odds: Sequence[Sequence[float]] | None
+) -> Iterator[tuple[list[Series], float]]:
+    """Yield every scenario starting with the `prefix` endings, with its probability weight (1 without odds)."""
+    fixed = len(prefix)
+    choices: list[Iterable[int]] = [(index,) for index in prefix]
+    choices += [range(len(options)) for options in endings[fixed:]]
+    for picks in product(*choices):
+        weight = 1.0 if odds is None else math.prod(odds[position][index] for position, index in enumerate(picks))
+        yield [endings[position][index] for position, index in enumerate(picks)], weight
+
+
+def _samples(
+    endings: Sequence[Sequence[Series]],
+    samples: int,
+    rng: np.random.Generator,
+    odds: Sequence[Sequence[float]] | None,
+) -> Iterator[tuple[list[Series], float]]:
+    """Yield `samples` random scenarios, each of weight 1: one ending drawn per pending series.
+
+    Without odds, every ending is equally likely (an integer draw); with odds, a uniform draw falls between the
+    cumulative probabilities of the series' endings.
+    """
+    if odds is None:
+        counts = np.array([len(options) for options in endings], dtype=np.int64)
+        picks = rng.integers(0, counts, size=(samples, len(endings)))
+    else:
+        draws = rng.random((samples, len(odds)))
+        columns = [
+            np.searchsorted(np.cumsum(chances[:-1]), draws[:, position], side='right')
+            for position, chances in enumerate(odds)
+        ]
+        picks = np.array(columns, dtype=np.int64).reshape(len(odds), samples).T
     for row in picks.tolist():
-        yield [endings[position][index] for position, index in enumerate(row)]
+        yield [endings[position][index] for position, index in enumerate(row)], 1.0
 
 
 def _complete(series: Series, score: tuple[int, int]) -> Series:

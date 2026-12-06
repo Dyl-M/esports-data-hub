@@ -1,7 +1,7 @@
 """Data models for league play scenarios."""
 
 # Standard library
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import date
 from typing import Self
@@ -16,6 +16,7 @@ from .constants import (
     DEFAULT_SAMPLES,
     EXACT_METHODS,
     METHOD_AUTO,
+    ODDS_UNIFORM,
     TIEBREAKER_MANUAL,
     TIEBREAKERS,
 )
@@ -239,6 +240,20 @@ class EvaluationOptions:
 
 
 @dataclass(frozen=True)
+class Odds:
+    """How likely each final score of a remaining series is, instead of every reachable score being equally likely.
+
+    Attributes:
+        label: Name of the odds, saved with the outlook (e.g. `blend_players`: a model and the identity it rates).
+        chances: Probability of each final score `(team_1, team_2)` of a remaining series, from its current score; a
+            score left out is taken as impossible. Called once per remaining series, team aliases applied.
+    """
+
+    label: str
+    chances: Callable[[Series], Mapping[tuple[int, int], float]]
+
+
+@dataclass(frozen=True)
 class RankGroup:
     """Teams sharing a position after the tiebreakers.
 
@@ -305,6 +320,7 @@ class ScenarioReport:
         scenarios: Number of scenarios covered (all of them for exact methods, or the samples).
         remaining: Number of series left to play (in progress included).
         teams: Per-team outlook, in projected standings order.
+        odds: How the remaining scores were weighted: `uniform`, else the `Odds` label.
     """
 
     league: str
@@ -312,6 +328,7 @@ class ScenarioReport:
     scenarios: int
     remaining: int
     teams: tuple[TeamOutlook, ...]
+    odds: str = ODDS_UNIFORM
 
     @property
     def exact(self) -> bool:
