@@ -24,8 +24,9 @@ subpackage of `edh` with its own README, sharing the same tooling and data sourc
 ### League play scenarios
 
 Given the results already played in a round-robin league, works out how each team can finish once the remaining series
-are played, exactly or by Monte Carlo sampling, and renders the outlook as a shareable card. Every possible score of a
-remaining series counts as equally likely, so the shares describe what is still open, not predictions.
+are played, exactly or by Monte Carlo sampling, and renders the outlook as a shareable card. By default every possible
+score of a remaining series counts as equally likely, so the shares describe what is still open, not predictions;
+`--odds model` weights the scores by the rating predictions' forecasts instead.
 
 Targets: Coupe de France Slash 2026 and the League Play of the RLCS 2027 Club Championship (its seven regional leagues
 are configured, waiting for the schedule). It succeeds
@@ -43,7 +44,8 @@ uv run python -m edh.scenarios.run cdf_slash_2026 --source csv # offline, from t
 
 ### Rating predictions
 
-Per-game win probabilities learned from past results, to replace the equally likely scores of the league play scenarios.
+Per-game win probabilities learned from past results, which can replace the equally likely scores of the league play
+scenarios (`--odds model`).
 It holds the match history (Rocket League tiers 1 to 3 since September 2023, fetched from Liquipedia and cached
 locally), the lineups ratings follow (a core of players kept together, whatever the team is called), and four rating
 baselines (uniform, Elo, Glicko-2, Bradley–Terry) compared by a walk-forward evaluation, with adjustments against
@@ -99,7 +101,7 @@ esports-data-hub/
 ├── _notebooks       # Marimo notebooks (Plotly charts with their context): rating models, Kick-Off forecasts
 ├── _scripts         # One-off scripts for given events (the RLCS 2027 Kick-Off's frozen forecasts and cards)
 ├── _tests           # Pytest test suite, CSV / recorded Liquipedia / placeholder visual fixtures, shared configuration
-└── edh              # Main application package: exceptions, paths, brand, lpdb (shared Liquipedia access)
+└── edh              # Main application package: exceptions, paths, brand, lpdb (shared Liquipedia access), cli
     ├── brackets     # Tournament stages played many times: each team's chance of every place, the predicted path
     ├── predictions  # Rating predictions: match history (.cache/lpdb/), lineups, rating models, evaluation, forecasts, CLIs
     ├── scenarios    # League play scenarios: config, standings / tiebreakers, engine, winners-first, report, CLI
