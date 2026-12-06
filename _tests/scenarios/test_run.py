@@ -7,7 +7,7 @@ import logging
 import shutil
 from contextlib import redirect_stderr, redirect_stdout
 from dataclasses import replace
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 
 # Third-party
 import pytest
@@ -15,7 +15,8 @@ import pytest
 # Local
 from edh.exceptions import ConfigurationError, VisualError
 from edh.scenarios import run
-from edh.scenarios.models import EventInfo
+from edh.scenarios.models import EventInfo, Odds
+from edh.scenarios.outcomes import reachable_scores
 from edh.scenarios.report import read_outlook, write_outlook
 from edh.scenarios.sources import CsvSource, LiquipediaSource, write_event
 from edh.visuals.models import Logos
@@ -83,9 +84,9 @@ def league_folder(data_dir):
     return folder
 
 
-def run_folder(league_folder, method='montecarlo', day=None):
-    """Outlook folder of a run of `method` on `day` (today by default)."""
-    return league_folder / 'outlook' / (day or date.today()).isoformat() / method
+def run_folder(league_folder, method='montecarlo', day=None, odds='uniform'):
+    """Outlook folder of a run of `method` with `odds` on `day` (today by default)."""
+    return league_folder / 'outlook' / (day or date.today()).isoformat() / method / odds
 
 
 def test_parse_args_defaults():
@@ -206,7 +207,8 @@ def test_main_keeps_each_method_and_day(league_folder, monkeypatch):
     yesterday = date.today() - timedelta(days=1)
     write_outlook(report, run_folder(league_folder, day=yesterday))
     write_outlook(replace(report, method='exhaustive'), run_folder(league_folder, 'exhaustive', yesterday))
-    write_outlook(report, league_folder / 'outlook' / 'notes' / 'montecarlo')  # not a run folder (no day): ignored
+    notes = league_folder / 'outlook' / 'notes' / 'montecarlo' / 'uniform'
+    write_outlook(report, notes)  # not a run folder (no day): ignored
     assert run.main(['test_league', '--source', 'csv', '--samples', '100', '--seed', '2']) == 0
     assert read_outlook(run_folder(league_folder, day=yesterday) / 'outlook.json') == report  # not overwritten
     recorder = CardRecorder()
@@ -344,12 +346,73 @@ def test_main_single_league_has_no_summary(league_folder, caplog):
 
 @pytest.mark.parametrize(
     ('method', 'message'),
-    [('auto', 'No saved outlook for test_league'), ('exhaustive', 'No saved exhaustive outlook for test_league')],
+    [
+        ('auto', 'No saved uniform outlook for test_league'),
+        ('exhaustive', 'No saved exhaustive uniform outlook for test_league'),
+    ],
 )
 def test_main_visual_only_without_saved_outlook(league_folder, caplog, method, message):
     """Test that --visual-only without a saved outlook fails, naming the method asked for unless auto."""
     assert run.main(['test_league', '--visual-only', '--method', method]) == 1
     assert message in caplog.text
+
+
+# === odds ===
+
+
+@pytest.mark.parametrize(
+    ('argv', 'label'),
+    [
+        ([], 'uniform'),
+        (['--odds', 'model'], 'blend_players'),
+        (['--odds', 'model', '--model', 'elo', '--identity', 'name'], 'elo_name'),
+    ],
+)
+def test_parse_args_odds(argv, label):
+    """Test that model odds default to the blend on players, and how outlooks label the odds."""
+    assert run.args_odds_label(run.parse_args(['x', *argv])) == label
+
+
+@pytest.mark.parametrize('option', [['--model', 'elo'], ['--identity', 'name']])
+def test_parse_args_model_needs_model_odds(option):
+    """Test that a model or identity given with uniform odds is a usage error."""
+    err = io.StringIO()
+    with redirect_stderr(err), pytest.raises(SystemExit):
+        run.parse_args(['x', *option])
+    assert '--model and --identity need --odds model' in err.getvalue()
+
+
+def test_main_model_odds(three_leagues, monkeypatch):
+    """Test that model odds read the history once per run, up to noon UTC the day after each league's last result."""
+    loads, built = [], []
+
+    def load():
+        """Stand in for load_history, counting the reads."""
+        loads.append(True)
+        return 'history'
+
+    def build(history, model, identity, when, config):
+        """Stand in for model_odds: equally likely scores, the call recorded."""
+        built.append((history, model, identity, when, config.wins_needed))
+
+        def chances(series):
+            """Every reachable score equally likely."""
+            scores = reachable_scores(series, config.wins_needed)
+            return dict.fromkeys(scores, 1 / len(scores))
+
+        return Odds(f'{model}_{identity}', chances)
+
+    monkeypatch.setattr(run, 'load_history', load)
+    monkeypatch.setattr(run, 'model_odds', build)
+    argv = ['rlcs_*', '--source', 'csv', '--samples', '100', '--seed', '1', '--odds', 'model', '--model', 'elo']
+    assert run.main(argv) == 0
+    assert len(loads) == 1
+    saved = sorted((three_leagues / 'rlcs_a' / 'outlook').glob('*/montecarlo/elo_players/outlook.json'))
+    assert len(saved) == 1
+    day = date.fromisoformat(saved[0].parent.parent.parent.name)
+    assert read_outlook(saved[0]).odds == 'elo_players'
+    when = datetime.combine(day + timedelta(days=1), time(12), UTC)
+    assert built == [('history', 'elo', 'players', when, 3)] * 2
 
 
 def test_help_describes_the_tool():

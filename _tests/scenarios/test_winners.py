@@ -12,7 +12,8 @@ import pytest
 from edh.exceptions import ScenarioError
 from edh.scenarios import winners
 from edh.scenarios.engine import evaluate
-from edh.scenarios.models import EvaluationOptions, Tiebreaker
+from edh.scenarios.models import EvaluationOptions, Odds, Tiebreaker
+from edh.scenarios.outcomes import reachable_scores
 from edh.scenarios.sources import CsvSource
 from edh.scenarios.winners import WinnersFirst, count_winner_combinations, margin_free_prefix
 
@@ -155,6 +156,47 @@ def test_matches_exhaustive_on_random_leagues(seed, chain):
             evaluate(league, series, EvaluationOptions(method='winnersfirst')),
             evaluate(league, series, EvaluationOptions(method='exhaustive')),
         )
+
+
+def random_odds(rng, league, series):
+    """Random probabilities over each remaining series' reachable scores; one winner out of five has no chance."""
+    table = {}
+    for item in series:
+        if item.finished:
+            continue
+        scores = reachable_scores(item, league.wins_needed)
+        weights = rng.dirichlet(np.ones(len(scores)))
+        if rng.random() < 0.2:
+            side = int(rng.integers(2))
+            won = np.array([score[side] == league.wins_needed for score in scores])
+            weights = np.where(won, 0.0, weights)
+            weights = weights / weights.sum() if weights.sum() else np.full(len(scores), 1 / len(scores))
+        table[item.teams] = {score: float(weight) for score, weight in zip(scores, weights, strict=True)}
+    return Odds('random', lambda item: table[item.teams])
+
+
+@pytest.mark.parametrize(('seed', 'chain'), list(enumerate(CHAINS)))
+def test_matches_weighted_exhaustive_on_random_leagues(seed, chain):
+    """Test that weighted winners-first gives the weighted exhaustive shares, for each tiebreaker chain."""
+    rng = np.random.default_rng(100 + seed)
+    for _ in range(8):
+        league, series = random_league(rng, chain)
+        odds = random_odds(rng, league, series)
+        assert_same_outlook(
+            evaluate(league, series, EvaluationOptions(method='winnersfirst'), odds),
+            evaluate(league, series, EvaluationOptions(method='exhaustive'), odds),
+        )
+
+
+def test_weighted_winner_probability():
+    """Test that a winner's probability sums its scores' probabilities, and that a winner without chance is kept."""
+    league = make_league()
+    pending = [make_series(1, 'A', 'B', 2, 0, finished=False)]
+    certain = WinnersFirst([], pending, league, {}, [(0.5, 0.5, 0.0, 0.0)])  # 3-0, 3-1, 3-2, 2-3
+    assert [probability for probability, _ in certain.combinations()] == [1.0, 0.0]
+    comeback = Odds('comeback', lambda _: {(2, 3): 0.6, (3, 2): 0.4})
+    report = evaluate(league, pending, EvaluationOptions(method='winnersfirst'), comeback)
+    assert {item.team: item.rank_shares[0] for item in report.teams} == pytest.approx({'A': 0.4, 'B': 0.6})
 
 
 def test_matches_exhaustive_on_partial_schedules():

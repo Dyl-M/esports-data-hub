@@ -17,7 +17,8 @@ from typing import TypedDict
 
 # Local
 from ...exceptions import VisualError
-from ...scenarios.constants import METHOD_EXHAUSTIVE, METHOD_MONTE_CARLO, METHOD_WINNERS_FIRST
+from ...predictions.constants import MODEL_NAMES
+from ...scenarios.constants import METHOD_EXHAUSTIVE, METHOD_MONTE_CARLO, METHOD_WINNERS_FIRST, ODDS_UNIFORM
 from ...scenarios.models import EventInfo, LeagueConfig, QualificationSlot, ScenarioReport, TeamOutlook
 from ..cards import BrandContext, brand_context, card_logo, format_share, render_template
 from ..constants import CARD_FORMATS, DATA_CREDIT, GAME_NAMES, HEAT_FULL_SHARE, LOW_SHARE
@@ -28,8 +29,9 @@ STAGE_LABEL = 'League Play'
 METHOD_LABELS = {
     METHOD_EXHAUSTIVE: ('Exhaustive', 'every combination of the remaining results'),
     METHOD_WINNERS_FIRST: ('Semi-exhaustive', 'every series winner, scores only where teams tie (exact)'),
-    METHOD_MONTE_CARLO: ('Monte Carlo', 'random samples, every remaining score equally likely'),
+    METHOD_MONTE_CARLO: ('Monte Carlo', 'random samples of the remaining results'),
 }
+UNIFORM_NOTE = 'every remaining score equally likely'  # footer note of uniform odds
 TEMPLATES_DIR = Path(__file__).parent / 'templates'
 CARD_TEMPLATE = 'card.html.j2'
 STRIP_GAP = '6px'  # width of the gap marking a slot cutoff in the rank strip
@@ -100,12 +102,28 @@ class CardContext(TypedDict):
     exact: bool
     method: str
     method_note: str
+    odds_note: str
     organizers: str
     event_logo: CardLogo | None
     credit: str
     ranks: int
     strip_columns: str
     rows: list[CardRow]
+
+
+def odds_note(odds: str) -> str:
+    """Say in the footer how the remaining scores were weighted.
+
+    Args:
+        odds: Odds label of the outlook: `uniform`, else `<model>_<identity>`.
+
+    Returns:
+        The note, e.g. `scores weighted by Elo on players`.
+    """
+    if odds == ODDS_UNIFORM:
+        return UNIFORM_NOTE
+    model, _, identity = odds.rpartition('_')
+    return f'scores weighted by {MODEL_NAMES.get(model, model)} on {identity}'
 
 
 def render_card(report: ScenarioReport, config: LeagueConfig, event: EventInfo, *, fmt: str, as_of: date) -> str:
@@ -170,6 +188,7 @@ def card_context(
         'exact': report.exact,
         'method': METHOD_LABELS[report.method][0],
         'method_note': METHOD_LABELS[report.method][1],
+        'odds_note': odds_note(report.odds),
         'organizers': ', '.join(event.organizers),
         'event_logo': card_logo(event.logos.event),
         'credit': DATA_CREDIT,

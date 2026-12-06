@@ -54,6 +54,20 @@ def test_context_header():
     assert (context['method'], context['method_note']) == ('Exhaustive', 'every combination of the remaining results')
     assert context['format_rule'] == 'Bo5 · Top 1 → Top'
     assert (context['width'], context['height'], context['organizers']) == (1080, 1350, 'NEO')
+    assert context['odds_note'] == 'every remaining score equally likely'
+
+
+@pytest.mark.parametrize(
+    ('odds', 'note'),
+    [
+        ('uniform', 'every remaining score equally likely'),
+        ('bradley_terry_players', 'scores weighted by Bradley-Terry on players'),
+        ('blend_lineup', 'scores weighted by Blend (Elo, Glicko-2, Bradley-Terry) on lineup'),
+    ],
+)
+def test_odds_note(odds, note):
+    """Test the footer's note on the odds, from the outlook's odds label."""
+    assert card.odds_note(odds) == note
 
 
 def test_context_rows_follow_projected_standings():

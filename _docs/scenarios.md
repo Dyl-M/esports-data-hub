@@ -6,9 +6,11 @@ the same results. To run it (setup, `league.json`, command line, outputs, outloo
 the [league play scenarios README](/edh/scenarios/README.md).
 
 > [!IMPORTANT]
-> The shares are **shares of scenarios, not predictions**: every possible score of a remaining series is assumed
-> equally likely, whoever plays it, and the engine has only been run on one competition's format so far. Read
-> [Limits and planned evolution](#limits-and-planned-evolution) before treating a percentage as a team's chance.
+> By default the shares are **shares of scenarios, not predictions**: every possible score of a remaining series is
+> assumed equally likely, whoever plays it. [Weighted odds](#weighted-odds) replace that with a rating model's
+> forecasts, and the shares become the model's probabilities, only as good as the model. The engine has only been run
+> on one competition's format so far. Read [Limits and planned evolution](#limits-and-planned-evolution) before
+> treating a percentage as a team's chance.
 
 ## Contents
 
@@ -45,7 +47,8 @@ Series are split into **played** (finished) and **pending** (upcoming, or in pro
 
 ## Probability model
 
-Every **reachable final score** of a pending series is equally likely (`outcomes.reachable_scores`):
+By default, every **reachable final score** of a pending series is equally likely (`outcomes.reachable_scores`;
+[weighted odds](#weighted-odds) below change that):
 
 - A best of $2k-1$ games has $2k$ final scores: a Bo5 at 0-0 ends 3-0, 3-1, 3-2, 0-3, 1-3 or 2-3, each with
   probability $1/6$.
@@ -63,10 +66,36 @@ $$
 **Goals of simulated games are unknown.** A goal tiebreaker (`rounddiff`, `roundwins`) that would need them can't be
 applied, so the tie is reported as *unresolved* rather than guessed (see below).
 
+### Weighted odds
+
+With odds (`models.Odds`), each pending series $i$ gets its own distribution $P_i$ over its reachable endings
+$E_i$ (probabilities $\ge 0$ adding up to 1; a score left out has probability 0), read once per series before the
+run. Series stay **independent**, so a scenario $\omega = (e_1, \dots, e_m)$ has probability
+
+$$
+P(\omega) = \prod_{i=1}^{m} P_i(e_i),
+$$
+
+and an exact share is the summed probability of the scenarios where it happens. Equal odds, $P_i(e) = 1/|E_i|$,
+give $P(\omega) = 1/N$: the uniform model above. The engine doesn't know where the odds come from.
+
+From a rating model (`odds.model_odds`), $P_i$ comes from the per-game chance $p$ of the series' first team,
+forecast by the model trained on the history before noon UTC the day after the league's last result (the league day
+is local: noon UTC closes it in every timezone from UTC−12 on), each team by its latest lineup and roster, looked up
+under its former names (`team_aliases`) when its current one is unknown. Games are taken as independent, so a team
+needing $w$ more wins takes the series while the other wins $j$ more games (fewer than it needs) with probability
+
+$$
+\binom{w-1+j}{j} p^{w} (1-p)^{j},
+$$
+
+its last win ending the series (`predictions.series.score_distribution`, from the current score). A blend pools its
+models' $p$ in log-odds with its saved weights ([rating predictions](/_docs/predictions.md)).
+
 ### Limits and planned evolution
 
 **Equally likely scores is a strong assumption.** It is a neutral starting point, not a description of how series
-are actually played:
+are actually played ([weighted odds](#weighted-odds) lift the first two points, as far as the model is right):
 
 - **Team strength is ignored.** The favourite and the bottom team each win a series at 0-0 with probability $1/2$.
 - **Games are not coin flips either.** If each game were a fair coin flip, a Bo5 would end 3-0 with probability $1/8$
@@ -78,7 +107,8 @@ are actually played:
 So a share reads as *the share of the remaining scenarios in which this happens*: a measure of what is still open and
 of how much a team depends on other results, **not** a betting-style probability. One part doesn't depend on the
 model: in an exact run, **0% and 100%** (the IN / OUT badges of the card) mean that no reachable outcome changes the
-result. That holds under any model that gives every reachable score a non-zero probability.
+result. That holds under any model that gives every reachable score a non-zero probability (a rating model does: its
+per-game chance is never exactly 0 or 1).
 
 **One format checked on real results so far.** The engine has been built and checked on Coupe de France Slash 2026:
 6 teams in a double round robin (each pair meets twice, 30 Bo5 series over 6 days of 5 series, 10 series per team),
@@ -87,16 +117,9 @@ League Play of the RLCS 2027 Club Championship is configured from its official r
 round robins of 12 teams in EU / NA and 8 elsewhere, Bo5, ranked by match record, game difference, goal difference, then
 initial seed), but its schedule isn't out yet, so it hasn't run on real results.
 
-**Planned evolution** (in this order):
-
-1. **Team strengths**: per-game win probabilities from ratings fitted on past results
-   (the [rating predictions](/edh/predictions/README.md) project, which so far holds the match history and the lineups
-   ratings will follow), turned into a
-   distribution of final scores per series. The simulator stays the same: exact methods weight each scenario by its
-   probability instead of counting it (winners-first already weighs winner combinations), and Monte Carlo draws each
-   ending with its own probability.
-2. **Series importance**: which remaining series swings each team's qualification share the most, computed from the
-   simulator's own results.
+**Planned evolution**: **series importance**, which remaining series swings each team's qualification share the
+most, computed from the simulator's own results. (Team strengths, the first planned step, are the
+[weighted odds](#weighted-odds).)
 
 ## Standings and tiebreakers
 
@@ -148,7 +171,7 @@ first that fits, under the limits given in the [README](/edh/scenarios/README.md
 
 For each pending series, every reachable ending is built once as a finished `Series` (goals unknown). Scenarios are
 the Cartesian product (`itertools.product`) of those endings; each one is ranked together with the played series, and
-the ranking is counted with weight 1. The played series are the same in every scenario, so their records are tallied
+the ranking is counted with weight 1 (with odds, its probability $P(\omega)$). The played series are the same in every scenario, so their records are tallied
 once (`standings.Standings`, per chunk): a scenario only adds its own series to a copy of them before the tiebreakers
 run. Monte Carlo ranks its samples the same way.
 
@@ -191,7 +214,16 @@ $$
 \Pr(\omega) = \prod_{i=1}^{m} \frac{1}{|E_i|} = \frac{1}{N},
 $$
 
-so each sample is a uniform draw from $\Omega$, without ever building $\Omega$. Samples are independent of each
+so each sample is a uniform draw from $\Omega$, without ever building $\Omega$.
+
+With [weighted odds](#weighted-odds), one uniform number $u$ in the unit interval is drawn per series instead
+(`Generator.random`), and the ending is the first one whose cumulative probability exceeds $u$ (`numpy.searchsorted`
+on the cumulative sums). Ending $e$ then comes out with probability $P_i(e)$, so a scenario with probability
+$P(\omega)$, and an ending of probability 0 never does. Every sample still counts 1: the estimator below
+estimates $p = P(A)$, with the same error. Without odds the integer draw above is kept, so a seeded uniform run gives
+the same samples as before odds existed.
+
+Samples are independent of each
 other and drawn **with replacement**: the same scenario can come out twice, which is expected and doesn't bias anything.
 Each sample is then ranked exactly like an exhaustive scenario.
 
@@ -276,9 +308,6 @@ which numpy designs to give independent streams. Chunks are merged in order, so:
 
 The report states the number of samples (shown as "simulations" on the card, "scenarios" on exact runs).
 
-Today every draw is uniform. Once per-team strengths exist ([planned evolution](#limits-and-planned-evolution)), each
-series' ending will be drawn with its own probabilities; the estimator and its error stay the same.
-
 ## Winners-first (semi-exhaustive, exact)
 
 Exact shares far beyond the exhaustive limit, when the **leading tiebreakers depend on series winners only**
@@ -289,14 +318,17 @@ leading tiebreakers, and only through the series those teams play.
 ### Stage 1: enumerate the winners
 
 Each pending series $i$ has at most 2 outcomes (a winner $w$) instead of $2k$ scores. An outcome keeps its
-**scores** $E_i^{w} \subseteq E_i$, the final scores giving that winner (equally likely among themselves), and its
-**probability** is the share of the series' reachable scores it takes:
+**scores** $E_i^{w} \subseteq E_i$, the final scores giving that winner, and its **probability** is their summed
+probability:
 
 $$
-q_i(w) = \frac{|E_i^{w}|}{|E_i|},
+q_i(w) = \sum_{e \in E_i^{w}} P_i(e),
 $$
 
-i.e. $1/2$ at 0-0 and $3/4$ for the leader at 2-0 in a Bo5.
+i.e. with equally likely scores $|E_i^{w}| / |E_i|$: $1/2$ at 0-0 and $3/4$ for the leader at 2-0 in a Bo5. Each
+score of the outcome keeps its probability **given that winner**, $P_i(e) / q_i(w)$. A winner of probability 0 stays
+listed (its scores unweighted, since they only ever count times 0), so the winner combinations are the same with or
+without odds.
 
 A winner combination $\mathbf{w} = (w_1, \dots, w_m)$ has probability $Q(\mathbf{w}) = \prod_i q_i(w_i)$. Its
 records (series won / lost only) go through the leading tiebreakers (`TieResolver` on the margin-free prefix), which
@@ -310,7 +342,9 @@ $$
 \Pr(A) = \sum_{\mathbf{w}} Q(\mathbf{w}) \Pr(A \mid \mathbf{w}),
 $$
 
-where, given the winners, the scores of each series are uniform over $E_i^{w_i}$ and independent.
+where, given the winners, the scores of each series follow $P_i(e) / q_i(w_i)$ over $E_i^{w_i}$ and are independent
+(uniform without odds). This only needs the series to be independent, so weighted winners-first stays equal to
+weighted exhaustive: the same random-league tests check both, with and without odds.
 
 ### Stage 2: resolve the tied groups over their margins
 

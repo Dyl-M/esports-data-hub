@@ -14,22 +14,14 @@ from edh.predictions import evaluate
 from edh.predictions.evaluation import Prediction, score
 from edh.predictions.tuning import EVALUATION, Result, Trial
 
-from .conftest import help_opens_with_docstring, make_match, make_opponent, parse_error, run_as_main, use_history
+from .conftest import help_opens_with_docstring, parse_error, run_as_main, use_history, weekly_wins
 
 START = dt.datetime(2025, 6, 1, 18, tzinfo=dt.UTC)
 
 
 def _history():
     """A small history over RLCS 2025 and 2026: Team A beats Team B 3-1 every week."""
-    return [
-        make_match(
-            make_opponent('Team A', 3, 'a1 a2 a3'),
-            make_opponent('Team B', 1, 'b1 b2 b3'),
-            match_id=f'm{week:02d}',
-            played_at=START + dt.timedelta(weeks=week),
-        )
-        for week in range(30)
-    ]
+    return weekly_wins(START, 30)
 
 
 @pytest.fixture

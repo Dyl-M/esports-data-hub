@@ -23,6 +23,16 @@ PARALLEL_MIN_WORK = 50_000  # below this many scenarios / samples, evaluate in-p
 PARALLEL_WINNERS_COST = 200  # a winner combination weighs about this many scenarios against PARALLEL_MIN_WORK
 PROJECTION_DIGITS = 12  # shares equal to this many decimals tie when projecting ranks (float sums differ per method)
 
+# === Odds ===
+
+ODDS_UNIFORM = 'uniform'  # every reachable final score of a remaining series equally likely
+ODDS_MODEL = 'model'  # final scores weighted by a rating model's per-game chances (`odds.py`)
+ODDS = (ODDS_UNIFORM, ODDS_MODEL)
+ODDS_TOLERANCE = 1e-9  # a series' score probabilities must add up to 1 within this
+# Model odds learn from the history before this hour (UTC) on the day after the league's last result: the league day
+# is local, and noon UTC ends it in every timezone from UTC-12 on
+MODEL_CUTOFF_HOUR = 12
+
 # === Tiebreakers ===
 # Identifiers follow Liquipedia's GroupStandings `tiebreakers` parameter (Module:Standings/Tiebreaker).
 

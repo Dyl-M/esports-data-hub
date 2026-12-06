@@ -27,6 +27,19 @@ def make_match(first, second, *, match_id='m1', played_at=PLAYED_AT, page='Some/
     return PlayedMatch(match_id, page, played_at, '1', None, (first, second))
 
 
+def weekly_wins(start, weeks):
+    """A small history: Team A beats Team B 3-1 every week from `start`, for `weeks` weeks."""
+    return [
+        make_match(
+            make_opponent('Team A', 3, 'a1 a2 a3'),
+            make_opponent('Team B', 1, 'b1 b2 b3'),
+            match_id=f'm{week:02d}',
+            played_at=start + dt.timedelta(weeks=week),
+        )
+        for week in range(weeks)
+    ]
+
+
 def _games(score_1, score_2):
     """Decided games giving a series score: the first team's wins, then the second's."""
     wins = [[2, 1]] * score_1 + [[0, 1]] * score_2

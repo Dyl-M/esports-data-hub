@@ -1,5 +1,8 @@
 """Tests for edh/scenarios/engine.py - scenario counting, enumeration and sampling."""
 
+# Standard library
+import math
+
 # Third-party
 import pytest
 
@@ -7,7 +10,8 @@ import pytest
 from edh.exceptions import ScenarioError
 from edh.scenarios import engine
 from edh.scenarios.engine import choose_method, count_scenarios, evaluate, project_ranks
-from edh.scenarios.models import EvaluationOptions, QualificationSlot, RankGroup, TeamOutlook
+from edh.scenarios.models import EvaluationOptions, Odds, QualificationSlot, RankGroup, TeamOutlook
+from edh.scenarios.outcomes import series_scores
 from edh.scenarios.sources import CsvSource
 
 from ..conftest import CDF_DAY2_CSV, make_league, make_series
@@ -118,6 +122,80 @@ def test_evaluate_in_progress_series_is_conditioned():
     report = evaluate(make_league(), [make_series(1, 'A', 'B', 2, 0, finished=False)])
     assert report.scenarios == 4
     assert report.teams[0].team == 'A'
+
+
+def fixed_odds(chances, label='fixed'):
+    """Odds giving the same score probabilities to every remaining series."""
+    return Odds(label, lambda _: chances)
+
+
+A_OR_SWEEP = {(0, 3): 0.5, (3, 0): 0.5}  # C vs A: A wins 0-3, or C sweeps 3-0 (three-way tie)
+
+
+@pytest.mark.parametrize('method', ['exhaustive', 'montecarlo'])
+def test_evaluate_weighted_shares(one_series_left, method):
+    """Test that scenarios weigh their scores' probabilities: A first when it wins, else a three-way tie."""
+    options = EvaluationOptions(method=method, samples=20_000, seed=3)
+    report = evaluate(make_league(), one_series_left, options, fixed_odds(A_OR_SWEEP))
+    outlook = {item.team: item for item in report.teams}
+    assert outlook['A'].rank_shares == pytest.approx((0.5 + 1 / 6, 1 / 6, 1 / 6), abs=0.01)
+    assert outlook['A'].unresolved == pytest.approx(0.5, abs=0.01)
+    assert report.odds == 'fixed'
+
+
+@pytest.mark.parametrize('method', ['exhaustive', 'montecarlo'])
+def test_evaluate_never_draws_impossible_scores(one_series_left, method):
+    """Test that a score of probability 0 never counts, and that a certain one is exact."""
+    options = EvaluationOptions(method=method, samples=500, seed=1)
+    report = evaluate(make_league(), one_series_left, options, fixed_odds({(3, 0): 1.0, (0, 3): 0.0}))
+    assert all(item.unresolved == 1 for item in report.teams)
+
+
+@pytest.mark.parametrize('score', [(0, 3), (1, 3), (2, 3)])
+def test_monte_carlo_draws_any_certain_score(score):
+    """Test that Monte Carlo draws a certain score wherever it sits among the endings: B wins every sample."""
+    options = EvaluationOptions(method='montecarlo', samples=50)
+    report = evaluate(make_league(), [make_series(1, 'A', 'B')], options, fixed_odds({score: 1.0}))
+    assert [item.team for item in report.teams] == ['B', 'A']
+    assert report.teams[0].rank_shares == (1.0, 0.0)
+
+
+def test_evaluate_equal_odds_match_uniform(one_series_left):
+    """Test that explicit equal odds give the uniform shares."""
+    equal = fixed_odds(dict.fromkeys(series_scores(3), 1 / 6), 'equal')
+    league = make_league(qualification={'Top': (1, 1)})
+    uniform, weighted = evaluate(league, one_series_left), evaluate(league, one_series_left, odds=equal)
+    assert uniform.odds == 'uniform'
+    for item, other in zip(uniform.teams, weighted.teams, strict=True):
+        assert item.rank_shares == pytest.approx(other.rank_shares, abs=1e-12)
+        assert item.slot_share == pytest.approx(other.slot_share, abs=1e-12)
+
+
+def test_evaluate_odds_follow_current_score():
+    """Test that odds are asked once per remaining series, renamed and at its current score."""
+    asked = []
+
+    def chances(series):
+        """Note the series asked for; B comes back from 2-0 three times in four."""
+        asked.append(series)
+        return {(3, 0): 0.25, (2, 3): 0.75}
+
+    series = [make_series(1, 'Old', 'B', 2, 0, finished=False), make_series(1, 'Old', 'C', 3, 0)]
+    report = evaluate(make_league(team_aliases={'Old': 'A'}), series, odds=Odds('comeback', chances))
+    assert [(item.teams, item.score_1, item.score_2) for item in asked] == [(('A', 'B'), 2, 0)]
+    outlook = {item.team: item for item in report.teams}
+    assert outlook['B'].rank_shares[0] == pytest.approx(0.75)
+
+
+@pytest.mark.parametrize(
+    'chances',
+    [{(3, 0): 1.0, (0, 4): 0.0}, {(3, 0): 1.5, (0, 3): -0.5}, {(3, 0): 0.5}, {(3, 0): math.nan, (0, 3): 1.0}],
+    ids=['unreachable', 'negative', 'not-summing-to-1', 'nan'],
+)
+def test_evaluate_rejects_invalid_odds(one_series_left, chances):
+    """Test that odds outside the reachable scores, negative or not adding up to 1 are rejected."""
+    with pytest.raises(ScenarioError, match=r'C vs A: invalid bad odds'):
+        evaluate(make_league(), one_series_left, odds=fixed_odds(chances, 'bad'))
 
 
 @pytest.mark.parametrize(('series', 'samples', 'message'), [([], 10, 'No series'), (None, 0, 'samples')])
