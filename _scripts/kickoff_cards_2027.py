@@ -30,7 +30,7 @@ from edh.brackets.bracket import BracketMatch, fetch_bracket, from_lpdb, results
 from edh.brackets.simulate import SeriesChance, predicted_path, simulate, with_results
 from edh.exceptions import DataSourceError, EsportsDataHubError
 from edh.lpdb import open_client
-from edh.predictions.constants import FORECAST_JSON, MODEL_BLEND, PREDICTIONS_FOLDER, WIKI
+from edh.predictions.constants import FORECAST_JSON, MODEL_BLEND, MODEL_NAMES, PREDICTIONS_FOLDER, WIKI
 from edh.predictions.freeze import blend_chances, blend_weights, game_chances
 from edh.predictions.series import series_probability
 from edh.scenarios.sources.liquipedia import parse_organizers, team_logo_url
@@ -53,13 +53,6 @@ THEME = Theme(  # the RLCS 2027 graphite and blue heat, gold accent from the Kic
 # (lower, LPDB round); the rest best of 7
 BO5_ROUNDS = frozenset({(False, 'R01'), (False, 'R02'), (False, 'R04'), (True, 'R02'), (True, 'R03')})
 SAMPLES = 20_000
-MODEL_NAMES = {
-    'uniform': 'Uniform',
-    'elo': 'Elo',
-    'glicko2': 'Glicko-2',
-    'bradley_terry': 'Bradley-Terry',
-    'blend': 'Blend (Elo, Glicko-2, Bradley-Terry)',
-}
 FILE_NOTES = {  # how a card's footer names its frozen file
     'frozen.json': 'forecasts frozen',
     'frozen_adjusted.json': 'adjusted forecasts frozen',
