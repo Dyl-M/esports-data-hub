@@ -115,6 +115,13 @@ MODEL_UNIFORM, MODEL_ELO, MODEL_GLICKO2, MODEL_BRADLEY_TERRY = 'uniform', 'elo',
 MODEL_BLEND = 'blend'  # the three rating models of an identity pooled in log-odds (`blend.py`)
 BLENDED: tuple[str, ...] = (MODEL_ELO, MODEL_GLICKO2, MODEL_BRADLEY_TERRY)
 BLEND_DIGITS = 4  # decimals of the blend's weights, rounded once fitted
+MODEL_NAMES = {  # as shown on visuals
+    MODEL_UNIFORM: 'Uniform',
+    MODEL_ELO: 'Elo',
+    MODEL_GLICKO2: 'Glicko-2',
+    MODEL_BRADLEY_TERRY: 'Bradley-Terry',
+    MODEL_BLEND: 'Blend (Elo, Glicko-2, Bradley-Terry)',
+}
 PREDICTIONS_FOLDER = 'predictions'  # under `_data/`: one dated folder per evaluation
 EVALUATION_JSON = 'evaluation.json'
 CALIBRATION_CSV = 'calibration.csv'

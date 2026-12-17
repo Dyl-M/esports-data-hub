@@ -4,13 +4,14 @@ When the leading tiebreakers depend on series winners only (`matchscore`, `match
 versions, `manual`), the ranking is built in two stages:
 
 1. Enumerate the **winners** of the remaining series (at most 2 options each, instead of 2k scores), each combination
-   weighted by the probability of its winners: the share of the series' reachable scores that each winner takes (1/2
-   at 0-0, 3/4 for the leader at 2-0 in a Bo5). The leading tiebreakers split the teams into groups no margin can
-   change.
+   weighted by the probability of its winners: the summed probability of the series' reachable scores each winner
+   takes (with equally likely scores, 1/2 at 0-0, 3/4 for the leader at 2-0 in a Bo5). The leading tiebreakers split
+   the teams into groups no margin can change.
 2. Only a group still tied needs margins, and only those of the series involving its teams: it is resolved with the
-   remaining tiebreakers over every combination of those margins (each reachable score of a given winner is equally
-   likely), after summing the combinations into distinct game statistics. The result depends on the group and on the
-   winners of those series only, so it is cached and shared by every winner combination that reaches it.
+   remaining tiebreakers over every combination of those margins (each reachable score of a given winner weighted by
+   its probability given that winner), after summing the combinations into distinct game statistics. The result
+   depends on the group and on the winners of those series only, so it is cached and shared by every winner
+   combination that reaches it.
 
 A team's shares only depend on the group it falls in, so the margins of the series outside a tied group sum out, and
 two tied groups sharing a series don't need to be resolved jointly. Shares are the exhaustive engine's exactly (up to
@@ -79,24 +80,36 @@ class _Outcome:
     Attributes:
         winner: Winning team.
         loser: Losing team.
-        probability: Share of the series' reachable final scores this winner takes.
-        scores: Those final scores, as `(winner games, loser games)`.
+        probability: Probability that this winner takes the series (the sum of its final scores' probabilities).
+        endings: Its final scores, as `(winner games, loser games)`, each with its probability given this winner.
     """
 
     winner: str
     loser: str
     probability: float
-    scores: tuple[Score, ...]
+    endings: tuple[tuple[Score, float], ...]
 
 
-def _outcomes(series: Series, wins_needed: int) -> tuple[_Outcome, ...]:
-    """List the possible winners of a series (a single one when it is already won)."""
+def _outcomes(series: Series, wins_needed: int, odds: Sequence[float] | None = None) -> tuple[_Outcome, ...]:
+    """List the possible winners of a series (a single one when it is already won).
+
+    `odds` gives the probability of each reachable score, in `reachable_scores` order (equally likely when None). A
+    winner without any chance stays listed, its scores unweighted (they only ever count times 0), so the combinations
+    are the same whatever the odds.
+    """
     scores = reachable_scores(series, wins_needed)
+    chances = odds or [1 / len(scores)] * len(scores)
     outcomes = []
     for winner, loser, side in ((series.team_1, series.team_2, 0), (series.team_2, series.team_1, 1)):
-        won = tuple((score[side], score[1 - side]) for score in scores if score[side] == wins_needed)
+        won = [
+            ((score[side], score[1 - side]), chances[index])
+            for index, score in enumerate(scores)
+            if score[side] == wins_needed
+        ]
         if won:
-            outcomes.append(_Outcome(winner, loser, len(won) / len(scores), won))
+            probability = sum(chance for _, chance in won)
+            endings = tuple((score, chance / probability) for score, chance in won) if probability else tuple(won)
+            outcomes.append(_Outcome(winner, loser, probability, endings))
     return tuple(outcomes)
 
 
@@ -137,12 +150,11 @@ def _project(keep: int, won: int, lost: int) -> State:
     return (won - lost if keep == _KEEP_DIFF else won), 0  # a single statistic, kept in the games won slot
 
 
-def _spread(states: Mapping[State, float], moves: Sequence[Move]) -> dict[State, float]:
-    """Spread each state over equally likely moves, merging the states reached by several paths."""
-    share = 1 / len(moves)
+def _spread(states: Mapping[State, float], moves: Sequence[tuple[Move, float]]) -> dict[State, float]:
+    """Spread each state over moves, each with its probability, merging the states reached by several paths."""
     merged: defaultdict[State, float] = defaultdict(float)
     for state, weight in states.items():
-        for move in moves:
+        for move, share in moves:
             values = list(state)
             for slot, increment in move:
                 values[slot] += increment
@@ -270,6 +282,7 @@ class WinnersFirst:
         pending: Sequence[Series],
         config: LeagueConfig,
         manual_tiebreakers: Mapping[str, int],
+        odds: Sequence[Sequence[float]] | None = None,
     ) -> None:
         """Prepare the played records and the possible winners of each remaining series.
 
@@ -278,6 +291,8 @@ class WinnersFirst:
             pending: Unfinished series (upcoming or in progress), team aliases applied.
             config: League format; its first tiebreaker must depend on series winners only.
             manual_tiebreakers: Manual tiebreak points per team (0 when absent), team aliases applied.
+            odds: Per pending series, the probability of each reachable score in `reachable_scores` order; None when
+                every reachable score is equally likely.
 
         Raises:
             ScenarioError: If the first tiebreaker depends on game or goal margins.
@@ -291,7 +306,10 @@ class WinnersFirst:
         self.tiebreakers = config.tiebreakers
         self.manual = manual_tiebreakers
         self.played = tuple(played)
-        self.outcomes = [_outcomes(item, config.wins_needed) for item in pending]
+        self.outcomes = [
+            _outcomes(item, config.wins_needed, None if odds is None else odds[index])
+            for index, item in enumerate(pending)
+        ]
         self.base = tally(self.played, self.teams)
         self.simulated = {team for item in pending for team in item.teams}  # their goals become unknown
         rest = self.tiebreakers[prefix:]
@@ -397,7 +415,9 @@ class WinnersFirst:
                 offsets.setdefault(pair, 2 * len(group) + 2 * len(offsets))
         states: dict[State, float] = {(0,) * (2 * len(group) + 2 * len(offsets)): 1.0}
         for outcome in internal:
-            states = _spread(states, [self._move(outcome, score, index, offsets) for score in outcome.scores])
+            states = _spread(
+                states, [(self._move(outcome, score, index, offsets), share) for score, share in outcome.endings]
+            )
 
         case = _TiedCase(group, internal, offsets, self._series_records(involved))
         grid = _ComparisonGrid(self.keep_full, self._external(index, involved))
@@ -457,7 +477,8 @@ class WinnersFirst:
             side = 0 if outcome.winner in index else 1
             team = outcome.winner if side == 0 else outcome.loser
             moves = [
-                tuple(enumerate(_project(self.keep_full, score[side], score[1 - side]))) for score in outcome.scores
+                (tuple(enumerate(_project(self.keep_full, score[side], score[1 - side]))), share)
+                for score, share in outcome.endings
             ]
             external[index[team]] = _spread(external[index[team]], moves)
         return external

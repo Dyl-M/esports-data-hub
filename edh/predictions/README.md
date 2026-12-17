@@ -1,10 +1,10 @@
 # Rating predictions (`edh.predictions`)
 
-Per-game win probabilities learned from past results, meant to replace the "every score is equally likely" model of
-the [league play scenarios](/edh/scenarios/README.md). It holds the **match history**, fetched from Liquipedia and
-cached locally, the **lineups** a rating follows, the **rating baselines** (uniform, Elo, Glicko-2, Bradley–Terry)
-with their walk-forward evaluation, and **forecasts** of matches not played yet. How it works:
-[`_docs/predictions.md`](/_docs/predictions.md).
+Per-game win probabilities learned from past results, which replace the "every score is equally likely" model of
+the [league play scenarios](/edh/scenarios/README.md) with `--odds model`. It holds the **match history**, fetched
+from Liquipedia and cached locally, the **lineups** a rating follows, the **rating baselines** (uniform, Elo,
+Glicko-2, Bradley–Terry) with their walk-forward evaluation, and **forecasts** of matches not played yet. How it
+works: [`_docs/predictions.md`](/_docs/predictions.md).
 
 ## Contents
 

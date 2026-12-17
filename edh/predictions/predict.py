@@ -204,17 +204,32 @@ def latest_picks() -> Picks:
     Raises:
         DataSourceError: If no tuning was saved yet, or a saved one is not a valid tuning file.
     """
+    picks, _ = latest_tunings()
+    return picks
+
+
+def latest_tunings() -> tuple[Picks, Picks]:
+    """Return the latest hyperparameters of each model and identity, and the latest weights of each blend.
+
+    Returns:
+        The picks by model and identity, and the blends' weights by model (`blend`) and identity.
+
+    Raises:
+        DataSourceError: If no tuning was saved yet, or a saved one is not a valid tuning file.
+    """
     saved = sorted((paths.DATA_DIR / PREDICTIONS_FOLDER).glob(f'*/{FORECAST_JSON}'))
     if not saved:
         raise DataSourceError('No forecast tuning saved yet: run `python -m edh.predictions.predict --tune`')
     picks: Picks = {}
+    blends: Picks = {}
     for path in saved:
         try:
             content: dict[str, Any] = json.loads(path.read_text(encoding='utf-8'))
             picks.update({_task(result): result['params'] for result in content['results']})
+            blends.update({_task(result): result['params'] for result in content.get('blends', [])})
         except (KeyError, TypeError, ValueError) as error:
             raise DataSourceError(f'Invalid forecast tuning file {path}: {error!r}') from error
-    return picks
+    return picks, blends
 
 
 def select_picks(picks: Picks, tasks: Sequence[Task]) -> Picks:

@@ -30,13 +30,13 @@ On top of the [shared setup](/README.md#setup):
 
 A league is a folder of `_data/`:
 
-| File                      | In git | Written by            | Content                                                  |
-|---------------------------|--------|-----------------------|----------------------------------------------------------|
-| `league.json`             | yes    | hand, from Liquipedia | The league's format (below)                              |
-| `results.csv`             | yes    | each Liquipedia run   | Results snapshot, the input of `--source csv`            |
-| `event.json`              | yes    | each Liquipedia run   | Event details shown on the card (organizers)             |
-| `outlook/<day>/<method>/` | no     | each run              | Computed shares and cards (see [Outputs](#outputs))      |
-| `logos/`                  | no     | each Liquipedia run   | Competition and team logos, with a `logos.json` manifest |
+| File                             | In git | Written by            | Content                                                  |
+|----------------------------------|--------|-----------------------|----------------------------------------------------------|
+| `league.json`                    | yes    | hand, from Liquipedia | The league's format (below)                              |
+| `results.csv`                    | yes    | each Liquipedia run   | Results snapshot, the input of `--source csv`            |
+| `event.json`                     | yes    | each Liquipedia run   | Event details shown on the card (organizers)             |
+| `outlook/<day>/<method>/<odds>/` | no     | each run              | Computed shares and cards (see [Outputs](#outputs))      |
+| `logos/`                         | no     | each Liquipedia run   | Competition and team logos, with a `logos.json` manifest |
 
 `league.json` fields (take them from the event's Liquipedia page and rulebook, not from memory):
 
@@ -68,6 +68,8 @@ uv run python -m edh.scenarios.run cdf_slash_2026                    # fetch fro
 uv run python -m edh.scenarios.run cdf_slash_2026 --source csv       # offline, from the saved results.csv
 uv run python -m edh.scenarios.run cdf_slash_2026 --method montecarlo --samples 200000 --seed 1
 uv run python -m edh.scenarios.run cdf_slash_2026 --workers 4        # cap worker processes (default: all CPUs)
+uv run python -m edh.scenarios.run cdf_slash_2026 --odds model       # scores weighted by the blend on players
+uv run python -m edh.scenarios.run cdf_slash_2026 --odds model --model elo --identity lineup
 uv run python -m edh.scenarios.run cdf_slash_2026 --visual           # evaluate, then render the outlook card
 uv run python -m edh.scenarios.run cdf_slash_2026 --visual-only      # render the card from the latest saved outlook
 uv run python -m edh.scenarios.run 'rlcs_2027_*' --visual           # several leagues: names and / or patterns
@@ -81,8 +83,21 @@ uv run python -m edh.scenarios.run 'rlcs_2027_*' --visual           # several le
 | `--samples`     | 100,000      | Monte Carlo samples                                                                         |
 | `--seed`        | none         | Monte Carlo seed: the same seed gives the same result, whatever `--workers` is              |
 | `--workers`     | all CPUs     | Worker processes; small runs stay in the main process                                       |
+| `--odds`        | `uniform`    | `uniform` (every remaining score equally likely) or `model` (see below)                     |
+| `--model`       | `blend`      | With `--odds model`: `elo`, `glicko2`, `bradley_terry` or `blend`                           |
+| `--identity`    | `players`    | With `--odds model`: `name`, `lineup` or `players`                                          |
 | `--visual`      | off          | Also render the outlook card                                                                |
-| `--visual-only` | off          | Only render the card of the latest saved outlook (of `--method`, unless `auto`)             |
+| `--visual-only` | off          | Only render the card of the latest saved outlook (of `--method`, unless `auto`, and odds)   |
+
+`--odds model` weights every remaining score by a rating model's forecast
+([Weighted odds](/_docs/scenarios.md#weighted-odds)). It reads what the
+[rating predictions](/edh/predictions/README.md) project keeps locally: the LPDB match history in `.cache/lpdb/`
+(refresh it with `python -m edh.predictions.run` first; read once per run) and the latest saved tuning
+(`forecast_params.json`, from `python -m edh.predictions.predict --tune`), hyperparameters and blend weights alike. The
+model learns from the history before noon UTC the day after the league's last result, so a rerun on the same results
+gives the same odds. A team renamed in `team_aliases` is looked up under its former names when the history doesn't
+know its current one; teams the history never rated are logged. `--model` and `--identity` without `--odds model` is a usage
+error.
 
 Several leagues run one after the other with the same options. A league that fails is logged with its name, the others
 still run, and the command exits with code 1 if any failed.
@@ -110,13 +125,15 @@ explained in
 ## Outputs
 
 Each run prints, per team, the share of scenarios ending at each rank and qualifying, in projected standings order,
-and saves the outlook to `_data/<league>/outlook/<YYYY-MM-DD>/<method>/`:
+and saves the outlook to `_data/<league>/outlook/<YYYY-MM-DD>/<method>/<odds>/`:
 
 - **The day** is the league's progress, not the day of the run: the last day a series finished, in the event's
   timezone (also the date on the card). With no finished series dated, today is used, with a warning.
-- **The method** is the one actually used: an `auto` run lands under `exhaustive`, `winnersfirst` or `montecarlo`. A
-  rerun replaces only its own day and method, so days and methods can be compared.
-- `outlook.json`: the whole report (league, method, scenarios or samples, remaining series, per team: rank shares,
+- **The method** is the one actually used: an `auto` run lands under `exhaustive`, `winnersfirst` or `montecarlo`.
+- **The odds** are `uniform`, or `<model>_<identity>` (e.g. `blend_players`). A rerun replaces only its own day,
+  method and odds, so they can be compared. Outlooks saved before odds existed (directly under `<method>/`) are no
+  longer found by `--visual-only`.
+- `outlook.json`: the whole report (league, method, odds, scenarios or samples, remaining series, per team: rank shares,
   qualified / undecided / slot shares per slot, unresolved share, expected and projected rank). `--visual-only`
   renders from it.
 - `outlook.csv`: one row per team: `team`, `expected_rank`, `projected_rank`, `rank_1` … `rank_N`, then
@@ -141,7 +158,8 @@ already downloaded is not fetched again).
   smaller than a square one; teams without branding of their own get Liquipedia's default logo of the game.
 - Leagues with more than 8 ranks (the 12-team RLCS regions) get a denser layout: smaller text, a wider rank strip and
   smaller watermarks. Smaller leagues keep the regular layout.
-- The footer names the evaluation method and the source of the results: the event's organizers (read from Liquipedia,
+- The footer names the evaluation method, how the remaining scores were weighted ("every remaining score equally
+  likely", or "scores weighted by Elo on players") and the source of the results: the event's organizers (read from Liquipedia,
   without the disambiguation of their page names, e.g. `BLAST (Organizer)` is shown as `BLAST`).
 
 Colors come from the league's `theme`, picked by hand from the event's artwork; any color left out keeps the neutral
@@ -170,6 +188,7 @@ anyone can check how the card displays the results.
 | `constants.py` | Methods, limits, tiebreaker ids, file names, card labels                                                                |
 | `models.py`    | Frozen, validated dataclasses (`Series`, `Tiebreaker`, `RankGroup`, `TeamOutlook`, …)                                   |
 | `outcomes.py`  | Reachable final scores of a series                                                                                      |
+| `odds.py`      | `model_odds`: score odds from a rating model or blend of `edh.predictions`, `load_history`                              |
 | `standings.py` | `tally`, `rank`, `Standings` (played series tallied once), `TieResolver`                                                |
 | `engine.py`    | `evaluate`: method choice, chunks, exhaustive / Monte Carlo, aggregation, projection                                    |
 | `winners.py`   | Winners-first exact method                                                                                              |

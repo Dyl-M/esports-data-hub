@@ -13,7 +13,7 @@ from edh import paths
 from edh.predictions import predict
 from edh.predictions.forecast import Forecast, Side
 
-from .conftest import help_opens_with_docstring, make_match, make_opponent, parse_error, run_as_main, use_history
+from .conftest import help_opens_with_docstring, parse_error, run_as_main, use_history, weekly_wins
 
 START = dt.datetime(2026, 6, 1, 18, tzinfo=dt.UTC)  # RLCS 2026 until September 20, then RLCS 2027
 FAST = ['--models', 'uniform', 'elo', '--identities', 'name', 'players', '--workers', '1']
@@ -22,15 +22,7 @@ TUNE = ['--tune', '--when', '2027-01-08', *FAST]  # tuned on RLCS 2026, checked 
 
 def _history(weeks=30):
     """RLCS 2026 and 2027 (from week 16): Team A beats Team B 3-1 every week."""
-    return [
-        make_match(
-            make_opponent('Team A', 3, 'a1 a2 a3'),
-            make_opponent('Team B', 1, 'b1 b2 b3'),
-            match_id=f'm{week:02d}',
-            played_at=START + dt.timedelta(weeks=week),
-        )
-        for week in range(weeks)
-    ]
+    return weekly_wins(START, weeks)
 
 
 LAST_DAY = (START + dt.timedelta(weeks=29)).date().isoformat()

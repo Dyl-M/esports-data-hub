@@ -191,7 +191,7 @@ improvement), Glicko-2 tracks how sure each rating is. The **blend** of an ident
 probabilities in log-odds:
 
 $$
-p = \sigma\left( \sum_{m} w_m \, \mathrm{logit}(p_m) \right), \quad w_m \geq 0, \quad \sum_m w_m = 1,
+p = \sigma\left( \sum_{m} w_m \mathrm{logit}(p_m) \right), \quad w_m \geq 0, \quad \sum_m w_m = 1,
 $$
 
 with $\mathrm{logit}(p) = \ln(p / (1 - p))$, $\sigma$ its inverse, each $p_m$ clipped like the log losses. The weights

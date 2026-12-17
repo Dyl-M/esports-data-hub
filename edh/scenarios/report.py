@@ -9,7 +9,7 @@ from pathlib import Path
 # Local
 from ..exceptions import DataSourceError
 from ..visuals.cards import format_share
-from .constants import OUTLOOK_CSV, OUTLOOK_JSON
+from .constants import ODDS_UNIFORM, OUTLOOK_CSV, OUTLOOK_JSON
 from .models import ScenarioReport, TeamOutlook
 
 RANK_WIDTH = 8  # fits `[>99.9%]`
@@ -26,7 +26,7 @@ def format_table(report: ScenarioReport) -> str:
     """
     kind = 'exact' if report.exact else 'estimated, Monte Carlo'
     lines = [
-        f'{report.league}: {report.remaining} series left, {report.scenarios:,} scenarios ({kind})',
+        f'{report.league}: {report.remaining} series left, {report.scenarios:,} scenarios ({kind}), {report.odds} odds',
         '',
     ]
     labels, ranks = report.slot_labels, report.rank_count
@@ -148,6 +148,7 @@ def read_outlook(path: Path) -> ScenarioReport:
             scenarios=int(data['scenarios']),
             remaining=int(data['remaining']),
             teams=teams,
+            odds=str(data.get('odds', ODDS_UNIFORM)),  # outlooks saved before odds existed were uniform
         )
     except FileNotFoundError as error:
         raise DataSourceError(f'Outlook file not found: {path} (evaluate the league first)') from error
