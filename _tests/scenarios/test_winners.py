@@ -172,7 +172,7 @@ def random_odds(rng, league, series):
             weights = np.where(won, 0.0, weights)
             weights = weights / weights.sum() if weights.sum() else np.full(len(scores), 1 / len(scores))
         table[item.teams] = {score: float(weight) for score, weight in zip(scores, weights, strict=True)}
-    return Odds('random', lambda item: table[item.teams])
+    return Odds('random', lambda pending: table[pending.teams])
 
 
 @pytest.mark.parametrize(('seed', 'chain'), list(enumerate(CHAINS)))

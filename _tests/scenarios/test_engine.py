@@ -175,9 +175,9 @@ def test_evaluate_odds_follow_current_score():
     """Test that odds are asked once per remaining series, renamed and at its current score."""
     asked = []
 
-    def chances(series):
+    def chances(pending):
         """Note the series asked for; B comes back from 2-0 three times in four."""
-        asked.append(series)
+        asked.append(pending)
         return {(3, 0): 0.25, (2, 3): 0.75}
 
     series = [make_series(1, 'Old', 'B', 2, 0, finished=False), make_series(1, 'Old', 'C', 3, 0)]

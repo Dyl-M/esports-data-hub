@@ -90,8 +90,8 @@ def model_odds(history: History, model: str, identity: str, when: dt.datetime, c
     """
     wins_needed = config.wins_needed
     former: dict[str, list[str]] = {}
-    for old, current in config.team_aliases.items():
-        former.setdefault(current, []).append(old)
+    for old, new in config.team_aliases.items():
+        former.setdefault(new, []).append(old)
     picks, blends = latest_tunings()
     weights = _weights(blends, model, identity)
     params = select_picks(picks, [(name, identity) for name in weights])

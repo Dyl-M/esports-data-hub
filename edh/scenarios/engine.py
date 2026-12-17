@@ -10,7 +10,7 @@ shares without enumerating every scenario.
 # Standard library
 import math
 import os
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Iterator, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
 from itertools import product
@@ -457,7 +457,7 @@ def _enumerate(
 ) -> Iterator[tuple[list[Series], float]]:
     """Yield every scenario starting with the `prefix` endings, with its probability weight (1 without odds)."""
     fixed = len(prefix)
-    choices: list[Iterable[int]] = [(index,) for index in prefix]
+    choices = [range(index, index + 1) for index in prefix]
     choices += [range(len(options)) for options in endings[fixed:]]
     for picks in product(*choices):
         weight = 1.0 if odds is None else math.prod(odds[position][index] for position, index in enumerate(picks))

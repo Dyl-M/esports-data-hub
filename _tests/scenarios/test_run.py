@@ -407,12 +407,12 @@ def test_main_model_odds(three_leagues, monkeypatch):
     argv = ['rlcs_*', '--source', 'csv', '--samples', '100', '--seed', '1', '--odds', 'model', '--model', 'elo']
     assert run.main(argv) == 0
     assert len(loads) == 1
-    saved = sorted((three_leagues / 'rlcs_a' / 'outlook').glob('*/montecarlo/elo_players/outlook.json'))
+    saved = list((three_leagues / 'rlcs_a' / 'outlook').glob('*/montecarlo/elo_players/outlook.json'))
     assert len(saved) == 1
     day = date.fromisoformat(saved[0].parent.parent.parent.name)
     assert read_outlook(saved[0]).odds == 'elo_players'
-    when = datetime.combine(day + timedelta(days=1), time(12), UTC)
-    assert built == [('history', 'elo', 'players', when, 3)] * 2
+    noon = datetime.combine(day + timedelta(days=1), time(12), UTC)
+    assert built == [('history', 'elo', 'players', noon, 3)] * 2
 
 
 def test_help_describes_the_tool():
