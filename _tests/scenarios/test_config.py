@@ -154,7 +154,15 @@ def test_cdf_slash_2026_league_file():
 
 @pytest.mark.parametrize(
     ('region', 'spots'),
-    [('eu', 4), ('na', 4), ('mena', 2), ('sam', 2), ('apac', 1), ('oce', 1), ('ssa', 1)],
+    [
+        ('eu', 5),
+        ('na', 4),
+        ('mena', 2),
+        ('sam', 2),
+        ('apac', 1),
+        ('oce', 1),
+        ('ssa', 1),
+    ],
 )
 def test_rlcs_2027_league_files(region, spots):
     """Test that the committed RLCS 2027 Club League formats load with the rulebook's format and Finale spots."""
