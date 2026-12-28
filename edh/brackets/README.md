@@ -3,7 +3,8 @@
 Tournament stages played many times with a chance for each series: each team's chance of every final placement.
 Double elimination (the RLCS 2027 Kick-Off), including brackets that stop at their qualifiers (the RLCS Opens' GSL
 groups); the RLCS 2027 Swiss format (16 teams, the Club Championship's Opens and Finale; other Swiss formats aren't
-covered); the 8-team hybrid elimination that ends the Opens and the Finale (the AFL Final Eight). A bracket's outlook is
+covered); the 8-team hybrid elimination that ends the Opens and the Finale (the AFL Final Eight); a Club League Open
+from its GSL groups to the cut (each team's chance of a Club League spot). A bracket's outlook is
 drawn as a predicted bracket. How it works: [`_docs/brackets.md`](/_docs/brackets.md).
 
 ## Setup
@@ -67,6 +68,31 @@ shares = simulate(hybrid, series_chance, samples=20_000)  # {team: {'1': ..., '2
 rulebook's ([Hybrid elimination](/_docs/brackets.md#hybrid-elimination)), since Liquipedia leaves the upper group
 unlinked. Other matches, or a group match without its two teams, raise `DataSourceError`. All series are best of 7.
 
+### Club League Open: spots (RLCS 2027)
+
+```python
+from edh.brackets.bracket import results
+from edh.brackets.opens import open_from_lpdb, simulate_open
+from edh.brackets.simulate import with_results
+
+with open_client() as client:  # the Open's main page: both GSL groups and the last stage
+    matches = fetch_bracket(client, 'rocketleague', 'Rocket_League_Championship_Series/Club_Championship/2027/Club_League/Europe/Open')
+league_open = open_from_lpdb(matches)
+
+
+def series_chance(first, second, match):
+    """The chance that `first` wins this match (GSL groups' matches are in `league_open.groups`: pick the length)."""
+    return 0.5
+
+
+chances = simulate_open(league_open, with_results(series_chance, results(matches)), samples=20_000, seed=0)
+chances  # {team: chance of a Club League spot}, adding up to the region's spots
+```
+
+- Starts from the GSL groups: their 16 teams must be on the page (after the Swiss stage), else `DataSourceError`; so
+  does a last stage of no known shape. Shapes, pairings and spots: [League Open](/_docs/brackets.md#league-open)
+- `with_results` keeps the matches already played, GSL groups and last stage alike
+
 ### Swiss stage (RLCS 2027 format)
 
 ```python
@@ -127,11 +153,12 @@ identity (narrowed by `--frozen`, `--model`, `--identity`), into
 
 ## Module map
 
-| Module               | Role                                                                                                                                        |
-|----------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
-| `bracket.py`         | `Source`, `BracketMatch`, `fetch_bracket` (LPDB), `from_lpdb` (links, seeds, drops), `hybrid_from_lpdb`, `teams`, `layout_seeds`, `results` |
-| `simulate.py`        | `simulate` (Monte Carlo, numpy draws), `placements`, `with_results`, `predicted_path` (`Meeting`)                                           |
-| `swiss.py`           | `pair_round`, `standings`, `simulate_swiss` (records, places), `SwissResult`, `SwissShares`                                                 |
+| Module               | Role                                                                                                                                                         |
+|----------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `bracket.py`         | `Source`, `BracketMatch`, `fetch_bracket` (LPDB), `from_lpdb` (links, seeds, drops), `hybrid_from_lpdb`, `hybrid_rounds`, `teams`, `layout_seeds`, `results` |
+| `simulate.py`        | `simulate` (Monte Carlo, numpy draws), `play` (one draw), `check_order`, `placements`, `placed`, `with_results`, `predicted_path` (`Meeting`)                |
+| `opens.py`           | `LeagueOpen`, `open_from_lpdb` (GSL groups, last stage by shape), `simulate_open` (each team's Club League spot chance)                                      |
+| `swiss.py`           | `pair_round`, `standings`, `simulate_swiss` (records, places), `SwissResult`, `SwissShares`                                                                  |
 
 The card lives in [`edh/visuals/brackets/`](/edh/visuals/brackets/): `cards.py` (`BracketOutlook`, `CardInfo`, the
 predicted bracket, `export_bracket_cards`) and `layout.py` (each match's position, round
