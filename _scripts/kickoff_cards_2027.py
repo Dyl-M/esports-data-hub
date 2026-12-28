@@ -1,11 +1,11 @@
-"""Draw the RLCS 2027 Kick-Off's cards: the placement card (every social format) and the predicted bracket.
+"""Draw the RLCS 2027 Kick-Off's predicted bracket.
 
 The bracket is read live from Liquipedia, its played matches kept; the rest is played with the frozen forecasts
 (`_data/predictions/kickoff_2027/`, `FILES` of `freeze_kickoff_2027`): best of 5 up to the Upper Bracket quarterfinals
 and Lower Bracket round 2, best of 7 after. Draws every frozen file with every model and identity (and the blend of each
 identity, its weights from the saved tuning of the file's picks), unless narrowed:
-`uv run python -m _scripts.kickoff_cards_2027 [--frozen frozen_adjusted.json] [--model elo] [--identity players]
-[--samples 20000]`. Writes `_data/predictions/kickoff_2027/cards/<day of the latest result>/<file>/<model>_<identity>/`
+`uv run python -m _scripts.kickoff_cards_2027 [--frozen frozen_adjusted.json] [--model elo] [--identity players]`.
+Writes `_data/predictions/kickoff_2027/cards/<day of the latest result>/<file>/<model>_<identity>/`
 (gitignored), logos in `.../kickoff_2027/logos/`.
 """
 
@@ -27,11 +27,11 @@ from liquipydia import LiquipediaClient, LiquipediaError, Match, TeamTemplate, T
 from _scripts.freeze_kickoff_2027 import FILES, FOLDER, PAGE, frozen_path
 from edh import paths
 from edh.brackets.bracket import BracketMatch, fetch_bracket, from_lpdb, results, round_of
-from edh.brackets.simulate import SeriesChance, predicted_path, simulate, with_results
+from edh.brackets.simulate import SeriesChance, predicted_path, with_results
 from edh.exceptions import DataSourceError, EsportsDataHubError
 from edh.lpdb import open_client
 from edh.predictions.constants import FORECAST_JSON, MODEL_BLEND, MODEL_NAMES, PREDICTIONS_FOLDER, WIKI
-from edh.predictions.freeze import blend_chances, blend_weights, game_chances
+from edh.predictions.freeze import blend_chances, blend_weights, game_chances, rename
 from edh.predictions.series import series_probability
 from edh.scenarios.sources.liquipedia import parse_organizers, team_logo_url
 from edh.visuals.brackets.cards import BracketOutlook, CardInfo, export_bracket_cards
@@ -52,7 +52,7 @@ THEME = Theme(  # the RLCS 2027 graphite and blue heat, gold accent from the Kic
 # Best of 5 (rulebook, Dec 1, 2026): Upper Bracket rounds 1-2 and quarterfinals, Lower Bracket rounds 1-2, as
 # (lower, LPDB round); the rest best of 7
 BO5_ROUNDS = frozenset({(False, 'R01'), (False, 'R02'), (False, 'R04'), (True, 'R02'), (True, 'R03')})
-SAMPLES = 20_000
+RENAMED = {'NOT': 'Team Vision'}  # teams renamed since the freeze, read under their current name (as on Liquipedia)
 FILE_NOTES = {  # how a card's footer names its frozen file
     'frozen.json': 'forecasts frozen',
     'frozen_adjusted.json': 'adjusted forecasts frozen',
@@ -93,13 +93,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument('--frozen', choices=list(FILES), help='frozen file (default: every one)')
     parser.add_argument('--model', help='rating model (default: every one)')
     parser.add_argument('--identity', help='identity it rates (default: every one)')
-    parser.add_argument('--samples', type=int, default=SAMPLES, help=f'brackets simulated (default {SAMPLES:,})')
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format='%(levelname)s - %(message)s')
     for name in ('httpx2', 'httpcore2'):
         logging.getLogger(name).setLevel(logging.WARNING)
     try:
-        written = _draw(Selection(args.frozen, args.model, args.identity), args.samples)
+        written = _draw(Selection(args.frozen, args.model, args.identity))
     except EsportsDataHubError as error:
         logger.error('%s', error)
         return 1
@@ -128,7 +127,7 @@ class Selection:
         ]
 
 
-def _draw(selection: Selection, samples: int) -> list[Path]:
+def _draw(selection: Selection) -> list[Path]:
     """Read the live bracket once, then draw the cards of every frozen file, model and identity selected."""
     with open_client() as client:
         matches = fetch_bracket(client, WIKI, PAGE)
@@ -145,7 +144,9 @@ def _draw(selection: Selection, samples: int) -> list[Path]:
     written: list[Path] = []
     for name in FILES:
         path = frozen_path(name)
-        frozen: dict[str, Any] = json.loads(path.read_text(encoding='utf-8')) if path.exists() else {'picks': []}
+        frozen: dict[str, Any] = (
+            rename(json.loads(path.read_text(encoding='utf-8')), RENAMED) if path.exists() else {'picks': []}
+        )
         weights = blend_weights(frozen, tunings)
         for model, identity in selection.picks(name, frozen, list(weights)):
             games = (
@@ -154,9 +155,7 @@ def _draw(selection: Selection, samples: int) -> list[Path]:
                 else game_chances(frozen, model, identity)
             )
             chance = with_results(series_chance(games), played)
-            outlook = BracketOutlook(
-                simulate(bracket, chance, samples=samples), predicted_path(bracket, chance), played, samples
-            )
+            outlook = BracketOutlook(predicted_path(bracket, chance), played)
             note = f'{MODEL_NAMES.get(model, model)} on {identity}, {FILE_NOTES[name]} {frozen["frozen_at"][:10]}'
             info = CardInfo(
                 event='Club Kick-Off',

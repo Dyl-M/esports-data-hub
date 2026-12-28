@@ -295,8 +295,20 @@ the bar): a genuine out-of-sample test, since the file predates every result. Ea
 lists for it (the players identity); the name and lineup identities follow the team's name, so a team never seen
 under that name is a cold start there. An event can be frozen more than once before it starts, under different
 models or a different history: the RLCS 2027 Kick-Off was frozen before the region, roster continuity and qualifier
-adjustments, then again with them, and with them but its regional Opens left out of the history. Its only 2027
-results being the Opens, the last two tell whether the Open winners' gains were real form or weak opposition.
+adjustments, then again with them, and with them but its regional Opens left out of the history. Almost all of its
+2027 results being the Opens (the Coupe de France Slash 2026 is the only other link, one Open winner against three
+partnered teams), the last two tell whether the Open winners' gains were real form or weak opposition. The scores
+are split by **pool**: series between two partnered teams, between two Open winners, and across the two, where the
+Open winners' **lift** is the series they won against the partnered teams next to the sum of their forecast chances
+in those series: fewer wins than forecast means their ratings were inflated before the event. On the Kick-Off (46
+series, 12 across), the Open winners won 5 of 12, against 8.3 forecast by Elo on players in the first freeze, 7.7 by
+the blend on players with the adjustments and 6.5 with the Opens also left out; that last file scores best overall
+(series log loss 0.584 with the blend on players, uniform 0.693).
+
+**Only series are scored, never final places.** In a bracket, a team's place depends on every other result on its
+path (who it meets, and when, follows from the other matches played at the same time), so the chances of a place are
+correlated across teams and compound every series forecast with the bracket's structure. Their score would not say
+which forecast was wrong, so places are not drawn either: the predicted bracket shows the paths.
 A frozen file holds every model's $p$ for every pair, so a blend needs no freeze of its own: it is computed from the
 file with the weights of the tuning whose picks the file used, those weights saved before the event starts so the
 event stays out of sample.

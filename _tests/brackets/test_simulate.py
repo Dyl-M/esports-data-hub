@@ -6,7 +6,7 @@ import pytest
 
 # Local
 from edh.brackets.bracket import Result, from_lpdb, hybrid_from_lpdb, layout_seeds
-from edh.brackets.simulate import expected_places, placements, predicted_path, simulate, with_results
+from edh.brackets.simulate import placements, predicted_path, simulate, with_results
 from edh.exceptions import DataSourceError
 
 from .conftest import four_teams, gsl_groups, hybrid_brackets, six_teams
@@ -205,7 +205,9 @@ def test_simulate_keeps_played_results():
 
     B beats D in the upper final; A beats C, then D, in the lower bracket, then B in the final.
     """
-    shares = simulate(from_lpdb(four_teams()), with_results(_stronger, {'B_R01-M001': Result('D', ('1', '3'))}), 50)
+    shares = simulate(
+        from_lpdb(four_teams()), with_results(_stronger, {'B_R01-M001': Result(('A', 'D'), 'D', ('1', '3'))}), 50
+    )
     assert [max(shares[team], key=shares[team].__getitem__) for team in 'ABCD'] == ['1', '2', '4', '3']
     assert shares['A']['1'] == 1.0
 
@@ -216,7 +218,7 @@ def test_simulate_keeps_played_results():
 def test_with_results():
     """Test that a played match's winner wins with certainty, whatever the order, and others ask the given chance."""
     bracket = from_lpdb(four_teams())
-    chance = with_results(_even, {'B_R01-M001': Result('D', ('1', '3'))})
+    chance = with_results(_even, {'B_R01-M001': Result(('A', 'D'), 'D', ('1', '3'))})
     assert chance('A', 'D', bracket[0]) == 0.0
     assert chance('D', 'A', bracket[0]) == 1.0
     assert chance('B', 'C', bracket[1]) == 0.5
@@ -224,7 +226,7 @@ def test_with_results():
 
 def test_with_results_winner_elsewhere():
     """Test that a played match whose winner the bracket doesn't put there is an error naming the teams."""
-    chance = with_results(_even, {'B_R01-M001': Result('E', ('3', '0'))})
+    chance = with_results(_even, {'B_R01-M001': Result(('A', 'E'), 'E', ('3', '0'))})
     with pytest.raises(DataSourceError, match='E won B_R01-M001, but the bracket puts A and D there'):
         chance('A', 'D', from_lpdb(four_teams())[0])
 
@@ -256,7 +258,9 @@ def test_predicted_path_even_chance_advances_the_first_team():
 
 def test_predicted_path_follows_played_results():
     """Test that the path starts from the played results: D's upset puts it in the upper final."""
-    path = predicted_path(from_lpdb(four_teams()), with_results(_stronger, {'B_R01-M001': Result('D', ('1', '3'))}))
+    path = predicted_path(
+        from_lpdb(four_teams()), with_results(_stronger, {'B_R01-M001': Result(('A', 'D'), 'D', ('1', '3'))})
+    )
     assert (path[2].first, path[2].second, path[2].winner) == ('D', 'B', 'B')
 
 
@@ -264,12 +268,6 @@ def test_predicted_path_checks_the_order():
     """Test that a match waiting for a later one is an error, as for the simulation."""
     with pytest.raises(DataSourceError, match='Match B_R04-M001 waits for'):
         predicted_path(list(reversed(from_lpdb(four_teams()))), _even)
-
-
-def test_expected_places():
-    """Test that a shared range counts as its middle."""
-    shares = {'A': {'1': 0.5, '2': 0.5, '3-4': 0.0}, 'B': {'1': 0.0, '2': 0.25, '3-4': 0.75}}
-    assert expected_places(shares) == {'A': 1.5, 'B': 0.25 * 2 + 0.75 * 3.5}
 
 
 def test_seed_order_must_be_the_teams():

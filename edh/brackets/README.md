@@ -4,7 +4,7 @@ Tournament stages played many times with a chance for each series: each team's c
 Double elimination (the RLCS 2027 Kick-Off), including brackets that stop at their qualifiers (the RLCS Opens' GSL
 groups); the RLCS 2027 Swiss format (16 teams, the Club Championship's Opens and Finale; other Swiss formats aren't
 covered); the 8-team hybrid elimination that ends the Opens and the Finale (the AFL Final Eight). A bracket's outlook is
-drawn as a placement card and a predicted bracket. How it works: [`_docs/brackets.md`](/_docs/brackets.md).
+drawn as a predicted bracket. How it works: [`_docs/brackets.md`](/_docs/brackets.md).
 
 ## Setup
 
@@ -67,10 +67,6 @@ shares = simulate(hybrid, series_chance, samples=20_000)  # {team: {'1': ..., '2
 rulebook's ([Hybrid elimination](/_docs/brackets.md#hybrid-elimination)), since Liquipedia leaves the upper group
 unlinked. Other matches, or a group match without its two teams, raise `DataSourceError`. All series are best of 7.
 
-The [Kick-Off notebook](/_notebooks/kickoff_2027.py) runs it with the frozen forecasts: best of 5 for Upper Bracket
-rounds 1 and 2, the Upper Bracket quarterfinals and Lower Bracket rounds 1 and 2, best of 7 for the rest (rulebook of
-December 1, 2026).
-
 ### Swiss stage (RLCS 2027 format)
 
 ```python
@@ -96,7 +92,7 @@ shares.places  # {team: {'1': ..., ..., '16': ...}}
   seeds, or a tied series, raise `DataSourceError`
 - Seeds: once round 1 is on Liquipedia, match $k$ lists seed $k$ first and seed $k + 8$ second
 
-### Cards: placement card and predicted bracket
+### Card: predicted bracket
 
 ```python
 import datetime as dt
@@ -106,22 +102,21 @@ from edh.brackets.bracket import results
 from edh.brackets.simulate import predicted_path, with_results
 from edh.visuals.brackets.cards import BracketOutlook, CardInfo, export_bracket_cards
 
-played = results(matches)  # the matches already played: winner, scores, day
+played = results(matches)  # the matches already played: both teams, winner, scores, day
 chance = with_results(series_chance, played)  # played matches keep their real winner
-outlook = BracketOutlook(simulate(bracket, chance, samples=20_000), predicted_path(bracket, chance), played, 20_000)
+outlook = BracketOutlook(predicted_path(bracket, chance), played)
 info = CardInfo(event='Club Kick-Off', season='RLCS 2027', wiki='rocketleague', format_rule='Double elimination',
                 method_note='Elo on players', as_of=dt.date.today())
-export_bracket_cards(outlook, info, Path('cards'))  # card_portrait / card_square / card_landscape.png, bracket.png
+export_bracket_cards(outlook, info, Path('cards'))  # bracket.png
 ```
 
 - `results` keeps the finished matches with a winner and both teams; scores are games won, or the walkover status
   (`W`, `FF`). `with_results` raises `DataSourceError` when a played match's winner is not one of the two teams the
   bracket puts there (a drop that went elsewhere)
-- The placement card: one row per team by expected place (`expected_places`, a shared range counting as its middle),
-  each placement's share, the most likely one outlined; portrait, square and landscape (two columns)
 - The predicted bracket (2560×1440): every match laid out as on Liquipedia, with the teams `predicted_path` puts
   there (every favorite wins, the first team on an even chance) and each side's series chance; played matches show
-  their score
+  their score. Simulated places are not drawn: a place depends on every other result played at the same time, so the
+  path is what the card shows
 - `CardInfo` holds the theme, the organizers and the logos (`edh.visuals.logos.download_logos`), all optional. The
   PNGs need Playwright's Chromium (`uv run playwright install --only-shell chromium`). The templates are public:
   [`edh/visuals/brackets/templates/`](/edh/visuals/brackets/templates/)
@@ -135,9 +130,9 @@ identity (narrowed by `--frozen`, `--model`, `--identity`), into
 | Module               | Role                                                                                                                                        |
 |----------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
 | `bracket.py`         | `Source`, `BracketMatch`, `fetch_bracket` (LPDB), `from_lpdb` (links, seeds, drops), `hybrid_from_lpdb`, `teams`, `layout_seeds`, `results` |
-| `simulate.py`        | `simulate` (Monte Carlo, numpy draws), `placements`, `with_results`, `predicted_path` (`Meeting`), `expected_places`                        |
+| `simulate.py`        | `simulate` (Monte Carlo, numpy draws), `placements`, `with_results`, `predicted_path` (`Meeting`)                                           |
 | `swiss.py`           | `pair_round`, `standings`, `simulate_swiss` (records, places), `SwissResult`, `SwissShares`                                                 |
 
-The cards live in [`edh/visuals/brackets/`](/edh/visuals/brackets/): `cards.py` (`BracketOutlook`, `CardInfo`, the
-placement card and the predicted bracket, `export_bracket_cards`) and `layout.py` (each match's position, round
+The card lives in [`edh/visuals/brackets/`](/edh/visuals/brackets/): `cards.py` (`BracketOutlook`, `CardInfo`, the
+predicted bracket, `export_bracket_cards`) and `layout.py` (each match's position, round
 headings and links on a `Canvas`).

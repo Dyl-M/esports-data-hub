@@ -83,8 +83,10 @@ Matches already played keep their real winner in every sample (a chance of 1 or 
 the results so far; the remaining series are drawn as above. A played match whose winner is not one of the two teams
 the bracket puts there is an error: the drop rules above went another way than the event's.
 
-A team's **expected place** weighs each placement by its share, a shared range counting as its middle ($5$–$6$ as
-$5.5$); the placement card orders the teams by it.
+The simulated places are neither drawn nor scored: a team's place depends on every other result played at the same
+time (who it meets, and when), so places are correlated across teams and say little on their own. The predicted bracket
+below shows the paths; a played event is scored series by series
+([frozen forecasts](/_docs/predictions.md#forecasts)).
 
 ## Predicted bracket
 
@@ -95,8 +97,8 @@ series chance, so both sides add up to 100% and every team appears once per roun
 
 It is not the most likely final standing, nor a summary of the shares: the chance that every favorite wins is the
 product of their chances, small over 46 series, and one upset changes every match after it. A team can be the favorite
-of a match on the path and still lose it in most samples. The placement shares weigh every outcome; the predicted
-bracket shows one, the most natural to read. Showing each slot's most likely team instead was tried and dropped: slots
+of a match on the path and still lose it in most samples. The predicted bracket shows one outcome, the most natural
+to read. Showing each slot's most likely team instead was tried and dropped: slots
 taken separately mix alternative futures (a team both advancing and dropping from the same match), which reads as a
 contradiction.
 

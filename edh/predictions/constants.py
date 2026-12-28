@@ -92,6 +92,8 @@ GROUP_ALL, GROUP_TIER = 'all', 'tier {}'  # scores per group in the report: all 
 GROUP_EXPERIENCED, GROUP_INEXPERIENCED = 'experienced', 'inexperienced'  # both lineups with EXPERIENCED_MATCHES, or not
 GROUP_CROSS_REGION = 'cross-region'  # both sides' RLCS regions known and different
 GROUP_FROM_LCQ = 'from last-chance qualifier'  # a side whose latest regional RLCS event was a last-chance qualifier
+# A frozen file's series by how many of its two teams are in a pool (`freeze.pool_scores`), indexed by that count
+POOL_GROUPS = ('outside the pool', 'across', 'inside the pool')
 
 # === Pools ===
 

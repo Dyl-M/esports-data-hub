@@ -179,24 +179,6 @@ def predicted_path(bracket: Sequence[BracketMatch], series_chance: SeriesChance)
     return path
 
 
-def expected_places(shares: Mapping[str, Mapping[str, float]]) -> dict[str, float]:
-    """Return each team's average place, a shared range counting as its middle (`5-6` as 5.5).
-
-    Args:
-        shares: Each team's share of each placement (see `simulate`).
-
-    Returns:
-        Each team's expected place.
-    """
-    return {team: sum(share * _middle(label) for label, share in row.items()) for team, row in shares.items()}
-
-
-def _middle(label: str) -> float:
-    """The middle of a placement: `3` is 3, `5-6` is 5.5."""
-    first, _, last = label.partition('-')
-    return (int(first) + int(last or first)) / 2
-
-
 def _placed(
     labels: dict[Source, str], winners: dict[str, str], losers: dict[str, str], seed_order: Sequence[str] | None
 ) -> list[tuple[str, str]]:
