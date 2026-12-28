@@ -8,6 +8,7 @@ bracket the cards draw. How to run it: [`edh/brackets/README.md`](/edh/brackets/
 - [Double elimination](#double-elimination)
 - [Where losers drop](#where-losers-drop)
 - [Hybrid elimination](#hybrid-elimination)
+- [League Open](#league-open)
 - [Placements](#placements)
 - [Simulation](#simulation)
 - [Predicted bracket](#predicted-bracket)
@@ -56,6 +57,40 @@ which keeps the two teams of an upper match apart until the final. All four play
 follow these links. Places: 1st and 2nd for the final, 3–4, 5–6 and 7–8 for the losers of the semifinals, the
 quarterfinals and the lower group, kept shared (a Club League Open settles a tie on its last qualifying spot with a
 tiebreaker match, not by seed).
+
+## League Open
+
+An RLCS 2027 Club League Open fills its region's remaining Club League places: a double elimination, two Swiss groups,
+two GSL groups of 8, then a last stage, whose shape sets the spots. Only the GSL groups and the last stage are played
+here, once the 16 teams are known (Liquipedia's pages, Dec 28, 2026):
+
+| Regions        | Last stage                                                                                | Spots |
+|----------------|-------------------------------------------------------------------------------------------|-------|
+| EU             | the hybrid elimination's first two rounds: upper group winners and quarterfinal winners   | 4     |
+| MENA, SAM      | the same, then a tiebreaker match between the quarterfinals' losers                       | 5     |
+| NA, OCE        | GSL places 1–2 qualify straight; two matches between the groups' 3rd and 4th places       | 6     |
+| APAC, SSA      | the same, then a tiebreaker match between those two matches' losers                       | 7     |
+
+Every last-stage match whose winner goes nowhere hands out a spot, so each played Open hands out exactly the region's
+spots, and a team's chances add up to them across the field. Each region's shape is read from the page's brackets
+(their sizes), not from a table.
+
+**Pairings**: LPDB doesn't link the GSL places to the last stage, nor the upper group to the quarterfinals, so they
+come from the rules. With $A_k$ the $k$-th place of group A (places split by seed, as the rulebook breaks GSL ties):
+
+- the hybrid's upper group plays $A_1$ against $B_2$ and $B_1$ against $A_2$ (seeds 1 against 4, 2 against 3), its
+  lower group $A_3$ against $B_4$ and $B_3$ against $A_4$ (5 against 8, 6 against 7); this reproduces the first four
+  matches of the three played Kick-Off Opens with recorded GSL groups (EU, NA, SAM). Upper match $k$'s loser joins
+  quarterfinal $k$, as in the full [hybrid elimination](#hybrid-elimination)
+- the NA-style matches pair the 3rd and 4th places as the hybrid's lower group does. The pages don't say how: an
+  **assumption**, to check once they are seeded. The other choice, each group's 3rd against its own 4th, changes the
+  chances of the teams placed 3rd and 4th, not of those qualifying straight
+
+The two groups play symmetric roles (swapping them swaps the matches 1 and 2 of each pair), so which group is A
+changes no team's chance. It matters once last-stage matches are played, since a played match must hold the teams its
+pairing puts there: group A is the group of the first team Liquipedia names in the hybrid's first upper match (its
+1st place: true of the three played Kick-Off Opens), else the first group by bracket id. GSL groups are best of 5,
+the last stage best of 7: the series length is the caller's, as everywhere in the package.
 
 ## Placements
 

@@ -9,7 +9,7 @@ from edh.brackets.bracket import Result, from_lpdb, hybrid_from_lpdb, layout_see
 from edh.brackets.simulate import placements, predicted_path, simulate, with_results
 from edh.exceptions import DataSourceError
 
-from .conftest import four_teams, gsl_groups, hybrid_brackets, six_teams
+from .conftest import four_teams, gsl_groups, hybrid_brackets, recorded_chance, six_teams
 
 EU_GSL_A = from_lpdb(gsl_groups()['Europe/KUumUVuyjK'])
 
@@ -33,16 +33,7 @@ def _short(labels):
 
 def _recorded(group):
     """A series chance where the winner Liquipedia records for a Kick-Off GSL group wins each series."""
-    winners = {
-        match.match2id: max(match.match2opponents, key=lambda side: side['score'])['name']
-        for match in gsl_groups()[group]
-    }
-
-    def chance(first, _second, match):
-        """1 if the first team listed won this match on Liquipedia, else 0."""
-        return 1.0 if winners[match.match_id] == first else 0.0
-
-    return chance
+    return recorded_chance(gsl_groups()[group])
 
 
 # === Placements ===

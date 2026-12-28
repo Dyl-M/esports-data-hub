@@ -26,6 +26,22 @@ def hybrid_brackets():
     return _played('rlcs_2027_kickoff_hybrid.json')
 
 
+def league_opens():
+    """The last stages of four RLCS 2027 Club League Opens, not played yet: one of each shape, by region."""
+    return _played('rlcs_2027_league_open.json')
+
+
+def recorded_chance(matches):
+    """A series chance where the winner Liquipedia records for each of these played matches wins it."""
+    winners = {match.match2id: max(match.match2opponents, key=lambda side: side['score'])['name'] for match in matches}
+
+    def chance(first, _second, match):
+        """1 if the first team listed won this match on Liquipedia, else 0."""
+        return 1.0 if winners[match.match_id] == first else 0.0
+
+    return chance
+
+
 def replay(bracket, matches):
     """The bracket's slots filled with the winners and losers LPDB recorded; each match's teams, in slot order."""
     recorded = {match.match2id: [(side['name'], side['score']) for side in match.match2opponents] for match in matches}

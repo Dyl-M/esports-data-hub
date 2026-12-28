@@ -13,7 +13,7 @@ matches are read from LPDB's match ids (`<bracket>_R02-M009`).
 
 # Standard library
 import datetime as dt
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from itertools import chain
 from typing import Any, Literal
@@ -153,18 +153,39 @@ def hybrid_from_lpdb(matches: Iterable[Match]) -> tuple[BracketMatch, ...]:
     return tuple(BracketMatch(match_id, match_id not in upper, slots[match_id]) for match_id in sorted(slots))
 
 
+def hybrid_rounds(records: Mapping[str, Match]) -> tuple[list[str], list[str], list[str]]:
+    """Return a hybrid bracket's first match ids by role: lower group, upper group, quarterfinals.
+
+    The lower group is the lower bracket's matches nothing feeds, the upper group every match outside the lower
+    bracket, the quarterfinals where the lower group's winners go (LPDB's winner links). Shapes are not checked.
+
+    Args:
+        records: The bracket's LPDB matches, by match id.
+
+    Returns:
+        The lower group's, the upper group's and the quarterfinals' match ids, each in id order (the quarterfinals
+        in their lower group match's order).
+    """
+    upper = sorted(match_id for match_id in records if _bracket_data(records[match_id]).get('bracketsection') != LOWER)
+    group = sorted(match_id for match_id in records if match_id not in upper and not _feeders(records[match_id]))
+    return group, upper, [_following(records[match_id]) for match_id in group]
+
+
+def _following(match: Match) -> str:
+    """The match its winner goes to (`None` when LPDB records none)."""
+    return str(_bracket_data(match).get('upperMatchId'))
+
+
 def _hybrid_roles(records: dict[str, Match]) -> tuple[list[str], list[str], list[str], list[str], str]:
     """A hybrid bracket's match ids by role: lower group, upper group, quarterfinals, semifinals, final.
 
-    The lower group is the lower bracket's matches nothing feeds; the rest follow LPDB's winner links from it.
+    The rest follow LPDB's winner links from the first rounds (`hybrid_rounds`).
 
     Raises:
         DataSourceError: If the matches aren't shaped as a hybrid bracket.
     """
-    upper = sorted(match_id for match_id in records if _bracket_data(records[match_id]).get('bracketsection') != LOWER)
-    group = sorted(match_id for match_id in records if match_id not in upper and not _feeders(records[match_id]))
-    following = {match_id: str(_bracket_data(match).get('upperMatchId')) for match_id, match in records.items()}
-    quarterfinals = [following[match_id] for match_id in group]
+    group, upper, quarterfinals = hybrid_rounds(records)
+    following = {match_id: _following(match) for match_id, match in records.items()}
     semifinals = [following.get(match_id, '') for match_id in quarterfinals]
     finals = list(dict.fromkeys(following.get(match_id, '') for match_id in semifinals))
     roles = [*group, *upper, *quarterfinals, *semifinals, *finals]

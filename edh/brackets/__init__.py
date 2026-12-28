@@ -1,3 +1,6 @@
-"""Tournament stages: double elimination (to a champion or qualifiers) and hybrid, Swiss; cards in `edh.visuals`."""
+"""Tournament stages: double elimination (to a champion or qualifiers), hybrid, Swiss, the Club League Opens' cut.
 
-__all__ = ['bracket', 'simulate', 'swiss']
+Cards in `edh.visuals`.
+"""
+
+__all__ = ['bracket', 'opens', 'simulate', 'swiss']

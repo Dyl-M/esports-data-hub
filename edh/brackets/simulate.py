@@ -11,11 +11,13 @@ the placement shares say how likely each outcome is.
 """
 
 # Standard library
+import functools
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 
 # Third-party
 import numpy as np
+import numpy.typing as npt
 
 # Local
 from ..exceptions import DataSourceError
@@ -75,7 +77,7 @@ def simulate(
     Raises:
         DataSourceError: If a slot waits for a match not played before it, or the seed order isn't the bracket's teams.
     """
-    _check_order(bracket)
+    check_order(bracket)
     labels = placements(bracket)
     seeded = list(teams(bracket))
     if seed_order is not None and sorted(seed_order) != sorted(seeded):
@@ -84,21 +86,34 @@ def simulate(
         )
     order = list(dict.fromkeys(labels.values())) if seed_order is None else [str(n) for n in range(1, len(labels) + 1)]
     counts = {team: dict.fromkeys(order, 0) for team in seeded}
-    chances: dict[tuple[str, str, str], float] = {}
-    draws = np.random.default_rng(seed).random((samples, len(bracket)))
-    for row in draws:
-        winners: dict[str, str] = {}
-        losers: dict[str, str] = {}
-        for index, match in enumerate(bracket):
-            first, second = (_team(slot, winners, losers) for slot in match.slots)
-            key = (first, second, match.match_id)
-            if key not in chances:
-                chances[key] = series_chance(first, second, match)
-            won = row[index] < chances[key]  # draws lie in [0, 1): a 0 chance never wins, a 1 always does
-            winners[match.match_id], losers[match.match_id] = (first, second) if won else (second, first)
-        for team, label in _placed(labels, winners, losers, seed_order):
+    chance = functools.cache(series_chance)  # asked once per pair and match
+    for row in np.random.default_rng(seed).random((samples, len(bracket))):
+        winners, losers = play(bracket, chance, row)
+        for team, label in placed(labels, winners, losers, seed_order):
             counts[team][label] += 1
     return {team: {label: count / samples for label, count in shares.items()} for team, shares in counts.items()}
+
+
+def play(
+    bracket: Sequence[BracketMatch], series_chance: SeriesChance, draws: Sequence[float] | npt.NDArray[np.float64]
+) -> tuple[dict[str, str], dict[str, str]]:
+    """Play the bracket once from one uniform draw per match.
+
+    Args:
+        bracket: The bracket's matches, in play order (each slot's source played before).
+        series_chance: The chance that a match's first team wins it.
+        draws: One draw in [0, 1) per match, in bracket order: the first team wins when it is below its chance.
+
+    Returns:
+        Each match's winner, then each match's loser, by match id.
+    """
+    winners: dict[str, str] = {}
+    losers: dict[str, str] = {}
+    for index, match in enumerate(bracket):
+        first, second = (_team(slot, winners, losers) for slot in match.slots)
+        won = draws[index] < series_chance(first, second, match)  # a 0 chance never wins, a 1 always does
+        winners[match.match_id], losers[match.match_id] = (first, second) if won else (second, first)
+    return winners, losers
 
 
 def with_results(series_chance: SeriesChance, played: Mapping[str, Result]) -> SeriesChance:
@@ -167,7 +182,7 @@ def predicted_path(bracket: Sequence[BracketMatch], series_chance: SeriesChance)
     Raises:
         DataSourceError: If a slot waits for a match not played before it.
     """
-    _check_order(bracket)
+    check_order(bracket)
     winners: dict[str, str] = {}
     losers: dict[str, str] = {}
     path = []
@@ -179,24 +194,41 @@ def predicted_path(bracket: Sequence[BracketMatch], series_chance: SeriesChance)
     return path
 
 
-def _placed(
+def placed(
     labels: dict[Source, str], winners: dict[str, str], losers: dict[str, str], seed_order: Sequence[str] | None
 ) -> list[tuple[str, str]]:
-    """Each team's placement in one played bracket, shared places split by seed when a seed order is given."""
+    """Return each team's placement in one played bracket, shared places split by seed when a seed order is given.
+
+    Args:
+        labels: The bracket's placements (see `placements`).
+        winners: Each match's winner, by match id (see `play`).
+        losers: Each match's loser, by match id.
+        seed_order: The teams by seed, best first; None keeps shared places shared.
+
+    Returns:
+        Each team with its placement (`1`, `5-6`, or `5` and `6` split by seed).
+    """
     sharing: dict[str, list[str]] = {}
     for source, label in labels.items():
         sharing.setdefault(label, []).append(_team(source, winners, losers))
     if seed_order is None:
-        return [(team, label) for label, placed in sharing.items() for team in placed]
+        return [(team, label) for label, leaving in sharing.items() for team in leaving]
     return [
         (team, str(int(label.split('-')[0]) + offset))
-        for label, placed in sharing.items()
-        for offset, team in enumerate(sorted(placed, key=seed_order.index))
+        for label, leaving in sharing.items()
+        for offset, team in enumerate(sorted(leaving, key=seed_order.index))
     ]
 
 
-def _check_order(bracket: Sequence[BracketMatch]) -> None:
-    """Fail when a slot waits for a match that isn't played before it."""
+def check_order(bracket: Sequence[BracketMatch]) -> None:
+    """Check that every slot's source is played before it.
+
+    Args:
+        bracket: The bracket's matches, in play order.
+
+    Raises:
+        DataSourceError: If a slot waits for a match that isn't played before it.
+    """
     played: set[str] = set()
     for match in bracket:
         waiting = [slot.value for slot in match.slots if slot.kind != 'seed' and slot.value not in played]
