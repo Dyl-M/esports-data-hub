@@ -1,0 +1,330 @@
+{
+  "Europe": [
+    {
+      "match2id": "QbbEZoIrxe_R01-M001",
+      "match2bracketdata": {
+        "bracketsection": "lower",
+        "upperMatchId": "QbbEZoIrxe_R02-M003",
+        "lowerMatchIds": [],
+        "loweredges": []
+      },
+      "match2opponents": [
+        {
+          "name": ""
+        },
+        {
+          "name": ""
+        }
+      ]
+    },
+    {
+      "match2id": "QbbEZoIrxe_R01-M002",
+      "match2bracketdata": {
+        "bracketsection": "lower",
+        "upperMatchId": "QbbEZoIrxe_R02-M004",
+        "lowerMatchIds": [],
+        "loweredges": []
+      },
+      "match2opponents": [
+        {
+          "name": ""
+        },
+        {
+          "name": ""
+        }
+      ]
+    },
+    {
+      "match2id": "QbbEZoIrxe_R02-M001",
+      "match2bracketdata": {
+        "bracketsection": "upper",
+        "lowerMatchIds": [],
+        "loweredges": []
+      },
+      "match2opponents": [
+        {
+          "name": ""
+        },
+        {
+          "name": ""
+        }
+      ]
+    },
+    {
+      "match2id": "QbbEZoIrxe_R02-M002",
+      "match2bracketdata": {
+        "bracketsection": "upper",
+        "lowerMatchIds": [],
+        "loweredges": []
+      },
+      "match2opponents": [
+        {
+          "name": ""
+        },
+        {
+          "name": ""
+        }
+      ]
+    },
+    {
+      "match2id": "QbbEZoIrxe_R02-M003",
+      "match2bracketdata": {
+        "bracketsection": "lower",
+        "lowerMatchIds": [
+          "QbbEZoIrxe_R01-M001"
+        ],
+        "loweredges": [
+          {
+            "opponentIndex": 1,
+            "lowerMatchIndex": 0
+          }
+        ]
+      },
+      "match2opponents": [
+        {
+          "name": ""
+        },
+        {
+          "name": ""
+        }
+      ]
+    },
+    {
+      "match2id": "QbbEZoIrxe_R02-M004",
+      "match2bracketdata": {
+        "bracketsection": "lower",
+        "lowerMatchIds": [
+          "QbbEZoIrxe_R01-M002"
+        ],
+        "loweredges": [
+          {
+            "opponentIndex": 1,
+            "lowerMatchIndex": 0
+          }
+        ]
+      },
+      "match2opponents": [
+        {
+          "name": ""
+        },
+        {
+          "name": ""
+        }
+      ]
+    }
+  ],
+  "Middle_East_and_North_Africa": [
+    {
+      "match2id": "KlkGvuqNFv_R01-M001",
+      "match2bracketdata": {
+        "bracketsection": "upper",
+        "lowerMatchIds": [],
+        "loweredges": []
+      },
+      "match2opponents": [
+        {
+          "name": ""
+        },
+        {
+          "name": ""
+        }
+      ]
+    },
+    {
+      "match2id": "rMuTEcAmy4_R01-M001",
+      "match2bracketdata": {
+        "bracketsection": "lower",
+        "upperMatchId": "rMuTEcAmy4_R02-M003",
+        "lowerMatchIds": [],
+        "loweredges": []
+      },
+      "match2opponents": [
+        {
+          "name": ""
+        },
+        {
+          "name": ""
+        }
+      ]
+    },
+    {
+      "match2id": "rMuTEcAmy4_R01-M002",
+      "match2bracketdata": {
+        "bracketsection": "lower",
+        "upperMatchId": "rMuTEcAmy4_R02-M004",
+        "lowerMatchIds": [],
+        "loweredges": []
+      },
+      "match2opponents": [
+        {
+          "name": ""
+        },
+        {
+          "name": ""
+        }
+      ]
+    },
+    {
+      "match2id": "rMuTEcAmy4_R02-M001",
+      "match2bracketdata": {
+        "bracketsection": "upper",
+        "lowerMatchIds": [],
+        "loweredges": []
+      },
+      "match2opponents": [
+        {
+          "name": ""
+        },
+        {
+          "name": ""
+        }
+      ]
+    },
+    {
+      "match2id": "rMuTEcAmy4_R02-M002",
+      "match2bracketdata": {
+        "bracketsection": "upper",
+        "lowerMatchIds": [],
+        "loweredges": []
+      },
+      "match2opponents": [
+        {
+          "name": ""
+        },
+        {
+          "name": ""
+        }
+      ]
+    },
+    {
+      "match2id": "rMuTEcAmy4_R02-M003",
+      "match2bracketdata": {
+        "bracketsection": "lower",
+        "lowerMatchIds": [
+          "rMuTEcAmy4_R01-M001"
+        ],
+        "loweredges": [
+          {
+            "opponentIndex": 1,
+            "lowerMatchIndex": 0
+          }
+        ]
+      },
+      "match2opponents": [
+        {
+          "name": ""
+        },
+        {
+          "name": ""
+        }
+      ]
+    },
+    {
+      "match2id": "rMuTEcAmy4_R02-M004",
+      "match2bracketdata": {
+        "bracketsection": "lower",
+        "lowerMatchIds": [
+          "rMuTEcAmy4_R01-M002"
+        ],
+        "loweredges": [
+          {
+            "opponentIndex": 1,
+            "lowerMatchIndex": 0
+          }
+        ]
+      },
+      "match2opponents": [
+        {
+          "name": ""
+        },
+        {
+          "name": ""
+        }
+      ]
+    }
+  ],
+  "North_America": [
+    {
+      "match2id": "6jhg63OLaJ_R01-M001",
+      "match2bracketdata": {
+        "bracketsection": "upper",
+        "lowerMatchIds": [],
+        "loweredges": []
+      },
+      "match2opponents": [
+        {
+          "name": ""
+        },
+        {
+          "name": ""
+        }
+      ]
+    },
+    {
+      "match2id": "6jhg63OLaJ_R01-M002",
+      "match2bracketdata": {
+        "bracketsection": "upper",
+        "lowerMatchIds": [],
+        "loweredges": []
+      },
+      "match2opponents": [
+        {
+          "name": ""
+        },
+        {
+          "name": ""
+        }
+      ]
+    }
+  ],
+  "Asia-Pacific": [
+    {
+      "match2id": "hua2h41UgY_R01-M001",
+      "match2bracketdata": {
+        "bracketsection": "upper",
+        "lowerMatchIds": [],
+        "loweredges": []
+      },
+      "match2opponents": [
+        {
+          "name": ""
+        },
+        {
+          "name": ""
+        }
+      ]
+    },
+    {
+      "match2id": "hua2h41UgY_R01-M002",
+      "match2bracketdata": {
+        "bracketsection": "upper",
+        "lowerMatchIds": [],
+        "loweredges": []
+      },
+      "match2opponents": [
+        {
+          "name": ""
+        },
+        {
+          "name": ""
+        }
+      ]
+    },
+    {
+      "match2id": "hua2h41UgY_R01-M003",
+      "match2bracketdata": {
+        "bracketsection": "lower",
+        "lowerMatchIds": [],
+        "loweredges": []
+      },
+      "match2opponents": [
+        {
+          "name": ""
+        },
+        {
+          "name": ""
+        }
+      ]
+    }
+  ]
+}
