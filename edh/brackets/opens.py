@@ -14,6 +14,7 @@ from itertools import accumulate, chain
 
 # Third-party
 import numpy as np
+import numpy.typing as npt
 from liquipydia import Match
 
 # Local
@@ -139,29 +140,62 @@ def simulate_open(
     Raises:
         DataSourceError: If a slot waits for a match not played before it.
     """
-    groups, stage = league_open.groups, league_open.last_stage
-    for bracket in (*groups, stage):
-        check_order(bracket)
+    plan = _plan(league_open)
     chance = functools.cache(series_chance)  # asked once per pair and match
-    labels = [placements(group) for group in groups]
-    orders = [layout_seeds(group) for group in groups]
-    referenced = {slot for match in stage for slot in match.slots}
-    qualifying = [match.match_id for match in stage if Source('winner', match.match_id) not in referenced]
-    counts = dict.fromkeys(chain.from_iterable(teams(group) for group in groups), 0)
-    widths = [len(group) for group in groups]
+    counts = dict.fromkeys(chain.from_iterable(teams(group) for _, group, _, _ in plan.groups), 0)
+    widths = [len(group) for _, group, _, _ in plan.groups]
     bounds = list(accumulate(widths))  # each group's draws, then the last stage's
-    for row in np.random.default_rng(seed).random((samples, sum(widths) + len(stage))):
-        *group_draws, stage_draws = np.split(row, bounds)
-        places: dict[str, str] = {}
-        for index, draws in enumerate(group_draws):
-            winners, losers = play(groups[index], chance, draws)
-            name, label, order = GROUPS[index], labels[index], orders[index]
-            places |= {f'{name}{place}': team for team, place in placed(label, winners, losers, order)}
-        winners, _ = play(_seated(stage, places), chance, stage_draws)
-        straight = [places[f'{name}{place}'] for name in GROUPS for place in league_open.straight]
-        for team in (*straight, *(winners[match_id] for match_id in qualifying)):
+    for row in np.random.default_rng(seed).random((samples, sum(widths) + len(plan.stage))):
+        for team in _qualified(plan, chance, np.split(row, bounds)):
             counts[team] += 1
     return {team: count / samples for team, count in counts.items()}
+
+
+@dataclass(frozen=True)
+class _Plan:
+    """What every played Open reuses.
+
+    Attributes:
+        groups: Each GSL group with its name (`A`, `B`), matches, placements and seed order.
+        straight: The GSL places that qualify straight.
+        stage: The last stage, its seeds group places.
+        qualifying: The last-stage matches whose winner qualifies (it goes nowhere).
+    """
+
+    groups: tuple[tuple[str, tuple[BracketMatch, ...], dict[Source, str], list[str]], ...]
+    straight: tuple[str, ...]
+    stage: tuple[BracketMatch, ...]
+    qualifying: tuple[str, ...]
+
+
+def _plan(league_open: LeagueOpen) -> _Plan:
+    """The Open's brackets checked for play order, with what every sample reuses.
+
+    Raises:
+        DataSourceError: If a slot waits for a match not played before it.
+    """
+    stage = league_open.last_stage
+    for bracket in (*league_open.groups, stage):
+        check_order(bracket)
+    referenced = {slot for match in stage for slot in match.slots}
+    groups = tuple(
+        (GROUPS[index], group, placements(group), layout_seeds(group)) for index, group in enumerate(league_open.groups)
+    )
+    qualifying = tuple(match.match_id for match in stage if Source('winner', match.match_id) not in referenced)
+    return _Plan(groups, league_open.straight, stage, qualifying)
+
+
+def _qualified(plan: _Plan, chance: SeriesChance, draws: list[npt.NDArray[np.float64]]) -> list[str]:
+    """The teams one played Open sends to the Club League, from each group's draws then the last stage's."""
+    *group_draws, stage_draws = draws
+    places: dict[str, str] = {}
+    for index, drawn in enumerate(group_draws):
+        name, group, labels, order = plan.groups[index]
+        winners, losers = play(group, chance, drawn)
+        places |= {f'{name}{place}': team for team, place in placed(labels, winners, losers, order)}
+    winners, _ = play(_seated(plan.stage, places), chance, stage_draws)
+    straight = [places[f'{name}{place}'] for name, _, _, _ in plan.groups for place in plan.straight]
+    return [*straight, *(winners[match_id] for match_id in plan.qualifying)]
 
 
 def _seated(stage: Sequence[BracketMatch], places: dict[str, str]) -> tuple[BracketMatch, ...]:

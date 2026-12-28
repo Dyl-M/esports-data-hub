@@ -17,6 +17,7 @@ from dataclasses import dataclass
 
 # Third-party
 import numpy as np
+import numpy.typing as npt
 
 # Local
 from ..exceptions import DataSourceError
@@ -94,7 +95,7 @@ def simulate(
 
 
 def play(
-    bracket: Sequence[BracketMatch], series_chance: SeriesChance, draws: Sequence[float]
+    bracket: Sequence[BracketMatch], series_chance: SeriesChance, draws: Sequence[float] | npt.NDArray[np.float64]
 ) -> tuple[dict[str, str], dict[str, str]]:
     """Play the bracket once from one uniform draw per match.
 
@@ -211,11 +212,11 @@ def placed(
     for source, label in labels.items():
         sharing.setdefault(label, []).append(_team(source, winners, losers))
     if seed_order is None:
-        return [(team, label) for label, placed in sharing.items() for team in placed]
+        return [(team, label) for label, leaving in sharing.items() for team in leaving]
     return [
         (team, str(int(label.split('-')[0]) + offset))
-        for label, placed in sharing.items()
-        for offset, team in enumerate(sorted(placed, key=seed_order.index))
+        for label, leaving in sharing.items()
+        for offset, team in enumerate(sorted(leaving, key=seed_order.index))
     ]
 
 

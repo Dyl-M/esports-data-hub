@@ -12,7 +12,8 @@ from edh.exceptions import DataSourceError
 from .conftest import gsl_groups, hybrid_brackets, league_opens, record, recorded_chance
 
 GSL = gsl_groups()
-GROUPS = [*GSL['Europe/KUumUVuyjK'], *GSL['Europe/lOGI6gBRYQ']]  # the Kick-Off EU Open's, first by id
+GROUP_IDS = sorted(key.partition('/')[2] for key in GSL if key.startswith('Europe/'))  # the Kick-Off EU Open's
+GROUPS = [match for bracket_id in GROUP_IDS for match in GSL[f'Europe/{bracket_id}']]
 LAST = league_opens()
 SPOTS = {'Europe': 4, 'Middle_East_and_North_Africa': 5, 'North_America': 6, 'Asia-Pacific': 7}
 
@@ -101,25 +102,25 @@ def test_hybrid_last_stage():
 @pytest.mark.parametrize(
     ('first', 'second', 'group_a'),
     [
-        (('BIG', 'Ikkaku'), ('Geekay Esports', 'Radosin Corp'), 'lOGI6gBRYQ'),
-        (('Geekay Esports', 'Radosin Corp'), ('BIG', 'Ikkaku'), 'KUumUVuyjK'),
-        (('', ''), ('BIG', 'Ikkaku'), 'KUumUVuyjK'),
+        (('BIG', 'Ikkaku'), ('Geekay Esports', 'Radosin Corp'), 1),  # BIG is in the second group by id
+        (('Geekay Esports', 'Radosin Corp'), ('BIG', 'Ikkaku'), 0),
+        (('', ''), ('BIG', 'Ikkaku'), 0),
     ],
 )
 def test_group_a_from_the_first_upper_match(first, second, group_a):
     """Test that group A holds the first team LPDB names in the first upper match, else the first group by id."""
     stage = _named(LAST['Europe'], {'R02-M001': first, 'R02-M002': second})
-    assert open_from_lpdb([*GROUPS, *stage]).groups[0][0].match_id == f'{group_a}_R01-M001'
+    assert open_from_lpdb([*GROUPS, *stage]).groups[0][0].match_id == f'{GROUP_IDS[group_a]}_R01-M001'
 
 
 def test_played_last_stage_kept():
     """Test that a played upper match keeps its winner once its teams are where the pairings put them."""
-    stage = _named(LAST['Europe'], {'R02-M001': ('BIG', 'Ikkaku')}, winner='2')  # LPDB's A is lOGI6gBRYQ
+    stage = _named(LAST['Europe'], {'R02-M001': ('BIG', 'Ikkaku')}, winner='2')  # LPDB's A: the second group by id
     recorded = recorded_chance(GROUPS)
 
     def chance(first, second, match):
         """The GSL groups' recorded winners, coin flips in the last stage."""
-        return recorded(first, second, match) if match.match_id[:10] in {'KUumUVuyjK', 'lOGI6gBRYQ'} else 0.5
+        return recorded(first, second, match) if match.match_id.rpartition('_')[0] in GROUP_IDS else 0.5
 
     chances = simulate_open(open_from_lpdb([*GROUPS, *stage]), with_results(chance, results(stage)), samples=20)
     assert chances['Ikkaku'] == 1.0
