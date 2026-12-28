@@ -1,13 +1,8 @@
-"""A bracket's two visuals: the placement card and the predicted bracket.
+"""A bracket's visual: the predicted bracket.
 
-The placement card gives each team's share of every final place (from `simulate`), one row per team in order of
-expected place, the most likely place outlined; it comes in the social formats (`CARD_FORMATS`), landscape in two
-columns. The predicted bracket draws the whole bracket as Liquipedia does (`layout`), each match with the teams the
-predicted path puts there (`predicted_path`: every favorite wins) and each side's chance to win that series; played
-matches show their score. One upset changes everything after it on the predicted bracket, while the placement card
-weighs every outcome.
-
-Both share the outlook card's look (`edh.visuals.cards`: theme, brand, logos); the templates in `templates/` are public.
+It draws the whole bracket as Liquipedia does (`layout`), each match with the teams the predicted path puts there
+(`predicted_path`: every favorite wins) and each side's chance to win that series; played matches show their score.
+It shares the outlook card's look (`edh.visuals.cards`: theme, brand, logos); the template in `templates/` is public.
 """
 
 # Standard library
@@ -19,16 +14,14 @@ from typing import TypedDict
 
 # Local
 from ...brackets.bracket import Result
-from ...brackets.simulate import Meeting, expected_places
-from ...exceptions import VisualError
-from ..cards import BrandContext, brand_context, card_logo, format_share, render_template
-from ..constants import CARD_FORMATS, CARD_PNG, DATA_CREDIT, GAME_NAMES, HEAT_FULL_SHARE, LOW_SHARE
+from ...brackets.simulate import Meeting
+from ..cards import BrandContext, brand_context, card_logo, render_template
+from ..constants import DATA_CREDIT, GAME_NAMES
 from ..export import export_pages
 from ..models import CardLogo, Logos, Theme
 from .layout import Canvas, Heading, layout
 
 TEMPLATES_DIR = Path(__file__).parent / 'templates'
-PLACEMENTS_TEMPLATE = 'placements.html.j2'
 BRACKET_TEMPLATE = 'bracket.html.j2'
 BRACKET_PNG = 'bracket.png'
 BRACKET_CANVAS = Canvas(
@@ -42,24 +35,19 @@ BRACKET_CANVAS = Canvas(
     heading_height=34,
     section_gap=30,
 )
-SPLIT_FORMATS = frozenset({'landscape'})  # formats showing the teams in two columns
 
 
 @dataclass(frozen=True)
 class BracketOutlook:
-    """A bracket's outlook: the simulated placements and the predicted path.
+    """A bracket's outlook: the predicted path.
 
     Attributes:
-        shares: Each team's share of each placement (`simulate`).
         path: Each match of the predicted path, in play order (`predicted_path`).
         played: The played matches' results, by match id (`results`).
-        samples: Brackets simulated for `shares`.
     """
 
-    shares: Mapping[str, Mapping[str, float]]
     path: Sequence[Meeting]
     played: Mapping[str, Result]
-    samples: int
 
     @property
     def remaining(self) -> int:
@@ -92,42 +80,6 @@ class CardInfo:
     organizers: tuple[str, ...] = ()
     theme: Theme = field(default_factory=Theme)
     logos: Logos = field(default_factory=Logos)
-
-
-@dataclass(frozen=True)
-class PlaceCell:
-    """One placement of a team's strip.
-
-    Attributes:
-        label: Share as a percentage without the sign (`66.4`, `-` for 0).
-        low: Whether the share is below `LOW_SHARE` (dimmed).
-        heat: Color intensity, 0 (surface) to 1 (full heat).
-        likely: Whether it is the team's most likely placement (outlined).
-    """
-
-    label: str
-    low: bool
-    heat: float
-    likely: bool
-
-
-@dataclass(frozen=True)
-class PlacementRow:
-    """One team row of the placement card.
-
-    Attributes:
-        position: Rank by expected place.
-        team: Team name.
-        expected: Expected place, one decimal.
-        cells: Placement strip, best placement first.
-        logo: Team logo watermark, None when unknown.
-    """
-
-    position: int
-    team: str
-    expected: str
-    cells: tuple[PlaceCell, ...]
-    logo: CardLogo | None
 
 
 @dataclass(frozen=True)
@@ -165,7 +117,7 @@ class MatchBox:
 
 
 class HeaderContext(TypedDict):
-    """Values both cards show around their body."""
+    """Values the card shows around its body."""
 
     brand: BrandContext
     width: int
@@ -181,16 +133,6 @@ class HeaderContext(TypedDict):
     event_logo: CardLogo | None
 
 
-class PlacementsContext(TypedDict):
-    """Values the placement card displays (see `placements_context`); its header's are read by their own names."""
-
-    header: HeaderContext
-    format: str
-    simulations: str
-    labels: list[str]
-    columns: list[list[PlacementRow]]
-
-
 class BracketContext(TypedDict):
     """Values the predicted bracket displays (see `bracket_context`); its header's are read by their own names."""
 
@@ -200,40 +142,6 @@ class BracketContext(TypedDict):
     boxes: list[MatchBox]
     headings: list[Heading]
     links: list[str]
-
-
-def placements_context(outlook: BracketOutlook, info: CardInfo, fmt: str) -> PlacementsContext:
-    """Build the values the placement card displays.
-
-    Args:
-        outlook: The bracket's outlook.
-        info: The event.
-        fmt: Card format, a key of `CARD_FORMATS`.
-
-    Returns:
-        The template context.
-
-    Raises:
-        VisualError: If the format is unknown, the outlook has no team, or a brand file is missing.
-    """
-    if fmt not in CARD_FORMATS:
-        raise VisualError(f'Unknown card format {fmt!r} (formats: {", ".join(CARD_FORMATS)})')
-    if not outlook.shares:
-        raise VisualError('A bracket outlook without teams cannot make a card')
-    expected = expected_places(outlook.shares)
-    order = sorted(outlook.shares, key=lambda team: (expected[team], team))
-    rows = [
-        _placement_row(position, team, outlook.shares[team], expected[team], info)
-        for position, team in enumerate(order, start=1)
-    ]
-    half = (len(rows) + 1) // 2  # the first column takes the odd row
-    return {
-        'header': _header(info, outlook, CARD_FORMATS[fmt]),
-        'format': fmt,
-        'simulations': f'{outlook.samples:,}',
-        'labels': list(outlook.shares[order[0]]),
-        'columns': [rows[:half], rows[half:]] if fmt in SPLIT_FORMATS else [rows],
-    }
 
 
 def bracket_context(outlook: BracketOutlook, info: CardInfo) -> BracketContext:
@@ -273,24 +181,6 @@ def bracket_context(outlook: BracketOutlook, info: CardInfo) -> BracketContext:
     }
 
 
-def render_placements(outlook: BracketOutlook, info: CardInfo, fmt: str) -> str:
-    """Render the placement card as a standalone HTML page sized to the format.
-
-    Args:
-        outlook: The bracket's outlook.
-        info: The event.
-        fmt: Card format, a key of `CARD_FORMATS`.
-
-    Returns:
-        The HTML page.
-
-    Raises:
-        VisualError: If the card cannot be built or its template is missing.
-    """
-    context = placements_context(outlook, info, fmt)
-    return _render(PLACEMENTS_TEMPLATE, context['header'], context)
-
-
 def render_bracket(outlook: BracketOutlook, info: CardInfo) -> str:
     """Render the predicted bracket as a standalone HTML page (`BRACKET_CANVAS` sized).
 
@@ -305,37 +195,29 @@ def render_bracket(outlook: BracketOutlook, info: CardInfo) -> str:
         VisualError: If the bracket cannot be drawn or its template is missing.
     """
     context = bracket_context(outlook, info)
-    return _render(BRACKET_TEMPLATE, context['header'], context)
+    return render_template(TEMPLATES_DIR, BRACKET_TEMPLATE, context['header']['brand'], context['header'], context)
 
 
 def export_bracket_cards(outlook: BracketOutlook, info: CardInfo, folder: Path) -> list[Path]:
-    """Render the placement card in every format and the predicted bracket to PNG files.
+    """Render the predicted bracket to a PNG file.
 
     Args:
         outlook: The bracket's outlook.
         info: The event.
-        folder: Target folder (created if needed): `card_<format>.png` and `bracket.png`.
+        folder: Target folder (created if needed): `bracket.png`.
 
     Returns:
-        The PNG paths: the placement cards in `CARD_FORMATS` order, then the bracket.
+        The PNG path.
 
     Raises:
-        VisualError: If a card cannot be built (checked before the browser starts), or the browser fails.
+        VisualError: If the bracket cannot be drawn (checked before the browser starts), or the browser fails.
     """
-    pages = {
-        CARD_PNG.format(format=fmt): (render_placements(outlook, info, fmt), size) for fmt, size in CARD_FORMATS.items()
-    }
-    pages[BRACKET_PNG] = (render_bracket(outlook, info), (BRACKET_CANVAS.width, BRACKET_CANVAS.height))
+    pages = {BRACKET_PNG: (render_bracket(outlook, info), (BRACKET_CANVAS.width, BRACKET_CANVAS.height))}
     return export_pages(pages, folder)
 
 
-def _render(template: str, header: HeaderContext, context: PlacementsContext | BracketContext) -> str:
-    """Render a card, its header's and its brand's values read by their own names."""
-    return render_template(TEMPLATES_DIR, template, header['brand'], header, context)
-
-
 def _header(info: CardInfo, outlook: BracketOutlook, size: tuple[int, int]) -> HeaderContext:
-    """The values both cards show around their body."""
+    """The values the card shows around its body."""
     width, height = size
     return {
         'brand': brand_context(info.theme),
@@ -351,24 +233,6 @@ def _header(info: CardInfo, outlook: BracketOutlook, size: tuple[int, int]) -> H
         'credit': DATA_CREDIT,
         'event_logo': card_logo(info.logos.event),
     }
-
-
-def _placement_row(
-    position: int, team: str, shares: Mapping[str, float], expected: float, info: CardInfo
-) -> PlacementRow:
-    """A team's row: its placement strip, the most likely placement outlined."""
-    likely = max(shares, key=shares.__getitem__)  # the best placement among equally likely ones
-    cells = tuple(
-        PlaceCell(
-            label=format_share(share).removesuffix('%'),  # the legend says the values are percentages
-            low=share < LOW_SHARE,
-            heat=round(min(share / HEAT_FULL_SHARE, 1.0), 3),
-            likely=label == likely,
-        )
-        for label, share in shares.items()
-    )
-    logo = card_logo(info.logos.teams.get(team), watermark=True)
-    return PlacementRow(position, team, f'{expected:.1f}', cells, logo)
 
 
 def _side(team: str, chance: float, favorite: bool, label: str, info: CardInfo) -> Side:

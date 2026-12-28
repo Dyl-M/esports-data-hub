@@ -59,8 +59,8 @@ uv run python -m edh.predictions.evaluate   # tune and score the rating baseline
 uv run python -m edh.predictions.predict "Team Vitality" "Team Falcons"   # forecast (after a --tune run)
 uv run python -m _scripts.freeze_kickoff_2027   # freeze the RLCS 2027 Kick-Off's forecasts, once
 uv run marimo run _notebooks/rating_models.py   # compare the rating models (after `uv sync --group notebooks`)
-uv run marimo run _notebooks/kickoff_2027.py    # the Kick-Off's frozen forecasts: power ranking, bracket simulated
-uv run python -m _scripts.kickoff_cards_2027    # the Kick-Off's placement card and predicted bracket (PNG)
+uv run marimo run _notebooks/kickoff_2027.py    # the Kick-Off's frozen forecasts: power ranking, scores once played
+uv run python -m _scripts.kickoff_cards_2027    # the Kick-Off's predicted bracket (PNG)
 ```
 
 - **[Running it](edh/predictions/README.md)**: history scope, cache, updates, reading the matches and lineups from
@@ -69,7 +69,7 @@ uv run python -m _scripts.kickoff_cards_2027    # the Kick-Off's placement card 
   rating models, the walk-forward evaluation and its scores, forecasts
 - **Brackets** ([running](edh/brackets/README.md), [how it works](_docs/brackets.md)): tournament stages rebuilt from
   Liquipedia and played many times with the forecasts (double elimination, Swiss, GSL groups, hybrid elimination),
-  drawn as a placement card and a predicted bracket
+  drawn as a predicted bracket
 
 ## Setup
 
