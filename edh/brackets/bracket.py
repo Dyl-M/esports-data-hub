@@ -65,11 +65,13 @@ class Result:
     """A played match, as Liquipedia records it.
 
     Attributes:
+        teams: Both teams, in slot order.
         winner: The winning team.
         scores: Each team's score in slot order: games won, or its walkover status (`W`, `FF`...).
         played_on: The match's day (UTC), None when unknown.
     """
 
+    teams: tuple[str, str]
     winner: str
     scores: tuple[str, str]
     played_on: dt.date | None = None
@@ -302,7 +304,9 @@ def _result(match: Match) -> Result | None:
         return None
     first, second = (match.match2opponents or [])[:2]
     played_on = match.date.date() if match.date else None
-    return Result(winner=names[index], scores=(_score(first), _score(second)), played_on=played_on)
+    return Result(
+        (names[0], names[1]), winner=names[index], scores=(_score(first), _score(second)), played_on=played_on
+    )
 
 
 def _score(opponent: dict[str, Any]) -> str:

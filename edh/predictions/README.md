@@ -236,9 +236,8 @@ event.
 
 The Kick-Off's files are explored in the [Kick-Off notebook](/_notebooks/kickoff_2027.py), one picked from a list (the
 adjusted one by default, read with the blend on players when the file has blends): a power ranking (each team's mean chance to win a best of 5 or 7 against the rest of the
-field), how the models and identities agree, a head-to-head grid, the cold starts, and the bracket played 20,000 times
-([`edh.brackets`](/edh/brackets/README.md)): each team's chance of every final place (`uv run marimo run
-_notebooks/kickoff_2027.py`).
+field), how the models and identities agree, a head-to-head grid, the cold starts, then the scores of every file on
+the series played (`uv run marimo run _notebooks/kickoff_2027.py`).
 
 Reading a frozen file back: `freeze.game_chances(frozen, model, identity)` gives the per-game chance of every ordered
 pair (what the Kick-Off's cards use, [`_scripts/kickoff_cards_2027.py`](/_scripts/kickoff_cards_2027.py), see
@@ -247,7 +246,16 @@ reads each identity's weights from the saved `forecast_params.json` whose picks 
 tuning has no blend, as for `frozen.json`), and `freeze.blend_chances(frozen, identity, weights)` pools the file's
 chances with them; the cards script draws the blends too. `freeze.best_pick(frozen, tunings)` gives the model (or
 `blend`) and identity with the lowest tuning log loss in that tuning: the blend on players for the Kick-Off's adjusted
-files.
+files. `freeze.rename(frozen, names)` reads a file with teams renamed since the freeze under their current name (the
+Kick-Off's NOT, now Team Vision).
+
+Scoring a frozen file once the event is played: `freeze.frozen_series(chances, played)` pairs each played series
+(`edh.brackets.bracket.results`, walkovers left out) with its frozen chance, `freeze.pool_scores(series, pool)` scores
+them overall and by how many of each series' teams are in a pool (`POOL_GROUPS`), and `freeze.pool_lift(series, pool)`
+compares the series the pool won against the other teams with the series it was forecast to win.
+`freeze.event_qualifiers(client, page)` gives each team's qualifier, from which the Kick-Off notebook takes its pool:
+the Open winners, every team not from the `Partner Program`. The notebook's last section scores the three files that
+way, every model, identity and blend in one table.
 
 ## Module map
 
@@ -266,7 +274,7 @@ files.
 | `evaluate.py`   | Evaluation command line entry point and report                                        |
 | `forecast.py`   | `Forecaster` (replay, then any pair), `Side`, `Forecast`                              |
 | `predict.py`    | Forecasts command line entry point (`--tune`, then forecasts of given teams)          |
-| `freeze.py`     | `freeze` (every pair, saved once), `event_teams`, `game_chances`, blend reading, `best_pick` |
+| `freeze.py`     | `freeze` (every pair, saved once), `event_teams`, `event_qualifiers`, `rename`, `game_chances`, blend reading, `best_pick`, scoring (`frozen_series`, `pool_scores`, `pool_lift`) |
 | `run.py`        | History command line entry point                                                      |
 
 Liquipedia access shared with the other projects (API key, client, match parsing) lives in

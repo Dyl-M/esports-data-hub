@@ -10,6 +10,7 @@ import math
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from typing import Protocol
 
 # Local
 from .constants import (
@@ -65,6 +66,26 @@ class Prediction:
     def first_won(self) -> bool:
         """Whether the first team won the series (series have no draw)."""
         return self.games[0] == max(self.games)
+
+
+class Forecasted(Protocol):
+    """A series forecast then played, as `score` reads it (a `Prediction`, a frozen file's `FrozenSeries`)."""
+
+    @property
+    def game_probability(self) -> float:
+        """Forecast probability that the first team wins a game."""
+
+    @property
+    def series_probability(self) -> float:
+        """Forecast probability that the first team wins the series."""
+
+    @property
+    def games(self) -> tuple[int, int]:
+        """Games won by the first and second teams."""
+
+    @property
+    def first_won(self) -> bool:
+        """Whether the first team won the series."""
 
 
 def walk_forward(
@@ -274,7 +295,7 @@ class CalibrationBin:
     observed: float
 
 
-def score(predictions: Sequence[Prediction]) -> Scores:
+def score(predictions: Sequence[Forecasted]) -> Scores:
     """Score predictions against the actual results.
 
     Args:

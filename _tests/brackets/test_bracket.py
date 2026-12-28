@@ -250,8 +250,8 @@ def test_results():
         ]
     )
     assert played == {
-        'B_R01': Result('B', ('1', '3'), dt.date(2026, 12, 9)),
-        'B_R02': Result('C', ('W', 'FF')),
+        'B_R01': Result(('A', 'B'), 'B', ('1', '3'), dt.date(2026, 12, 9)),
+        'B_R02': Result(('C', 'D'), 'C', ('W', 'FF')),
     }
 
 

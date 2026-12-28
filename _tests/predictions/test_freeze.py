@@ -9,9 +9,13 @@ import pytest
 from liquipydia import LiquipediaError
 
 # Local
+from edh.brackets.bracket import Result
 from edh.exceptions import ConfigurationError, DataSourceError
 from edh.predictions import freeze
+from edh.predictions.constants import POOL_GROUPS
 from edh.predictions.evaluate import write_json
+from edh.predictions.evaluation import score
+from edh.predictions.series import series_probability
 
 from .conftest import FakeMatches, make_match, make_opponent, use_history
 
@@ -130,6 +134,22 @@ def test_event_teams_lpdb_error():
     """Test that an LPDB failure becomes a DataSourceError naming the page and the cause."""
     with pytest.raises(DataSourceError, match=r'LPDB placements of Some/Event unavailable \(rate limited\)'):
         freeze.event_teams(FakePlacementClient(PLACEMENTS, LiquipediaError('rate limited')), PAGE)
+
+
+def test_event_qualifiers():
+    """Test that each named team gets its qualifier, sorted, final places and unnamed slots left out."""
+    records = [*PLACEMENTS, _placement('TBD', qualifier='NA Open Qualifier'), _placement(None, 'x1')]
+    assert freeze.event_qualifiers(FakePlacementClient(records), PAGE) == {
+        'Team A': 'EU Open Qualifier',
+        'Team B': 'Partner Program',
+        'Team C': 'Partner Program',
+    }
+
+
+def test_event_qualifiers_without_teams():
+    """Test that a page with no team is an error, as for the rosters."""
+    with pytest.raises(DataSourceError, match='No team on Some/Event yet'):
+        freeze.event_qualifiers(FakePlacementClient([SLOT]), PAGE)
 
 
 # === Freezing ===
@@ -310,3 +330,92 @@ def test_best_pick_without_matching_tuning():
     """Test that no tuning holding the frozen picks is an error asking for the model."""
     with pytest.raises(DataSourceError, match='pass the model and identity'):
         freeze.best_pick(FROZEN, [_tuning({'k': 30}, 0.4)])
+
+
+def test_rename():
+    """Test that renamed teams take their current name in the teams and pairs, the rest and the input unchanged."""
+    frozen = {
+        'event': PAGE,
+        'teams': [{'team': 'A', 'roster': ['a1']}, {'team': 'B', 'roster': ['b1']}],
+        'pairs': [{'first': 'A', 'second': 'B', 'game_probability': {}}, {'first': 'B', 'second': 'A'}],
+    }
+    assert freeze.rename(frozen, {'A': 'Z'}) == {
+        'event': PAGE,
+        'teams': [{'team': 'Z', 'roster': ['a1']}, {'team': 'B', 'roster': ['b1']}],
+        'pairs': [{'first': 'Z', 'second': 'B', 'game_probability': {}}, {'first': 'B', 'second': 'Z'}],
+    }
+    assert frozen['teams'][0]['team'] == 'A'
+
+
+# === Scoring a frozen file ===
+
+GAME_CHANCES = {('A', 'B'): 0.6, ('B', 'A'): 0.4, ('C', 'A'): 0.3, ('A', 'C'): 0.7, ('C', 'D'): 0.5, ('D', 'C'): 0.5}
+PLAYED = {
+    'M1': Result(('A', 'B'), 'A', ('4', '2')),  # a best of 7
+    'M2': Result(('C', 'A'), 'C', ('3', '2')),  # a best of 5, the second team's chance stored as the first's
+    'M3': Result(('C', 'D'), 'D', ('1', '3')),
+    'M4': Result(('B', 'D'), 'B', ('W', 'FF')),  # a walkover, left out
+}
+
+
+def _played_series():
+    """The played series of `PLAYED` with their frozen forecasts."""
+    return freeze.frozen_series(GAME_CHANCES, PLAYED)
+
+
+def test_frozen_series():
+    """Test that each series decided on games gets its frozen chance and the series chance of its length."""
+    assert _played_series() == [
+        freeze.FrozenSeries('M1', ('A', 'B'), 0.6, series_probability(0.6, 4), (4, 2)),
+        freeze.FrozenSeries('M2', ('C', 'A'), 0.3, series_probability(0.3, 3), (3, 2)),
+        freeze.FrozenSeries('M3', ('C', 'D'), 0.5, 0.5, (1, 3)),
+    ]
+    assert [series.first_won for series in _played_series()] == [True, True, False]
+
+
+def test_frozen_series_unknown_pair():
+    """Test that a series between teams with no frozen pair is an error naming them."""
+    with pytest.raises(DataSourceError, match=r'no pair for: A vs E, E vs F$'):
+        freeze.frozen_series(
+            GAME_CHANCES,
+            {
+                **PLAYED,
+                'M5': Result(('E', 'F'), 'E', ('3', '0')),
+                'M6': Result(('A', 'E'), 'A', ('3', '0')),
+                'M7': Result(('E', 'F'), 'F', ('2', '3')),  # named once
+            },
+        )
+
+
+def test_pool_scores():
+    """Test that series are scored overall and by how many of their teams are in the pool, empty groups left out."""
+    m1, m2, m3 = _played_series()
+    outside, across, _ = POOL_GROUPS
+    assert freeze.pool_scores([m1, m2, m3], {'A'}) == {
+        'all': score([m1, m2, m3]),
+        across: score([m1, m2]),
+        outside: score([m3]),
+    }
+
+
+def test_pool_scores_inside_the_pool():
+    """Test that a series between two pool teams is scored inside the pool."""
+    m1, m2, m3 = _played_series()
+    _, across, inside = POOL_GROUPS
+    assert freeze.pool_scores([m1, m2, m3], {'A', 'C', 'D'}) == {
+        'all': score([m1, m2, m3]),
+        across: score([m1]),
+        inside: score([m2, m3]),
+    }
+
+
+def test_pool_lift():
+    """Test that the pool's series won across are compared with its chances, whichever slot its team was in."""
+    lift = freeze.pool_lift(_played_series(), {'A'})
+    expected = series_probability(0.6, 4) + 1 - series_probability(0.3, 3)
+    assert (lift.series, round(lift.expected, 12), lift.won) == (2, round(expected, 12), 1)
+
+
+def test_pool_lift_without_series_across():
+    """Test that a pool that met no other team has nothing to compare."""
+    assert freeze.pool_lift(_played_series(), set()) == freeze.Lift(0, 0, 0)

@@ -4,14 +4,15 @@ The teams and their rosters are read from the event's placements on Liquipedia (
 pair is forecast for the event's first day with every model and identity, as tuned by `predict --tune`, from the cached
 history (some events' matches can be left out of it, to compare the forecasts with and without them). A frozen file is
 never overwritten. Each event gets its own script in `_scripts/` (event page, day, file).
-`game_chances`, `blend_weights`, `blend_chances` and `best_pick` read a frozen file back.
+`rename`, `game_chances`, `blend_weights`, `blend_chances` and `best_pick` read a frozen file back; once the event is
+played, `frozen_series`, `pool_scores` and `pool_lift` score it, by pool of teams (from `event_qualifiers`).
 """
 
 # Standard library
 import datetime as dt
 import logging
 import re
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 from itertools import product
 from pathlib import Path
@@ -21,15 +22,18 @@ from typing import Any
 from liquipydia import LiquipediaError, Placement
 
 # Local
+from ..brackets.bracket import Result
 from ..exceptions import ConfigurationError, DataSourceError
-from ..lpdb import LPDB_MAX_PAGE_SIZE, LpdbPlacementClient, page_condition
+from ..lpdb import LPDB_MAX_PAGE_SIZE, STATUS_WALKOVERS, LpdbPlacementClient, page_condition
 from .blend import combine
-from .constants import IDENTITIES, IDENTITY_NAME, PLAYER_KEY, TBD_TEAM, WIKI
+from .constants import GROUP_ALL, IDENTITIES, IDENTITY_NAME, PLAYER_KEY, POOL_GROUPS, TBD_TEAM, WIKI
 from .evaluate import write_json
+from .evaluation import Scores, score
 from .forecast import Forecast
 from .history import read_history
 from .lineups import identify_lineups
 from .predict import Pair, Picks, Task, forecast_all, latest_picks, select_picks
+from .series import series_probability
 from .tuning import MODELS
 
 logger = logging.getLogger(__name__)
@@ -126,6 +130,37 @@ def event_teams(client: LpdbPlacementClient, page: str) -> dict[str, tuple[str, 
     Raises:
         DataSourceError: If LPDB fails, the page has no team, or a slot is not filled yet (team or roster unknown).
     """
+    entrants = _entrants(client, page)
+    unknown = [_unknown(placement) for placement in entrants if not (_named(placement) and _roster(placement))]
+    if unknown:
+        raise DataSourceError(f'Not every team of {page} is known yet: {", ".join(sorted(unknown))}')
+    return dict(sorted((str(placement.opponentname), _roster(placement)) for placement in entrants))
+
+
+def event_qualifiers(client: LpdbPlacementClient, page: str) -> dict[str, str]:
+    """Return how each team of an event got in, from its placements on Liquipedia.
+
+    Args:
+        client: An open LPDB client.
+        page: The event's page.
+
+    Returns:
+        Each named team's qualifier (`Partner Program`, `EU Open Qualifier`...), by team name, sorted.
+
+    Raises:
+        DataSourceError: If LPDB fails or the page has no team.
+    """
+    return dict(
+        sorted(
+            (str(placement.opponentname), str(placement.qualifier))
+            for placement in _entrants(client, page)
+            if _named(placement)
+        )
+    )
+
+
+def _entrants(client: LpdbPlacementClient, page: str) -> list[Placement]:
+    """An event's placements with a qualifier (its teams), at least one."""
     try:
         records = list(
             client.placements.paginate(
@@ -137,10 +172,7 @@ def event_teams(client: LpdbPlacementClient, page: str) -> dict[str, tuple[str, 
     entrants = [placement for placement in map(Placement.model_validate, records) if placement.qualifier]
     if not entrants:
         raise DataSourceError(f'No team on {page} yet')
-    unknown = [_unknown(placement) for placement in entrants if not (_named(placement) and _roster(placement))]
-    if unknown:
-        raise DataSourceError(f'Not every team of {page} is known yet: {", ".join(sorted(unknown))}')
-    return dict(sorted((str(placement.opponentname), _roster(placement)) for placement in entrants))
+    return entrants
 
 
 def _roster(placement: Placement) -> tuple[str, ...]:
@@ -206,6 +238,30 @@ def _by_model(forecasts: Mapping[Task, Forecast]) -> dict[str, dict[str, float]]
 
 
 # === Reading a frozen file ===
+
+
+def rename(frozen: Mapping[str, Any], names: Mapping[str, str]) -> dict[str, Any]:
+    """Return a frozen file's content with teams renamed since the freeze, so it reads with their current names.
+
+    Args:
+        frozen: A frozen file's content (left unchanged).
+        names: Each renamed team's current name, by its frozen name.
+
+    Returns:
+        The content, the teams and pairs under their current names.
+    """
+    return {
+        **frozen,
+        'teams': [{**team, 'team': names.get(team['team'], team['team'])} for team in frozen['teams']],
+        'pairs': [
+            {
+                **pair,
+                'first': names.get(pair['first'], pair['first']),
+                'second': names.get(pair['second'], pair['second']),
+            }
+            for pair in frozen['pairs']
+        ],
+    }
 
 
 def game_chances(frozen: Mapping[str, Any], model: str, identity: str) -> dict[tuple[str, str], float]:
@@ -295,6 +351,117 @@ def best_pick(frozen: Mapping[str, Any], tunings: Sequence[Mapping[str, Any]]) -
     candidates = [*matching[0]['results'], *matching[0].get('blends', [])]
     best = min(candidates, key=lambda result: result['tuning']['log_loss'])
     return best['model'], best['identity']
+
+
+@dataclass(frozen=True)
+class FrozenSeries:
+    """A series played at the event, with its frozen forecast.
+
+    Attributes:
+        match_id: LPDB match id.
+        teams: Both teams, in slot order.
+        game_probability: Frozen probability that the first team wins a game.
+        series_probability: The series probability that follows from it, for the series' length.
+        games: Games won by the first and second teams.
+    """
+
+    match_id: str
+    teams: tuple[str, str]
+    game_probability: float
+    series_probability: float
+    games: tuple[int, int]
+
+    @property
+    def first_won(self) -> bool:
+        """Whether the first team won the series (series have no draw)."""
+        return self.games[0] == max(self.games)
+
+
+@dataclass(frozen=True)
+class Lift:
+    """How a pool's teams did against the other teams, next to what the frozen file forecast.
+
+    Attributes:
+        series: Series between a pool team and another team.
+        expected: Series the pool's teams were forecast to win (the sum of their chances).
+        won: Series they won.
+    """
+
+    series: int
+    expected: float
+    won: int
+
+
+def frozen_series(chances: Mapping[tuple[str, str], float], played: Mapping[str, Result]) -> list[FrozenSeries]:
+    """Return the event's played series with their frozen forecasts; walkovers are left out, as in the walk-forward.
+
+    A played series' length follows from its score: the winner's games are the wins it needed.
+
+    Args:
+        chances: The frozen per-game chance of every ordered pair (`game_chances`, `blend_chances`).
+        played: The event's played matches, by match id (`brackets.bracket.results`).
+
+    Returns:
+        One series per match decided on games, in the order given.
+
+    Raises:
+        DataSourceError: If a series' teams are not a frozen pair.
+    """
+    decided = {match_id: result for match_id, result in played.items() if STATUS_WALKOVERS.isdisjoint(result.scores)}
+    unknown = sorted({' vs '.join(result.teams) for result in decided.values() if result.teams not in chances})
+    if unknown:
+        raise DataSourceError(f'Series between teams the frozen file has no pair for: {", ".join(unknown)}')
+    return [_frozen(match_id, result, chances[result.teams]) for match_id, result in decided.items()]
+
+
+def _frozen(match_id: str, result: Result, p: float) -> FrozenSeries:
+    """A played series with its frozen per-game chance."""
+    first, second = map(int, result.scores)
+    return FrozenSeries(match_id, result.teams, p, series_probability(p, max(first, second)), (first, second))
+
+
+def pool_scores(played: Sequence[FrozenSeries], pool: Collection[str]) -> dict[str, Scores]:
+    """Score the frozen forecasts overall and by how many of each series' teams are in a pool.
+
+    Args:
+        played: The event's played series (`frozen_series`).
+        pool: The teams of the pool (the RLCS 2027 Kick-Off's Open winners).
+
+    Returns:
+        Scores per group (`all`, then `POOL_GROUPS`: neither team in the pool, one, both), empty groups left out.
+    """
+    groups: dict[str, list[FrozenSeries]] = {GROUP_ALL: list(played)}
+    for series in played:
+        groups.setdefault(POOL_GROUPS[_inside(series, pool)], []).append(series)
+    return {name: score(group) for name, group in groups.items() if group}
+
+
+def pool_lift(played: Sequence[FrozenSeries], pool: Collection[str]) -> Lift:
+    """Compare the series a pool's teams won against the other teams with the series they were forecast to win.
+
+    Fewer wins than forecast means their ratings were lifted too high before the event.
+
+    Args:
+        played: The event's played series (`frozen_series`).
+        pool: The teams of the pool.
+
+    Returns:
+        The series between the pool and the other teams, forecast and won by the pool.
+    """
+    sides = [_pool_side(series, pool) for series in played if _inside(series, pool) == 1]
+    return Lift(len(sides), sum(chance for chance, _ in sides), sum(won for _, won in sides))
+
+
+def _pool_side(series: FrozenSeries, pool: Collection[str]) -> tuple[float, bool]:
+    """The pool team's forecast series chance in a series across, and whether it won."""
+    if series.teams[0] in pool:
+        return series.series_probability, series.first_won
+    return 1 - series.series_probability, not series.first_won
+
+
+def _inside(series: FrozenSeries, pool: Collection[str]) -> int:
+    """How many of a series' two teams are in the pool."""
+    return sum(team in pool for team in series.teams)
 
 
 def _matching(frozen: Mapping[str, Any], tunings: Sequence[Mapping[str, Any]]) -> list[Mapping[str, Any]]:
